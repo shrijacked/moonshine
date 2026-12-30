@@ -17,7 +17,8 @@ for (const [name, value] of Object.entries({
 }))
   Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
 const words = await import("../words.ts"),
-  { pages, ranOn, runSaid, runsFirst } = await import("./run.ts"),
+  { ranOn, runSaid, runsFirst } = await import("./run.ts"),
+  { pages } = await import("../searches/need-run.ts"),
   { S } = await import("./state.ts"),
   { readSearchForm } = await import("./search.ts"),
   { keepOnce } = await import("../searches/need-add.ts"),

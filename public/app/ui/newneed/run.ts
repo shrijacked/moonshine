@@ -1,16 +1,13 @@
 /* The first run of the search of the need just made. It starts at once when that was asked, and one the page was left before it answered is
    read again; its people join the need a page at a time, as they are read. In the sample nothing is asked. */
-import type { App, Need, Needs, Person, Search, ServicePerson } from "../../../../src/screen-types.ts";
+import type { App, Need, Needs, Search, ServicePerson } from "../../../../src/screen-types.ts";
 import type { RunAnswer } from "../../../../src/screen-types-answers.ts";
 import { APP } from "../../_kit/app.ts";
 import { O01X } from "../data.ts";
-import { addKnown, foundIds } from "../known.ts";
+import { addKnown } from "../known.ts";
 import { notReady } from "../not-connected.ts";
-import { O01NEEDADD } from "../screen-searches.ts";
-import { boughtFor, keepOnce } from "../searches/need-add.ts";
-import { pdlPerson } from "../searches/person.ts";
+import { ask, asksNobody, errorOf, join, note, ofNeed, pages, ruledSaid, saidOf } from "../searches/need-run.ts";
 import { ruledCount } from "../searches/why.ts";
-import { AppStore } from "../store.ts";
 import { APPSERVICE } from "../words.ts";
 import { bodyOf } from "./counts.ts";
 import { fieldsOf } from "./search.ts";
@@ -21,59 +18,19 @@ import type { FirstRun } from "./types.ts";
 let back = false;
 /** the search whose run did not answer this page: a redraw does not ask it again */
 let silent: Search | undefined;
-const SILENT = "The people search did not answer";
 export const made = (X: Needs): Search | undefined => (S.madeAt == null ? undefined : X.searches[S.madeAt]);
 
-async function ask(route: string, body?: object): Promise<RunAnswer & { runId: string }> {
-  const r = await fetch(`/api/v3/people-search/run${route}`, {
-      credentials: "same-origin",
-      ...(body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {})
-    }),
-    a = await r.json().catch(() => null);
-  if (!r.ok || !a?.runId) throw new Error(a?.error?.message || SILENT);
-  return a;
-}
-const errorOf = (e: unknown) => (e instanceof Error && e.message ? e.message : SILENT);
-const said = (e: RunAnswer["error"]) => (e ? (typeof e === "string" ? e : e.message || SILENT) : null);
-
-/** what a run answered, kept with its search: the Searches screen goes on from it */
-function note(X: Needs, s: Search, a: RunAnswer & { runId: string }) {
-  const people = (a.people ?? []).filter(Boolean);
-  Object.assign(s, {
-    runId: a.runId,
-    run: { id: a.runId },
-    state: a.status !== "done" ? "Running" : s.f && s.f.rep !== "once" ? "Scheduled" : "Done",
-    found: a.progress?.taken ?? people.length,
-    last: new Date().toISOString()
-  });
-  X.save("searches");
-  return people;
-}
-/** what a run is told of its need: whom the agency found before is not paid for, and whom the team's rules keep out does not join */
-const ofNeed = (n: Need) => ({ needId: n.uid, exclude: [...new Set([...foundIds(n), ...boughtFor(n)])] });
-/** the answers of a run, page by page: a request reads one. A run that waits, or that another request reads, goes on at the server */
-export async function* pages(a: Awaited<ReturnType<typeof ask>>) {
-  yield a;
-  while (a.status === "running" && !a.waiting) {
-    const next = await ask("", { runId: a.runId });
-    if (next.at === a.at) return;
-    a = next;
-    yield a;
-  }
-}
 /** how the first search stands after an answer: a run that waits is not being read */
 const standOf = (a: RunAnswer, found: number): FirstRun => ({
-  ...{ busy: false, source: a.source || "", found, err: said(a.error), ruled: ruledCount(a.progress) },
+  ...{ busy: false, source: a.source || "", found, err: saidOf(a.error), ruled: ruledCount(a.progress) },
   ...(a.status === "running" ? (a.waiting ? { left: true } : { reading: true }) : {})
 });
 /** the pages ended: a run this page still read goes on at the server */
 const ended = ({ reading, ...run }: FirstRun): FirstRun => (reading ? { ...run, left: true } : run);
-/** the people of one answer join the need */
-async function join(K: App, X: Needs, n: Need, s: Search, at: number, people: ServicePerson[]) {
-  const all = (await Promise.all(people.map(p => person(K, X, p, s.name)))).filter(p => p !== null);
-  if (all.length) O01NEEDADD(n, all, { search: s.name, s: 0, sx: at, run: s.runId });
-  await AppStore.flush();
-  if (shown() || (all.length && document.body.dataset.cur === "o01-need")) APP.redraw();
+/** the people of one answer join the need, and the page that shows it draws them */
+async function joinNeed(K: App, X: Needs, n: Need, s: Search, at: number, people: ServicePerson[]) {
+  const some = await join(K, X, n, s, at, people);
+  if (shown() || (some && document.body.dataset.cur === "o01-need")) APP.redraw();
 }
 /** every page is with the need: the search is marked, so its people join once */
 function joined(X: Needs, s: Search) {
@@ -81,10 +38,7 @@ function joined(X: Needs, s: Search) {
   X.save("searches");
 }
 /** the search asks for nobody yet, by no place either: a people search refuses it */
-export const asksNothing = () =>
-  Object.values(bodyOf(S.srch ? fieldsOf(S.srch) : {}, S.madeAt, S.place || "").criteria).every(v =>
-    v && typeof v === "object" ? !Object.keys(v).length : !v
-  );
+export const asksNothing = () => asksNobody(bodyOf(S.srch ? fieldsOf(S.srch) : {}, S.madeAt, S.place || "").criteria);
 /** whether creating the need runs its first search at once: now, for somebody, on a people search that is ready */
 export const runsFirst = (off = notReady("people-search")) =>
   S.first === "now" && S.src.has("LinkedIn") && !off && !asksNothing();
@@ -117,7 +71,7 @@ export async function firstRun(K: App, n: Need) {
       const people = note(X, s, a);
       done = standOf(a, s.found);
       if (same()) S.frun = done;
-      await join(K, X, n, s, at, people);
+      await joinNeed(K, X, n, s, at, people);
     }
     joined(X, s);
   } catch (e) {
@@ -150,7 +104,7 @@ export async function readRun(K: App) {
     for await (const a of pages(first)) {
       const people = note(X, s, a);
       if (same()) S.frun = standOf(a, s.found);
-      await join(K, X, n, s, at, people);
+      await joinNeed(K, X, n, s, at, people);
     }
     joined(X, s);
   } catch {
@@ -162,12 +116,6 @@ export async function readRun(K: App) {
   S.frun &&= ended(S.frun);
   keepMade();
   again();
-}
-
-/** a person the page holds already is that person; anyone else is kept as a found record, the same one the Searches page keeps */
-async function person(K: App, X: Needs, p: ServicePerson, search: string): Promise<Person | null> {
-  if (p?.id == null) return null;
-  return keepOnce(K, X, pdlPerson(p, String(p.id)), { search }).catch(() => null);
 }
 
 /** "the sample people search", "the people search", or its name: what the run went to, in the words of the screens */
@@ -198,9 +146,7 @@ export function runSaid(run: FirstRun, since = false): { state: string; text: st
       state: "Not finished",
       text: `The first search on ${on} is not finished: ${run.found} found so far. Open the search to read the rest.`
     };
-  const ruled = run.ruled
-    ? `${run.ruled} ${run.ruled === 1 ? "person was" : "people were"} left out by your team's rules of contact.`
-    : "";
+  const ruled = ruledSaid(run.ruled ?? 0);
   if (since && !run.found)
     return {
       state: "Done",
