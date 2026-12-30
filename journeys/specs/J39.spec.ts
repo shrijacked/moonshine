@@ -472,5 +472,27 @@ test("J39: Prism, from the key to the way out", async ({ page, app, repoCopy }: 
     await page.goto(at("o01-person&p=0"));
     await expect(page.getByRole("link", { name: "LinkedIn profile" }), network).toBeVisible();
   });
+
+  await step("J39#14", async () => {
+    const msg =
+      "J39: expected: what is said in the calibration stays in the app until more people are asked for, then reaches Prism before that search";
+    const paid = () => prism.asked.findIndex(a => a.what === "POST /searches"),
+      verdicts = () => prism.asked.filter(a => a.what.endsWith("/feedback")).map(a => a.body);
+    prism.asked.length = 0;
+    await page.goto(at("o01-need&tab=people"));
+    await page.locator("#top").getByRole("button", { name: "Calibrate" }).click();
+    await expect(page.locator("[data-review-count]"), msg).toHaveText(/^0 of \d reviewed$/);
+    await page.locator('[data-review="yes"]').click();
+    await page.getByRole("button", { name: "Scheduling", exact: true }).click();
+    await page.getByPlaceholder("Other reason (optional)").fill("Invented words that stay here");
+    await page.locator('[data-review="save"]').click();
+    /* one person is left to judge at this point, so the decisions show by themselves */
+    await expect(page.getByRole("heading", { name: "Next people" }), msg).toBeVisible();
+    expect([paid(), verdicts().length], msg).toEqual([-1, 0]);
+    await page.getByRole("button", { name: "Find 25 more like these" }).click();
+    await expect(page.locator("[data-cal-next]"), msg).toContainText("found nobody new");
+    expect(verdicts(), msg).toEqual([{ verdict: "accepted", note: "What mattered: Scheduling" }]);
+    expect(paid(), msg).toBeGreaterThan(prism.asked.findIndex(a => a.what.endsWith("/feedback")));
+  });
   prism.stop();
 });
