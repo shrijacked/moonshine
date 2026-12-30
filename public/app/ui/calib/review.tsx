@@ -1,5 +1,5 @@
 /* One person at a time: the profile, and beside it the decision. */
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -13,7 +13,8 @@ import type { Calibration } from "./calib.ts";
 import { Candidate } from "./profile.tsx";
 import { VERDICTS, verdictSaid } from "./review.ts";
 
-function Decision({ of: { one } }: { of: Calibration }) {
+type Part = { of: Calibration; next?: ReactNode };
+function Decision({ of: { one }, next }: Part) {
   const { now, view } = one;
   return (
     <section className="cal-ask">
@@ -65,25 +66,64 @@ function Decision({ of: { one } }: { of: Calibration }) {
         />
         <Button variant="ghost" label="Clear" isDisabled={!one.pending()} data-review="clear" onClick={one.clear} />
         {one.seen().length ? (
-          <Button variant="ghost" label="Review decisions" data-review="summary" onClick={() => one.show(true)} />
+          <Button
+            variant="ghost"
+            label={next ? "Find more like these" : "Review decisions"}
+            data-review="summary"
+            onClick={() => one.show(true)}
+          />
         ) : null}
       </div>
     </section>
   );
 }
 
-/** every decision so far, and the one change of the weights they suggest */
-function Decisions({ of: { one, cfg } }: { of: Calibration }) {
-  const seen = one.seen(),
-    s = one.suggestion(),
+/** the one change of the weights the decisions suggest */
+function Suggested({ of: { one, cfg } }: Part) {
+  const s = one.suggestion(),
     w = one.weights();
+  return (
+    <section>
+      <Title>{s ? "Suggested weights" : "Weights"}</Title>
+      {s ? (
+        <>
+          <p>
+            You cited {s.name} in {s.count} decisions. Give it five more percentage points?
+          </p>
+          <ul className="cal-w">
+            {cfg.criteria.map(c => (
+              <li key={c.id}>
+                <span>{c.name}</span>
+                <span className="num">
+                  {w[c.id]}% → <b>{s.weights[c.id]}%</b>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Button variant="primary" label="Use these weights" data-review="apply" onClick={one.apply} />
+        </>
+      ) : (
+        <p>
+          {one.used() && !one.fresh().length
+            ? "Weights applied."
+            : "Weights unchanged. Repeated reasons can suggest a change to a scored criterion."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** every decision so far, and what they are for */
+function Decisions({ of, next }: Part) {
+  const { one } = of,
+    seen = one.seen();
   return (
     <div className="cal-sum">
       <section>
         <Title
           said={VERDICTS.map(([id, label]) => `${label} ${seen.filter(r => r.verdict === id).length}`).join(" · ")}
           end={
-            one.left() ? (
+            !next && one.left() ? (
               <Button
                 size="sm"
                 variant="secondary"
@@ -108,38 +148,12 @@ function Decisions({ of: { one, cfg } }: { of: Calibration }) {
           ))}
         </List>
       </section>
-      <section>
-        <Title>{s ? "Suggested weights" : "Weights"}</Title>
-        {s ? (
-          <>
-            <p>
-              You cited {s.name} in {s.count} decisions. Give it five more percentage points?
-            </p>
-            <ul className="cal-w">
-              {cfg.criteria.map(c => (
-                <li key={c.id}>
-                  <span>{c.name}</span>
-                  <span className="num">
-                    {w[c.id]}% → <b>{s.weights[c.id]}%</b>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Button variant="primary" label="Use these weights" data-review="apply" onClick={one.apply} />
-          </>
-        ) : (
-          <p>
-            {one.used() && !one.fresh().length
-              ? "Weights applied."
-              : "Weights unchanged. Repeated reasons can suggest a change to a scored criterion."}
-          </p>
-        )}
-      </section>
+      {next ?? <Suggested of={of} />}
     </div>
   );
 }
 
-export function One({ K, of }: { K: App; of: Calibration }) {
+export function One({ K, of, next }: Part & { K: App }) {
   const { one, cfg } = of,
     p = one.view.summary ? undefined : one.person(),
     root = useRef<HTMLDivElement>(null),
@@ -158,7 +172,7 @@ export function One({ K, of }: { K: App; of: Calibration }) {
     <div className="cal" data-cd="" ref={root}>
       <div className="cal-bar">
         <b className="num" aria-live="polite" data-review-count="">
-          {one.seen().length} of {one.total} reviewed
+          {one.seen().length} of {one.total()} reviewed
         </b>
         <span className="ms-end">
           {p ? (
@@ -170,7 +184,7 @@ export function One({ K, of }: { K: App; of: Calibration }) {
               onClick={one.names}
             />
           ) : null}
-          {one.canCompare() ? (
+          {!next && one.canCompare() ? (
             <Button size="sm" variant="ghost" label="Compare two" data-review="compare" onClick={of.compare} />
           ) : null}
           {one.fresh().length ? (
@@ -202,10 +216,10 @@ export function One({ K, of }: { K: App; of: Calibration }) {
               single
             />
           </div>
-          <Decision of={of} />
+          <Decision of={of} next={next} />
         </div>
       ) : (
-        <Decisions of={of} />
+        <Decisions of={of} next={next} />
       )}
     </div>
   );

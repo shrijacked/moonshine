@@ -86,14 +86,14 @@ test("rounding a proposal preserves the total and leaves unused criteria out", (
 });
 
 function session(ids: string[], reviews: Review[] = []) {
-  const writes: { records: Review[]; weights: Weights | null }[] = [],
+  const writes: { records: Review[]; weights: Weights | null; used: number }[] = [],
     one = createReview(
       {
         people: ids.map(id => ({ id, scores: {} })),
         criteria,
         musts: [],
         reviews,
-        onReview: (records, weights) => writes.push({ records, weights })
+        onReview: (records, weights, used) => writes.push({ records, weights, used })
       },
       quiet
     );
@@ -113,6 +113,32 @@ test("two rejections survive a reorder and never imply a winner or an automatic 
   again.one.apply();
   assert.deepEqual(again.writes[0].weights, { c1: 55, c2: 45 });
   assert.equal(criteria[0].w0, 50);
+});
+test("people who join the need meanwhile come next, after the one being judged, and nobody is asked about twice", () => {
+  const { one } = session(["one", "two", "three"]),
+    more = (...ids: string[]) => one.more(ids.map(id => ({ id, scores: {} })));
+  one.verdict("yes");
+  one.save();
+  one.verdict("no");
+  more("one", "two", "three", "new");
+  assert.deepEqual([one.total(), one.left(), one.seen().length], [4, 3, 1]);
+  assert.deepEqual([one.person()?.id, one.now.verdict], ["two", "no"], "the decision being made stays");
+  one.save();
+  assert.equal(one.person()?.id, "new");
+  one.show(true);
+  more("newer", "newest");
+  assert.equal(one.person()?.id, "newer", "nobody is on the screen: the best of the new ones is");
+});
+test("decisions that were used are neither used again nor undone, and can be given back", () => {
+  const { one, writes } = session(["one", "two"]);
+  one.verdict("yes");
+  one.save();
+  const before = one.use();
+  assert.deepEqual([before, writes.at(-1)?.used, one.fresh().length], [0, 1, 0]);
+  one.undo();
+  assert.equal(one.seen().length, 1);
+  one.use(before);
+  assert.deepEqual([writes.at(-1)?.used, one.fresh().length], [0, 1]);
 });
 test("an unfinished review cannot be lost by undoing another decision, by the summary or by comparing two", () => {
   const calibration = createCalibration({ people, criteria, musts: [] }, quiet),

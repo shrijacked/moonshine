@@ -13,6 +13,7 @@ import { APPBRAND, APPSERVICE } from "../words.ts";
 import { HowScored } from "./score.tsx";
 import { searchScores } from "../search-score.ts";
 import { byMark, Mark } from "./mark.tsx";
+import { NextPeople } from "./next.tsx";
 import { C, arrive, calibrate, confirm, editOne, enter, hasOwn, host, openLine, stop, weightsFrom } from "./state.ts";
 import { valuesSaid } from "./values.ts";
 import { share, total } from "./weights.ts";
@@ -306,7 +307,11 @@ const CriteriaPage: ScreenView = ({ K }) => {
       </Head>
       <div className="ms-page">
         {calib ? (
-          <Calibration K={K} of={calib.of} />
+          <Calibration
+            K={K}
+            of={calib.of}
+            next={searchScores() ? <NextPeople K={K} X={X} of={calib.of} /> : undefined}
+          />
         ) : hasOwn(X) ? (
           <>
             <SearchCriteria X={X} />

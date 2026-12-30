@@ -75,10 +75,11 @@ export type Config = {
   /** the pairs answered before */
   saved?: Pair[];
   reviews?: Review[];
-  /** how many of the reviews an accepted suggestion already used */
+  /** how many of the reviews did their work already: an accepted suggestion used them, or the people search was told */
   applied?: number;
   /** each answer on a pair, and the end card's weights (`applied`) */
   onSave?: (list: Pair[], weights: Weights, applied?: Applied) => void;
-  onReview?: (records: Review[], weights: Weights | null) => void;
+  /** each decision, and the weights an accepted suggestion gives; used: how many did their work */
+  onReview?: (records: Review[], weights: Weights | null, used: number) => void;
   onLater?: () => void;
 };

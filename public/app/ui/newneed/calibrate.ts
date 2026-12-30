@@ -51,10 +51,9 @@ export function calibration(K: App) {
       saved: R.list,
       reviews: R.reviews,
       applied: R.applied,
-      onReview(reviews, weights) {
-        pick().reviews = reviews;
+      onReview(reviews, weights, used) {
+        Object.assign(pick(), { reviews, applied: used });
         if (weights) {
-          pick().applied = reviews.length;
           Object.assign(S.w, weights);
           S.wby = "review";
         }

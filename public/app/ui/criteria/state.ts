@@ -3,11 +3,11 @@
 import type { App, CalibReview, Criterion, Need, Needs, Person, ScoreModel } from "../../../../src/screen-types.ts";
 import { APP } from "../../_kit/app.ts";
 import { createCalibration, type Calibration } from "../calib/calib.ts";
-import { byScore, profileOf, readingsOf } from "../calib/person.ts";
+import { byScore, profileOf, readingsOf, reviewIdOf } from "../calib/person.ts";
 import type { Profile } from "../calib/types.ts";
 import { O01X } from "../data.ts";
 import { dayFull } from "../need-dates.ts";
-import { fitIn } from "../need-people.ts";
+import { byFit, fitIn } from "../need-people.ts";
 import { O01NEEDCRIT, O01NEEDPPL } from "../screen-need.ts";
 import { sourceOf } from "../newneed/weights.ts";
 import { searchScores } from "../search-score.ts";
@@ -194,10 +194,21 @@ export function weightsFrom(X: Needs) {
 
 const read = (K: App, m: ScoreModel, p: Person): Profile => ({
   ...profileOf(K, p),
-  reviewId: p.bo?.id || p.id || undefined,
+  reviewId: reviewIdOf(p),
   unread: m.score(p) == null,
   ...(searchScores() ? { found: fitIn(O01X.open, p) } : readingsOf(m, p))
 });
+/** Who is judged. Where the search scores people, the answers guide it: so the people it found for this need, the best first, until they are
+    selected or skipped there. Who was judged here stays. */
+function toJudge(K: App, X: Needs, n: Need) {
+  if (!searchScores()) return peopleOf(K, X);
+  const judged = new Set(n.reviews?.map(r => r.id));
+  return O01NEEDPPL.of(n)
+    .all.filter(
+      p => fitIn(n, p) && (judged.has(String(reviewIdOf(p))) || (O01NEEDPPL.step(n, p) === 0 && !O01NEEDPPL.out(n, p)))
+    )
+    .sort((a, b) => byFit(n, a, b));
+}
 const keyOf = (X: Needs) => X.model.crit.map(c => [c.id, c.name, !!c.must].join()).join("|");
 export function calibrate(K: App, X: Needs) {
   const m = X.model,
@@ -214,15 +225,15 @@ export function calibrate(K: App, X: Needs) {
   };
   const of = createCalibration(
     {
-      people: peopleOf(K, X).map(p => read(K, m, p)),
+      people: toJudge(K, X, n).map(p => read(K, m, p)),
       criteria: scored.map(c => ({ id: c.id, name: c.name, w0: weighed ? m.S.w[c.id] || 0 : 1 })),
       musts: m.musts.map(c => ({ id: c.id, name: c.name })),
       reviews: n.reviews,
       applied: n.reviewApplied,
-      onReview(reviews: CalibReview[], weights) {
+      onReview(reviews: CalibReview[], weights, used) {
         n.reviews = reviews;
+        n.reviewApplied = used;
         if (weights) {
-          n.reviewApplied = reviews.length;
           n.calib = { ...n.calib, at: new Date().toISOString() };
           apply(weights);
         }
@@ -243,7 +254,13 @@ export function calibrate(K: App, X: Needs) {
 export function stop(K: App) {
   if (!C.calib) return;
   if (C.calib.of.pending()) return K.toast("Save or clear your decision before moving on");
-  K.toast(C.calib.used ? "New weights applied to the need" : "Calibration closed. The weights did not change.");
+  K.toast(
+    searchScores()
+      ? "Calibration closed. Your answers are kept."
+      : C.calib.used
+        ? "New weights applied to the need"
+        : "Calibration closed. The weights did not change."
+  );
   C.calib = null;
   again();
 }
@@ -284,6 +301,8 @@ export function enter(K: App) {
   }
   /* a criterion was added or removed elsewhere: the answers were about other ones */
   if (C.calib && C.calib.key !== keyOf(X) && !C.calib.of.pending()) calibrate(K, X);
+  /* people the search found meanwhile */
+  if (C.calib && searchScores()) C.calib.of.one.more(toJudge(K, X, X.open).map(p => read(K, X.model, p)));
   return X;
 }
 /** the page is opened: what was said on the last visit is gone */

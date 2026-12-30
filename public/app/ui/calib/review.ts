@@ -48,7 +48,7 @@ export function createReview(cfg: Config, redraw: () => void) {
     view = { summary: !queue.length, blind: true, warn: false };
   const pending = () => !!(now.verdict || now.reasons.size || now.note.trim()),
     seen = () => records.filter(r => byId.has(r.id)),
-    /* the decisions no accepted suggestion has used */
+    /* the decisions that did not do their work yet */
     fresh = () => records.slice(applied).filter(r => byId.has(r.id)),
     suggestion = () =>
       propose(
@@ -81,7 +81,7 @@ export function createReview(cfg: Config, redraw: () => void) {
     fresh,
     suggestion,
     show,
-    total: byId.size,
+    total: () => byId.size,
     options: [...musts, ...criteria].map(c => c.name),
     person: () => queue.at(0),
     label: () => `Candidate ${seen().length + 1}`,
@@ -121,7 +121,7 @@ export function createReview(cfg: Config, redraw: () => void) {
       queue = queue.slice(1);
       set();
       view.summary = !queue.length;
-      cfg.onReview?.([...records], null);
+      cfg.onReview?.([...records], null, applied);
       redraw();
     },
     undo() {
@@ -133,15 +133,29 @@ export function createReview(cfg: Config, redraw: () => void) {
       queue = [back, ...queue];
       set(last);
       view.summary = false;
-      cfg.onReview?.([...records], null);
+      cfg.onReview?.([...records], null, applied);
       redraw();
+    },
+    /** people who joined the need since come next, after the one on the screen */
+    more(list: Profile[]) {
+      const news = list.filter(p => !byId.has(key(p))),
+        at = view.summary ? 0 : 1;
+      for (const p of news) byId.set(key(p), p);
+      queue = [...queue.slice(0, at), ...news.filter(p => !records.some(r => r.id === key(p))), ...queue.slice(at)];
+    },
+    /** The first `count` decisions did their work: they are not used again, nor undone. Answers how many had before. */
+    use(count = records.length) {
+      const before = applied;
+      applied = count;
+      cfg.onReview?.([...records], null, applied);
+      return before;
     },
     apply() {
       const s = suggestion();
       if (!s) return;
       weights = s.weights;
       applied = records.length;
-      cfg.onReview?.([...records], weights);
+      cfg.onReview?.([...records], weights, applied);
       redraw();
     }
   };
