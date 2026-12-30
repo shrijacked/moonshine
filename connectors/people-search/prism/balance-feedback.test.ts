@@ -45,6 +45,16 @@ test("a verdict goes to the search that found the person, and can be taken back"
   assert.deepEqual(asked, [`POST ${at} {"verdict":"rejected"}`, `POST ${at} {"verdict":"accepted"}`, `DELETE ${at}`]);
 });
 
+test("what mattered goes along by the names of the need's criteria, as the note the service reads", async () => {
+  const c = await connector();
+  await c.feedback({ search: page.id, id, fits: false, about: ["Insurance sector", "Fluent Dutch"] });
+  await c.feedback({ search: page.id, id, fits: true, about: [] });
+  assert.deepEqual(
+    asked.map(x => x.slice(x.indexOf("{"))),
+    [`{"verdict":"rejected","note":"What mattered: Insurance sector, Fluent Dutch"}`, `{"verdict":"accepted"}`]
+  );
+});
+
 test("an id that is not the service's is never asked for", async () => {
   const c = await connector();
   await assert.rejects(c.feedback({ search: "../accounts", id, fits: true }));

@@ -89,6 +89,8 @@ export const POLL_MAX_MS = 90000;
 export const PERSON_ID = /^per_[0-9a-f]{24}$/;
 /** The most people one search may leave out by id (the service's exclude_person_ids takes at most 1000). */
 export const EXCLUDE_MAX = 1000;
+/** The longest note the service takes with a verdict. */
+const NOTE_MAX = 1000;
 /** The longest place the service's requirements.locations takes (its most places is the 25 of every list: FIELD_MAX). */
 const PLACE_MAX = 200;
 /** An Idempotency-Key the service takes: printable ASCII, no space, 1 to 255 characters. */
@@ -332,13 +334,18 @@ export default async function create({ settings = null, env = process.env, db = 
     async balance() {
       return { credits: Balance.parse(await call("GET", "/balance", undefined, { paid: false })).available_credits };
     },
-    /* the verdict only: why a person does not fit is the agency's own words about them, and stays here */
-    async feedback({ search, id, fits }) {
+    /* the verdict, and the names of the criteria that mattered: the words an agency writes about a person stay with it */
+    async feedback({ search, id, fits, about }) {
       if (!CURSOR.test(search) || !PERSON_ID.test(id)) throw new ConnectorError("not-found");
       await call(
         fits === null ? "DELETE" : "POST",
         `/searches/${search}/people/${id}/feedback`,
-        fits === null ? undefined : { verdict: fits ? "accepted" : "rejected" },
+        fits === null
+          ? undefined
+          : {
+              verdict: fits ? "accepted" : "rejected",
+              ...(about?.length ? { note: `What mattered: ${about.join(", ")}`.slice(0, NOTE_MAX) } : {})
+            },
         { paid: false }
       );
       return { ok: true };
