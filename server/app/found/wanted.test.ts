@@ -16,6 +16,7 @@ import { ApiError } from "../router.ts";
 import { forgetSettings } from "../../settings/load.ts";
 import * as DOOR from "./people-connector.ts";
 import * as RUN from "../routes/v3/people-run.ts";
+import * as SERVICE from "../routes/v3/people-service.ts";
 import { runSearches } from "../schedule/searches.ts";
 
 globalThis.fetch = async () => {
@@ -48,7 +49,7 @@ const store = (key: string, value: unknown) =>
     [key, JSON.stringify({ v: 1, d: value })]
   );
 
-/* the service: the pages asked, and the roles made */
+/* the service: the pages asked, the verdicts told, and the roles made */
 const asked: CriteriaInput[] = [];
 const roles: object[] = [];
 let made = 0;
@@ -70,9 +71,13 @@ const page = async (input: CriteriaInput) => {
       }
     ],
     total: null,
-    next: `after-${id}`
+    next: `after-${id}`,
+    search: `search-of-${id}`
   };
 };
+const verdicts: object[] = [];
+/** the person whose verdict the service does not take */
+let deaf = "";
 const ensureRole = async (input: { client: string; title: string; key: string }) => {
   roles.push(input);
   return { id: "role-1" };
@@ -81,6 +86,11 @@ const plant = (scores: true | null = true, role: typeof ensureRole | null = ensu
   DOOR.plantForTests("fixture", "searchCriteria", page);
   DOOR.plantForTests("fixture", "scores", scores);
   DOOR.plantForTests("fixture", "ensureRole", role);
+  DOOR.plantForTests("fixture", "feedback", async (x: { id: string }) => {
+    if (x.id === deaf) throw new Error("invented: no answer");
+    verdicts.push(x);
+    return { ok: true };
+  });
 };
 const LINES = [
   { id: "a1", name: "Payroll", what: "Payroll is named in a job.", must: true },
@@ -102,8 +112,8 @@ beforeEach(async () => {
   await store("x.spec", { _add: [...LINES, { id: "b1", name: "A criterion of another need", must: true }] });
 });
 
-async function run(body: object) {
-  const r = RUN.routes.find(x => x.method === "POST" && x.path === "/api/v3/people-search/run");
+async function run(body: object, path = "/api/v3/people-search/run") {
+  const r = [...RUN.routes, ...SERVICE.routes].find(x => x.method === "POST" && x.path === path);
   assert.ok(r);
   const req = new IncomingMessage(new Socket());
   req.headers = { "x-vibe-auth-via": "session", "x-vibe-user-id": "u-1" };
@@ -179,6 +189,36 @@ test("a role the service does not make never stops the search", async () => {
   const a = await run({ criteria, needId: "n1", max: 1 });
   assert.equal(a.people.length, 1);
   assert.deepEqual(told(), [[WANTED, undefined]]);
+});
+
+test("each verdict goes to the search that found the person, with the names of the criteria that mattered and nothing else", async () => {
+  const tell = (people: object[]) => run({ people }, "/api/v3/people-search/feedback"),
+    found = async (): Promise<string> => (await run({ criteria, needId: "n1", max: 1 })).people[0].id,
+    a = await found(),
+    b = await found();
+  assert.deepEqual(
+    await tell([
+      { id: a, fits: false, about: ["Payroll"] },
+      { id: b, fits: true },
+      { id: "nobody-found", fits: true }
+    ]),
+    { ok: true }
+  );
+  assert.deepEqual(verdicts.splice(0), [
+    { search: `search-of-${a}`, id: a, fits: false, about: ["Payroll"] },
+    { search: `search-of-${b}`, id: b, fits: true }
+  ]);
+  deaf = a;
+  assert.deepEqual(
+    await tell([
+      { id: a, fits: true },
+      { id: b, fits: false }
+    ]),
+    { ok: false },
+    "one that did not arrive is said: a paid search waits for them"
+  );
+  assert.equal(verdicts.length, 1, "the others are told all the same");
+  assert.deepEqual(await tell([{ id: "nobody-found", fits: true }]), { ok: false }, "nobody at all could be told of");
 });
 
 test("a scheduled search tells what its need asks for now: it goes on while the marks are the same, and a changed one starts another search", async () => {

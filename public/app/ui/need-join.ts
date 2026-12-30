@@ -21,7 +21,7 @@ export function putAt(K: App, X: Needs, n: Need, people: Person[], step: number)
   }
   X.save("needs");
   X.save("data");
-  if (step > 0) tellFits(K, moved.map(K.idx), true);
+  if (step > 0) tellFits(K, moved.map(K.idx), true, n);
 }
 
 /** Skipped in this need, or back in it: the mark the need's own page reads. */

@@ -33,6 +33,8 @@ export const rolesOf = (list?: (Role | null)[] | null) =>
     .filter(x => x.t || x.c)
     .slice(0, 3);
 
+/** the id a review of a person is kept under */
+export const reviewIdOf = (p: Person) => p.bo?.id || p.id || undefined;
 export const profileOf = (K: App, p: Person): Profile => ({
   id: `s${K.idx(p)}`,
   name: p.short || p.name || "",

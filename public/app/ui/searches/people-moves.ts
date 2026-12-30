@@ -15,7 +15,7 @@ function add(K: App, places: number[], tail = "") {
     k = places.length;
   for (const i of places) R.added.add(i);
   const kept = keepAdded(K, places);
-  tellFits(K, places, true);
+  tellFits(K, places, true, needAsk(K, R.sel == null ? null : model(K).L[R.sel]));
   kept.then(done => {
     K.toast(addMsg(model(K).real ? done : { ...done, need: null, had: 0 }, one, k, tail));
     again(K);
@@ -61,7 +61,7 @@ export function skip(K: App, skipped = true) {
   if (!p || !n) return;
   const ids = walk();
   skipIn(data(K), n, heldOf(K, p), skipped);
-  tellFits(K, [pid(K, p)], skipped ? false : null);
+  tellFits(K, [pid(K, p)], skipped ? false : null, n);
   K.toast(skipped ? `${p.short} is skipped in this need` : `${p.short} is back in this need`);
   if (skipped) R.person = ids[ids.indexOf(pid(K, p)) + 1] ?? null;
   again(K);

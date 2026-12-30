@@ -55,9 +55,9 @@ optional: the credits the account has left; the asking is free. The people searc
 
 ### feedback() (optional)
 
-optional: whether a person a search returned fits what was looked for (null: taken back), so the pages after it look for more like the ones who do; the asking is free. The core calls it when a recruiter adds, skips or takes back a person a search found (`POST /api/v3/people-search/feedback`). It gives the verdict only, never the reason typed.
+optional: whether a person a search returned fits what was looked for (null: taken back), so the pages after it look for more like the ones who do; the asking is free. The core calls it when a recruiter adds, skips or takes back a person a search found (`POST /api/v3/people-search/feedback`). A recruiter who calibrates a need tells it their Yes and No too, when they ask for the next people, with `about`: the criteria of the need that mattered, by their names. The words they wrote never leave the app.
 
-- input: `{ search: text, id: text, fits: yes or no or null }`: search, the one the page named
+- input: `{ search: text, id: text, fits: yes or no or null, about: array of text (optional) }`: search, the one the page named
 - answer: `{ ok: true }`
 
 ### ensureRole() (optional)

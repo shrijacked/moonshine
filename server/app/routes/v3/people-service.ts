@@ -1,10 +1,12 @@
 /* What the people search in use says of itself, and is told, outside a search. Both are free, for every signed-in person:
      GET  /api/v3/people-search/balance                   -> { credits }: what its account has left; null when it does not say
-     POST /api/v3/people-search/feedback { ids, fits }    -> { ok }: whether people its searches found fit (null: taken back), so
-          the next pages look for more like the ones who do. The verdict only, never a reason. Told of the last search that found
+     POST /api/v3/people-search/feedback { people: [{ id, fits, about? }] } -> { ok }: whether people its searches found fit (null:
+          taken back), so the next pages look for more like the ones who do. about: the criteria of the need that mattered, by their
+          names; never the words a recruiter wrote. Told of the last search that found
           each one; a person of another service, or of no search, is left out. Whoever ran the search: a need is the whole
           agency's, and a colleague may skip whom another found; the answer does not say whether one was found.
-          It is a hint: a failure is logged and changes nothing here. */
+          A failure is logged and changes nothing here. ok false: one did not arrive, or no search here found any of them, so who is
+          about to pay for a search that goes by them can wait. */
 
 import { z } from "zod";
 import type { Ctx } from "../../router.ts";
@@ -16,8 +18,16 @@ import { RUN_PREFIX, type Run } from "./people-run.ts";
 import { failOf } from "../../found/people-connector.ts";
 
 const bodySchema = z.object({
-  ids: z.array(z.string().min(1).max(200)).min(1).max(100),
-  fits: z.boolean().nullable()
+  people: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(200),
+        fits: z.boolean().nullable(),
+        about: z.array(z.string().min(1).max(200)).max(20).optional()
+      })
+    )
+    .min(1)
+    .max(100)
 });
 
 export const routes = [
@@ -41,7 +51,7 @@ export const routes = [
     path: "/api/v3/people-search/feedback",
     handler: async (ctx: Ctx) => {
       await reader(ctx);
-      const { ids, fits } = await bodyOf(ctx, bodySchema);
+      const { people } = await bodyOf(ctx, bodySchema);
       const { connector, name } = await connectorOf(ctx);
       if (typeof connector.feedback !== "function") return { ok: true };
       const { rows }: Rows<{ value: Pick<Run, "searches"> }> = await ctx.db.query(
@@ -49,21 +59,25 @@ export const routes = [
          where left(key, length($1)) = $1 and value->>'source' = $2 and value->'searches' is not null
            and jsonb_exists_any(value->'ids', $3::text[])
          order by value->>'at'`,
-        [RUN_PREFIX, name, ids]
+        [RUN_PREFIX, name, people.map(p => p.id)]
       );
       const last = new Map(
         rows.flatMap(r => (r.value.searches ?? []).flatMap(s => s.ids.map((id): [string, string] => [id, s.id])))
       );
-      for (const id of new Set(ids)) {
-        const search = last.get(id);
+      let told = 0,
+        lost = 0;
+      for (const said of people) {
+        const search = last.get(said.id);
         if (!search) continue;
         try {
-          await connector.feedback({ search, id, fits });
+          await connector.feedback({ search, ...said });
+          told++;
         } catch (err) {
+          lost++;
           console.error(`[app:people-service] req=${ctx.requestId} feedback answered ${failOf(err).code}`);
         }
       }
-      return { ok: true };
+      return { ok: told > 0 && !lost };
     }
   }
 ];
