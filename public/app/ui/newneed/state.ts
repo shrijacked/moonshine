@@ -4,13 +4,14 @@ import type { Need, Needs } from "../../../../src/screen-types.ts";
 import { APP } from "../../_kit/app.ts";
 import { O01X } from "../data.ts";
 import { askable } from "../search-asked.ts";
+import { searchScores } from "../search-score.ts";
 import { DRAFT } from "../shared.ts";
 import { AppStore } from "../store.ts";
 import type { Draft, Kept, State } from "./types.ts";
 
 /** the page itself was loaded on this screen (screen-newneed.ts): a reload, so the draft comes back at once */
 export const LOADED = { here: false };
-export const STEPS = [
+const STEPS = [
   { id: "start", label: "Client", icon: "building-2" },
   { id: "jd", label: "Job description", icon: "file-text" },
   { id: "criteria", label: "Criteria", icon: "list-checks" },
@@ -18,10 +19,12 @@ export const STEPS = [
   { id: "schedule", label: "Schedule", icon: "calendar-clock" },
   { id: "done", label: "First search", icon: "play" }
 ];
+/** Where the people search scores its people, they are the ones to calibrate on: that comes after the first search, on the need. */
+export const steps = () => (searchScores() ? STEPS.filter(s => s.id !== "calibrate") : STEPS);
 export const stepOf = (id: string) =>
   Math.max(
     0,
-    STEPS.findIndex(s => s.id === id)
+    steps().findIndex(s => s.id === id)
   );
 export const real = () => O01X?.real === true;
 export const shown = () => document.body.dataset.cur === "o01-newneed";
@@ -59,7 +62,7 @@ const kept = (): Kept => ({
   terms: [],
   extra: "",
   srch: null,
-  most: 100,
+  most: null,
   srchFor: null,
   snull: false,
   rsnap: null,
@@ -110,6 +113,9 @@ export function restart() {
   wrote = "";
   Object.assign(S, fresh());
 }
+/** The most people one run of the search takes: what the recruiter set, else enough to calibrate on where the search scores its people, since the
+    next ones follow what was said of them. */
+export const most = () => S.most ?? (searchScores() ? 25 : 100);
 /** where the search of the need looks: the sources that are on, and can be */
 export const sources = () => askable(S.src);
 /** `const same = asked()` before an await: false once another need was started */

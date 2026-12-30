@@ -25,7 +25,7 @@ import { N, recount } from "./counts.ts";
 import { Line } from "./parts.tsx";
 import { DAYS, MOST_RUNS, UNITS, WEEK, closing, daySaid, ends, hourSaid, runs, untilClosing } from "./schedule.ts";
 import { isEmpty } from "./search.ts";
-import { S, again, draw, quietly, real, set, sources } from "./state.ts";
+import { S, again, draw, most, quietly, real, set, sources } from "./state.ts";
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="nn-row">
@@ -276,13 +276,13 @@ function Price() {
           isIntegerOnly
           min={1}
           max={O01RUNMAX}
-          value={S.most}
+          value={most()}
           onChange={n => set({ most: Math.min(O01RUNMAX, Math.max(1, Math.round(n ?? 1))) })}
           data-s-most=""
         />
         <span>people a run</span>
       </Row>
-      <p>{waits ? "The cost shows when the people search answers." : priceOf(N.busy ? null : N.people, S.most)}</p>
+      <p>{waits ? "The cost shows when the people search answers." : priceOf(N.busy ? null : N.people, most())}</p>
       {S.rep ? <small>Each repeat takes only new people, and never more than that.</small> : null}
     </section>
   );

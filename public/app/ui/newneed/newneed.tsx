@@ -25,7 +25,6 @@ import { scheduleSaid } from "./schedule.ts";
 import { Client } from "./start.tsx";
 import {
   LOADED,
-  STEPS,
   S,
   again,
   clearDraft,
@@ -37,7 +36,8 @@ import {
   request,
   restore,
   sources,
-  stepOf
+  stepOf,
+  steps
 } from "./state.ts";
 import "./newneed.css";
 
@@ -78,7 +78,7 @@ function next(K: App, step: string) {
     return K.toast("Choose how to assess your new line or clear it to continue");
   }
   if (step === "schedule") return finish(K);
-  move(K, step, STEPS[stepOf(step) + 1].id);
+  move(K, step, steps()[stepOf(step) + 1].id);
 }
 
 const Offer = () => (
@@ -118,16 +118,17 @@ function State({ X, step }: { X: Needs; step: string }) {
 }
 
 function Steps({ K, step }: { K: App; step: string }) {
-  const at = stepOf(step);
+  const at = stepOf(step),
+    all = steps();
   return (
     <Stepper
       activeStep={at}
       label="The steps of a new need"
       density="compact"
-      onStepClick={i => move(K, step, STEPS[i].id)}
+      onStepClick={i => move(K, step, all[i].id)}
     >
-      {STEPS.map((s, i) => {
-        const can = i !== at && i <= S.max && step !== "done" && i < STEPS.length - 1;
+      {all.map((s, i) => {
+        const can = i !== at && i <= S.max && step !== "done" && i < all.length - 1;
         return (
           <Step
             key={s.id}
@@ -165,7 +166,7 @@ function Foot({ K, step }: { K: App; step: string }) {
         icon={<Icon name="arrow-left" />}
         isDisabled={!at}
         data-s-back=""
-        onClick={() => move(K, step, STEPS[at - 1].id)}
+        onClick={() => move(K, step, steps()[at - 1].id)}
       />
       {why ? <small data-s-why="">{why}</small> : null}
       {last ? (
@@ -180,7 +181,7 @@ function Foot({ K, step }: { K: App; step: string }) {
             ? runsFirst()
               ? "Create the need and run the search"
               : "Create the need"
-            : `Next: ${STEPS[at + 1].label.toLowerCase()}`
+            : `Next: ${steps()[at + 1].label.toLowerCase()}`
         }
         icon={last && runsFirst() ? <Icon name="play" /> : undefined}
         endContent={last ? undefined : <Icon name="arrow-right" />}
@@ -197,7 +198,7 @@ const NewNeed: ScreenView = ({ K, state }) => {
   const X = enter(K),
     box = useRef<HTMLDivElement>(null),
     /* a need that was made shows its last step, whatever step the address names */
-    step = S.created ? "done" : state !== "done" && PAGES[state] ? state : "start",
+    step = S.created ? "done" : state !== "done" && steps().some(s => s.id === state) ? state : "start",
     from = request(X);
   S.max = Math.max(S.max, stepOf(step));
   /* the address names the step, so a reload opens the same one with the draft */

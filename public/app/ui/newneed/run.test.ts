@@ -19,7 +19,8 @@ for (const [name, value] of Object.entries({
 const words = await import("../words.ts"),
   { ranOn, runSaid, runsFirst } = await import("./run.ts"),
   { pages } = await import("../searches/need-run.ts"),
-  { S } = await import("./state.ts"),
+  STATE = await import("./state.ts"),
+  { S } = STATE,
   { readSearchForm } = await import("./search.ts"),
   { keepOnce } = await import("../searches/need-add.ts"),
   { pdlPerson } = await import("../searches/person.ts");
@@ -102,6 +103,18 @@ test("a first search runs only now, on a people search that is ready: the last b
   S.first = "now";
   S.src.delete("LinkedIn");
   assert.equal(runsFirst(), false, "only the CRM is searched");
+});
+
+test("where the people search scores its people, the first search takes 25 and the calibration comes after it", () => {
+  const form = () => [STATE.most(), STATE.steps().map(s => s.id), STATE.stepOf("schedule")];
+  STATE.restart();
+  words.start();
+  assert.deepEqual(form(), [100, ["start", "jd", "criteria", "calibrate", "schedule", "done"], 4]);
+  words.APPSERVICE.searchScores = true;
+  assert.deepEqual(form(), [25, ["start", "jd", "criteria", "schedule", "done"], 3], "a draft begun before it too");
+  S.most = 40;
+  assert.equal(STATE.most(), 40, "the recruiter's own number stays");
+  words.start();
 });
 
 test("a person a search finds again is the one kept before, under either id, and one kept without an address is read again", async () => {

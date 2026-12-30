@@ -180,7 +180,7 @@ function WhatYouSet({ X }: { X: Needs }) {
 
 export function Done({ K, X }: StepOf) {
   const people = first(K, X),
-    asks = S.cal === "now" && S.ac.some(c => !c.must);
+    asks = searchScores() ? S.ac.length > 0 : S.cal === "now" && S.ac.some(c => !c.must);
   return (
     <>
       <section className="nn-made">
@@ -235,7 +235,7 @@ export function Done({ K, X }: StepOf) {
                   />
                 }
               >
-                Next: calibrate the weights
+                Next: calibrate{searchScores() ? "" : " the weights"}
               </Title>
               <small>
                 {people.length

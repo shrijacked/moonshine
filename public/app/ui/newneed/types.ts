@@ -92,8 +92,8 @@ export type Kept = {
   /** the line being typed under "What matters" */
   extra: string;
   srch: NewNeedSearch | null;
-  /** the most people one run of it takes */
-  most: number;
+  /** the most people one run of it takes, once the recruiter set it */
+  most: number | null;
   /** the text the search and the criteria were last read from */
   srchFor: string | null;
   /** the reading wrote no search */

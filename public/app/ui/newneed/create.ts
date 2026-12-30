@@ -9,7 +9,7 @@ import { schedText } from "../searches/schedule.ts";
 import { bodyOf } from "./counts.ts";
 import { closing, schedule } from "./schedule.ts";
 import { fieldsOf } from "./search.ts";
-import { S, clientOf, draftAt, keepMade, real, request, sources } from "./state.ts";
+import { S, clientOf, draftAt, keepMade, most, real, request, sources } from "./state.ts";
 
 export function create(): Need {
   const X = O01X,
@@ -103,7 +103,7 @@ function firstSearch(X: Needs, n: Need) {
       way: "wizard",
       at: new Date().toISOString(),
       search: S.srch,
-      max: S.most,
+      max: most(),
       ...(S.boolTxt == null ? {} : { bool: S.boolTxt }),
       ...(read
         ? {
