@@ -89,9 +89,13 @@ test("in a public copy with nothing to find, the scan exits 0 and its last line 
 });
 
 /* a public copy holds no scripts/cut/: nothing to count there */
-test("in this repository the scan still counts the cut's mapped files", {
-  skip: !existsSync(path.join(ROOT, "scripts/cut"))
-}, () => {
-  const r = scan(ROOT, "--classes", "cut");
-  assert.match(r.lines.at(-1) ?? "", /^files read \d+; mapped files read \d+ of \d+$/);
-});
+test(
+  "in this repository the scan still counts the cut's mapped files",
+  {
+    skip: !existsSync(path.join(ROOT, "scripts/cut"))
+  },
+  () => {
+    const r = scan(ROOT, "--classes", "cut");
+    assert.match(r.lines.at(-1) ?? "", /^files read \d+; mapped files read \d+ of \d+$/);
+  }
+);

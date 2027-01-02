@@ -138,7 +138,7 @@ export function MessagePanel(props: {
           <h4>{s.name}</h4>
           <ol>
             {s.steps.map((q, j) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a step is known by its place
+              // oxlint-disable-next-line react/no-array-index-key -- a step is known by its place
               <li key={j} className={j < x.step ? "done" : j === x.step ? "now" : ""}>
                 <Ci ch={q.ch} small />
                 <b>{SEQ.CH[q.ch].l}</b>

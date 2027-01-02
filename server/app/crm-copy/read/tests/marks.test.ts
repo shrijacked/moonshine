@@ -10,7 +10,8 @@ const cap = captureConsole();
 let scratch: Awaited<ReturnType<typeof scratchDatabase>>;
 before(async () => {
   scratch = await scratchDatabase();
-  await scratch.db.query(`insert into crm_person (id, kind, crm_id, first_name, do_not_contact, no_email, no_calls, removed_at) values
+  await scratch.db
+    .query(`insert into crm_person (id, kind, crm_id, first_name, do_not_contact, no_email, no_calls, removed_at) values
     ('candidate:1', 'candidate', '1', 'Ada', false, true, null, null),
     ('candidate:2', 'candidate', '2', 'Bo', false, null, true, null),
     ('candidate:3', 'candidate', '3', 'Cy', true, true, true, null),

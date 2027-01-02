@@ -21,7 +21,7 @@ function Dotted({ parts }: { parts: (string | undefined)[] }) {
   return (
     <small>
       {xs.map((x, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the same words can come twice
+        // oxlint-disable-next-line react/no-array-index-key -- the same words can come twice
         <Fragment key={i}>
           {i ? " " : null}
           <span className="pr-dt">{i < xs.length - 1 ? `${x} ·` : x}</span>
@@ -42,7 +42,7 @@ export function Career({ K, p, v }: Part) {
         {jobs.length ? null : <p className="pr-empty">No job is stated.</p>}
         <Years jobs={jobs} />
         {jobs.map((j, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a job has no id and the list keeps its order
+          // oxlint-disable-next-line react/no-array-index-key -- a job has no id and the list keeps its order
           <div key={i} className="pr-j" data-pn-job="">
             <Html html={O01CO(K, j.company || j.at || j.title, j.site)} />
             <span>
@@ -56,7 +56,7 @@ export function Career({ K, p, v }: Part) {
       {schools.length || training ? (
         <Section title="Education" say="sec-education">
           {schools.map((s, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a school has no id and the list keeps its order
+            // oxlint-disable-next-line react/no-array-index-key -- a school has no id and the list keeps its order
             <div key={i} className="pr-j">
               <i className="pr-lg">
                 <Icon name="graduation-cap" size={15} />
@@ -199,7 +199,7 @@ export function PageCareer(part: Part) {
           {jobs.map((j, i) =>
             on && !on.jobs.includes(i) ? null : (
               <Job
-                // biome-ignore lint/suspicious/noArrayIndexKey: a job has no id and the list keeps its order
+                // oxlint-disable-next-line react/no-array-index-key -- a job has no id and the list keeps its order
                 key={i}
                 K={K}
                 j={j}
@@ -217,7 +217,7 @@ export function PageCareer(part: Part) {
                 <span data-say="person:sec-education">Education</span>
               </h3>
               {schools.map((s, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a school has no id and the list keeps its order
+                // oxlint-disable-next-line react/no-array-index-key -- a school has no id and the list keeps its order
                 <div key={i} className="cr-e">
                   <Html html={O01CO(K, s.title)} />
                   <span>

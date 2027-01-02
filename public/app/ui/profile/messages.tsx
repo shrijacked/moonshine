@@ -151,7 +151,7 @@ export function Messages({ K, p }: Of) {
     first = K.first(p),
     stop = noContact(K, p);
   /* the last message is the one in sight */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new message is what starts it
+  // a new message is what starts it
   useLayoutEffect(() => {
     const pane = end.current?.closest("[data-pf-pane]");
     if (pane) pane.scrollTop = pane.scrollHeight;
@@ -181,7 +181,7 @@ export function Messages({ K, p }: Of) {
       {said.length ? (
         <div className="o01ib-letters">
           {said.map((m, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a message has no id and the list keeps its order
+            // oxlint-disable-next-line react/no-array-index-key -- a message has no id and the list keeps its order
             <Letter key={i} K={K} p={p} m={m} />
           ))}
         </div>

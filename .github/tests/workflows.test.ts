@@ -7,7 +7,8 @@ import { existsSync, globSync, readFileSync, readdirSync, statSync } from "node:
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
-import { filesOfPart, testFiles } from "../../scripts/test-all.ts";
+import { AFTER_MERGE } from "../../journeys/run.ts";
+import { PARTS, partsOfTests, testFiles } from "../../scripts/lib/test-tasks.ts";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const WF = path.join(REPO, ".github/workflows");
@@ -46,8 +47,9 @@ test("a pull request from a copy runs the checks with read-only rights and no st
       assert.ok(
         s.uses === "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" ||
           s.uses === "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce" ||
+          /^actions\/cache\/(restore|save)@55cc8345863c7cc4c66a329aec7e433d2d1c52a9$/.test(s.uses) ||
           s.uses === "./.github/actions/setup",
-        `${f}: only the two official actions, pinned to a commit, and the setup of this repository (${s.uses})`
+        `${f}: only official actions, pinned to a commit, and the setup of this repository (${s.uses})`
       );
       if (s.uses.startsWith("actions/checkout"))
         assert.equal(s.with?.["persist-credentials"], false, `${f}: checkout keeps no credential`);
@@ -86,7 +88,8 @@ test("each job names the version of its machine and stops after a time", () => {
 
 test('"all checks" waits for every other job and fails when one did not pass', () => {
   const { jobs } = docs.find(d => d.f === "checks.yml")?.y ?? {};
-  const { "all-checks": gate, ...others } = jobs;
+  const { "all-checks": gate, "long-journey": afterMerge, ...others } = jobs;
+  assert.equal(afterMerge.if, "github.event_name == 'push'", "the one job a pull request does not wait for");
   assert.deepEqual([...gate.needs].sort(), Object.keys(others).sort());
   assert.equal(gate.if, "always()", "without it a failed job skips the gate, and a skipped check counts as passed");
   const [{ run }] = gate.steps;
@@ -142,16 +145,15 @@ test("the contract tests run for every kind, and the cases for every AI step", (
 
 test("every test file runs in one part of the server tests, or in the build job", () => {
   const { jobs } = docs.find(d => d.f === "checks.yml")?.y ?? {};
-  const parts = jobs["server-tests"].strategy.matrix.part;
   assert.deepEqual(
-    parts,
-    parts.map((_, i) => `${i + 1}/${parts.length}`)
+    jobs["server-tests"].strategy.matrix.part,
+    Array.from({ length: PARTS }, (_, i) => i + 1)
   );
   assert.ok(
-    jobs["server-tests"].steps.some(s => /^pnpm run test:all --part "\$PART"/.test(s.run ?? "")),
+    jobs["server-tests"].steps.some(s => s.run === 'node scripts/run-tests.ts "tests-$PART"'),
     "the job runs its part"
   );
-  const dealt = parts.flatMap((_, i) => filesOfPart(i + 1, parts.length)).sort();
+  const dealt = partsOfTests().flat().sort();
   assert.deepEqual(dealt, testFiles(), "the parts hold each file once");
   const all = globSync("**/*.test.{mjs,js,ts}", { cwd: REPO, exclude: f => f.includes("node_modules") });
   const reached = new Set([...dealt, ...globSync(".github/tests/*.test.ts", { cwd: REPO })]);
@@ -162,11 +164,24 @@ test("every test file runs in one part of the server tests, or in the build job"
   );
 });
 
-test("the click tests name every part once", () => {
+test("a pull request takes the notes of the tests that passed, a merge never does", () => {
+  const { jobs } = docs.find(d => d.f === "checks.yml")?.y ?? {};
+  const restore = jobs["server-tests"].steps.filter(s => s.uses?.startsWith("actions/cache/restore"));
+  assert.deepEqual(
+    restore.map(s => s.if),
+    ["github.event_name == 'pull_request'"]
+  );
+});
+
+test("the click tests name every part once, and the long ones run after a merge", () => {
   const { jobs } = docs.find(d => d.f === "checks.yml")?.y ?? {};
   const parts = jobs.journeys.strategy.matrix.part;
   assert.deepEqual(
     parts,
     parts.map((_, i) => `${i + 1}/${parts.length}`)
+  );
+  assert.deepEqual(
+    jobs["long-journey"].steps.flatMap(s => s.run ?? []),
+    AFTER_MERGE.map(j => `pnpm run journeys ${j}`)
   );
 });

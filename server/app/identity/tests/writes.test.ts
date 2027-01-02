@@ -181,34 +181,36 @@ function routeFiles(dir) {
   return out;
 }
 
-test("every route that changes something refuses a foreign Origin, with the lead's session", {
-  timeout: 300_000
-}, async () => {
-  const writes: { method: string; path: string; twin?: boolean }[] = [];
-  for (const f of DEFAULT_ROUTE_ROOTS.flatMap(routeFiles)) {
-    let mod;
-    try {
-      mod = await import(pathToFileURL(f).href);
-    } catch {
-      continue;
+test(
+  "every route that changes something refuses a foreign Origin, with the lead's session",
+  { timeout: 300_000 },
+  async () => {
+    const writes: { method: string; path: string; twin?: boolean }[] = [];
+    for (const f of DEFAULT_ROUTE_ROOTS.flatMap(routeFiles)) {
+      let mod;
+      try {
+        mod = await import(pathToFileURL(f).href);
+      } catch {
+        continue;
+      }
+      for (const r of Array.isArray(mod.routes) ? mod.routes : [])
+        if (!r.twin && !["GET", "HEAD", "OPTIONS"].includes(r.method)) writes.push(r);
     }
-    for (const r of Array.isArray(mod.routes) ? mod.routes : [])
-      if (!r.twin && !["GET", "HEAD", "OPTIONS"].includes(r.method)) writes.push(r);
+    assert.ok(writes.length > 50, `${writes.length} routes that change something`);
+    const accepted: string[] = [];
+    for (const r of writes) {
+      const p = r.path.replace(/:([A-Za-z0-9_]+)/g, "zz-$1");
+      const res = await send(r.method, p, {
+        headers: { cookie: lead, origin: "https://evil.example.com", "content-type": "application/json" },
+        body: {}
+      });
+      /* called by Unipile's server, which has no page: their own token check is tested in routes-closed.test.ts */
+      if (r.path === NOTIFY_PATH || r.path === STATUS_PATH) continue;
+      if (res.status !== 403) accepted.push(`${r.method} ${r.path}: ${res.status}`);
+    }
+    console.log(
+      `routes that change something: ${writes.length}; refusing a foreign Origin: ${writes.length - accepted.length}`
+    );
+    assert.deepEqual(accepted, [], `${accepted.length} of ${writes.length} accept a foreign Origin`);
   }
-  assert.ok(writes.length > 50, `${writes.length} routes that change something`);
-  const accepted: string[] = [];
-  for (const r of writes) {
-    const p = r.path.replace(/:([A-Za-z0-9_]+)/g, "zz-$1");
-    const res = await send(r.method, p, {
-      headers: { cookie: lead, origin: "https://evil.example.com", "content-type": "application/json" },
-      body: {}
-    });
-    /* called by Unipile's server, which has no page: their own token check is tested in routes-closed.test.ts */
-    if (r.path === NOTIFY_PATH || r.path === STATUS_PATH) continue;
-    if (res.status !== 403) accepted.push(`${r.method} ${r.path}: ${res.status}`);
-  }
-  console.log(
-    `routes that change something: ${writes.length}; refusing a foreign Origin: ${writes.length - accepted.length}`
-  );
-  assert.deepEqual(accepted, [], `${accepted.length} of ${writes.length} accept a foreign Origin`);
-});
+);

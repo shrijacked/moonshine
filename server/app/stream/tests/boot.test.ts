@@ -66,22 +66,26 @@ test("the real server loads the stream route and serves it on the twin", { timeo
   }
 });
 
-test("with a database, a twin person with no member row gets 401 from the real lookup", {
-  timeout: 40_000,
-  skip: !process.env.DATABASE_URL
-}, async () => {
-  const s = boot({ APP_TWIN: "1", MOONSHINE_TEST_HOOKS: "1" });
-  try {
-    await s.ready;
-    const r = await fetch(`${BASE}/api/stream?sid=sid-boot-nobody`, {
-      headers: { "x-app-test-person": "person-zzstreamboot" }
-    });
-    assert.equal(r.status, 401);
-    assert.equal((await r.json()).error.code, "unauthenticated");
-  } finally {
-    await s.stop();
+test(
+  "with a database, a twin person with no member row gets 401 from the real lookup",
+  {
+    timeout: 40_000,
+    skip: !process.env.DATABASE_URL
+  },
+  async () => {
+    const s = boot({ APP_TWIN: "1", MOONSHINE_TEST_HOOKS: "1" });
+    try {
+      await s.ready;
+      const r = await fetch(`${BASE}/api/stream?sid=sid-boot-nobody`, {
+        headers: { "x-app-test-person": "person-zzstreamboot" }
+      });
+      assert.equal(r.status, 401);
+      assert.equal((await r.json()).error.code, "unauthenticated");
+    } finally {
+      await s.stop();
+    }
   }
-});
+);
 
 test("off the twin the real server answers 401 even with the test header", { timeout: 40_000 }, async () => {
   // A copy renamed by its settings: the 401 words carry the product name of the settings (invented: tests/fixtures).

@@ -141,22 +141,24 @@ test("GET /brand/<file> answers a picture of the brand folder; any other name or
   }
 });
 
-test("the timer of the settings is started with the jobs and calls one in the running server", {
-  timeout: 120_000
-}, async () => {
-  assert.ok(
-    await until(() => /scheduled jobs \(timer\): crm-copy, searches, sequences/.test(srv.output()), 10_000),
-    srv.output().slice(-3000)
-  );
-  assert.ok(
-    await until(() => /\[app:schedule\] (crm-copy|searches|sequences) (ok=|failed)/.test(srv.output()), 90_000),
-    "no job was called: " + srv.output().slice(-3000)
-  );
-  const leases = await q(
-    "select key, value->>'state' as state from app_state where left(key, 20) = '@server/timer-lease.'"
-  );
-  assert.ok(leases.length >= 1, "a lease document of a run");
-});
+test(
+  "the timer of the settings is started with the jobs and calls one in the running server",
+  { timeout: 120_000 },
+  async () => {
+    assert.ok(
+      await until(() => /scheduled jobs \(timer\): crm-copy, searches, sequences/.test(srv.output()), 10_000),
+      srv.output().slice(-3000)
+    );
+    assert.ok(
+      await until(() => /\[app:schedule\] (crm-copy|searches|sequences) (ok=|failed)/.test(srv.output()), 90_000),
+      "no job was called: " + srv.output().slice(-3000)
+    );
+    const leases = await q(
+      "select key, value->>'state' as state from app_state where left(key, 20) = '@server/timer-lease.'"
+    );
+    assert.ok(leases.length >= 1, "a lease document of a run");
+  }
+);
 
 /* Stopped before the first look, and started again with a timer that is not due: a job writes on its own (a step of the
    sample is sent in the sending hours), and only what the start itself writes is asked here. */

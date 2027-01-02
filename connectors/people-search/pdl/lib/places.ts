@@ -81,9 +81,9 @@ function read(value: string): { place: Place; loose: boolean } {
 export function placeOf(value: string): { clause: JsonObject | null; loose: boolean } {
   const { place, loose } = read(value);
   const any = place.map((entry): JsonObject => {
-    const all = Object.entries(entry).map(
-      ([part, values]): JsonObject => ({ terms: { [`location_${part}`]: values } })
-    );
+    const all = Object.entries(entry).map(([part, values]): JsonObject => ({
+      terms: { [`location_${part}`]: values }
+    }));
     return all.length === 1 ? all[0] : { bool: { must: all } };
   });
   return { clause: any.length > 1 ? { bool: { should: any } } : (any[0] ?? null), loose };

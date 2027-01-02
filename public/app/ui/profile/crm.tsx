@@ -19,7 +19,7 @@ type Of = { K: App; p: Person };
 export const Events = ({ xs }: { xs: Did[] }) => (
   <ol className="pe-lines">
     {xs.map((x, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: an event has no id and the list keeps its order
+      // oxlint-disable-next-line react/no-array-index-key -- an event has no id and the list keeps its order
       <li key={i}>
         <Icon name={x.icon} size={16} />
         <div>

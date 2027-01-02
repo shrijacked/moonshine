@@ -3,7 +3,9 @@
    it (public/app/ui/demo.ts says what it then answers by itself). */
 import { cpSync, existsSync, globSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { defineConfig } from "vite";
+import { defineConfig } from "vite-plus";
+import { fmt, lint } from "./scripts/lib/code-style.ts";
+import { testTasks } from "./scripts/lib/test-tasks.ts";
 
 const APP = process.env.MOONSHINE_URL ?? "http://127.0.0.1:4000";
 
@@ -77,6 +79,9 @@ export default defineConfig(({ mode }) => ({
     }
   },
   server: { proxy: { "/api": APP, "/connectors": APP, "/brand": APP } },
+  run: { tasks: testTasks() },
+  lint,
+  fmt,
   plugins: [
     /* the demo's own server, in the page, before anything of the page asks (public/app/demo-server/); no other build holds it */
     {

@@ -223,7 +223,7 @@ function Soon({ n }: { n: number }) {
   return (
     <div aria-hidden="true">
       {Array.from({ length: n }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
+        // grey lines, all the same
         <div key={i} className="sx-p mt-soon" style={{ ...light, "--turn": i }}>
           <span className="sx-who">
             <Spot round />

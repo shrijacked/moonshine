@@ -78,7 +78,7 @@ export function Line(props: {
     list = open ? offers(need, props.person, props.kind, typed) : [],
     many = list.length + (typed.length >= 3 ? 1 : 0),
     nameOf = (id: string) => criteriaOf(need).crit.find(c => c.id === id)?.name ?? id;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the line grows with its tokens, and the list follows it
+  // the line grows with its tokens, and the list follows it
   useLayoutEffect(() => {
     if (!open || !menu.current || !box.current) return;
     if (!menu.current.matches(":popover-open")) menu.current.showPopover();
@@ -198,7 +198,7 @@ export function Line(props: {
         onBlur={() => show(false)}
       />
       {open ? (
-        // biome-ignore lint/a11y/noStaticElementInteractions: a press on the list leaves the focus in the text box
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a press on the list leaves the focus in the text box
         <div className="rs-menu" popover="manual" ref={menu} data-rs-menu="" onMouseDown={e => e.preventDefault()}>
           <b>Criteria of this need</b>
           <div role="listbox" aria-label="Criteria of this need">

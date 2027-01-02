@@ -20,7 +20,7 @@ const TOPICS = ["Salary", "Notice period", "Motivation", "Travel"];
 function Words({ text, people }: { text: string; people: Mentionable[] }) {
   return pieces(text, people, []).map((x, i) =>
     x.mention ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: a piece of one text keeps its place
+      // oxlint-disable-next-line react/no-array-index-key -- a piece of one text keeps its place
       <span key={i} className="pn-tag">
         {x.mention.name}
       </span>

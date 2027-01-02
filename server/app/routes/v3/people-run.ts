@@ -315,7 +315,7 @@ export async function samePress<R extends { userId?: string | null }>(
 ) {
   const click = clickOf(who, ck);
   if (gotRow(await ctx.db.query(CLICK_SQL, [click, id]))) return null;
-  for (const t0 = Date.now(); ; ) {
+  for (const t0 = Date.now(); ;) {
     const rid = await runOfClick(ctx.db, click),
       run = rid ? await load(rid) : null;
     if (rid && run && ownsRun(who, run)) return { id: rid, run };

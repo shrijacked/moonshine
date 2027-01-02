@@ -364,7 +364,7 @@ test("L9 display only: the store is imported only by the copy's read modules and
   const target = path.join(here, "person-linkedin.ts");
   const reach = new Set([target]);
   const SIMILAR = path.join(APP, "routes/v3/similar.ts");
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const [f, deps] of importsOf)
       if (!reach.has(f) && deps.some(d => reach.has(d) && d !== SIMILAR)) {

@@ -106,33 +106,37 @@ test("each copy of a CRM leaves the skill counts of the people it holds", { skip
   }
 });
 
-test("many people who come in at once are counted in time, also when the database last counted an empty table", {
-  skip
-}, async () => {
-  const { db, drop } = await scratchDatabase();
-  try {
-    for (const t of ["crm_person", "crm_person_skill"]) {
-      await db.query(`alter table ${t} set (autovacuum_enabled = false)`);
-    }
-    await db.query("insert into crm_person (id, kind, crm_id) values ('candidate:1', 'candidate', '1')");
-    await db.query("insert into crm_person_skill values ('candidate:1', 'alpha', 'alpha')");
-    for (const t of ["crm_person", "crm_person_skill"]) {
-      await db.query(`delete from ${t}`);
-      await db.query(`analyze ${t}`);
-    }
-    await db.query(
-      `insert into crm_person (id, kind, crm_id, skills)
+test(
+  "many people who come in at once are counted in time, also when the database last counted an empty table",
+  {
+    skip
+  },
+  async () => {
+    const { db, drop } = await scratchDatabase();
+    try {
+      for (const t of ["crm_person", "crm_person_skill"]) {
+        await db.query(`alter table ${t} set (autovacuum_enabled = false)`);
+      }
+      await db.query("insert into crm_person (id, kind, crm_id) values ('candidate:1', 'candidate', '1')");
+      await db.query("insert into crm_person_skill values ('candidate:1', 'alpha', 'alpha')");
+      for (const t of ["crm_person", "crm_person_skill"]) {
+        await db.query(`delete from ${t}`);
+        await db.query(`analyze ${t}`);
+      }
+      await db.query(
+        `insert into crm_person (id, kind, crm_id, skills)
        select 'candidate:' || i, 'candidate', i::text, 'alpha, beta, s' || i % 300 from generate_series(1, 20000) i`
-    );
-    const ids = Array.from({ length: 20_000 }, (_, i) => `candidate:${i + 1}`),
-      alpha = async () =>
-        (await db.query<{ n: number }>("select n from crm_skill_live where key = 'alpha'")).rows[0]?.n;
-    /* each statement has 10 seconds: matched one by one, 20,000 people take longer */
-    await refreshPersonSkills(db, ids);
-    assert.equal(await alpha(), 20_000);
-    await rebuildPeopleReads(db);
-    assert.equal(await alpha(), 20_000);
-  } finally {
-    await drop();
+      );
+      const ids = Array.from({ length: 20_000 }, (_, i) => `candidate:${i + 1}`),
+        alpha = async () =>
+          (await db.query<{ n: number }>("select n from crm_skill_live where key = 'alpha'")).rows[0]?.n;
+      /* each statement has 10 seconds: matched one by one, 20,000 people take longer */
+      await refreshPersonSkills(db, ids);
+      assert.equal(await alpha(), 20_000);
+      await rebuildPeopleReads(db);
+      assert.equal(await alpha(), 20_000);
+    } finally {
+      await drop();
+    }
   }
-});
+);

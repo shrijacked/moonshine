@@ -4,21 +4,21 @@
   "description": "Moonshine: an open recruiting app. Every outside service sits behind a connector chosen in moonshine.settings.yaml; every AI step is a folder of files.",
   "license": "MIT",
   "private": true,
-  "packageManager": "pnpm@10.34.10",
+  "packageManager": "pnpm@12.31.0",
   "type": "module",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "vite --open /app/ui/index.html",
-    "build": "vite build",
-    "build:demo": "vite build --mode demo",
-    "start": "vite build && node server/server.ts",
+    "dev": "vp dev --open /app/ui/index.html",
+    "build": "vp build",
+    "build:demo": "vp build --mode demo",
+    "start": "vp build && node server/server.ts",
     "up": "node scripts/up.ts",
     "pretest": "node node_modules/typescript7/bin/tsc --ignoreConfig --noEmit --strict --allowImportingTsExtensions --module nodenext --target es2022 --skipLibCheck src/contracts/probes/type-probe.ts",
-    "test": "vite build && node --test 'brand/**/*.test.ts' 'sample/**/*.test.ts' 'scripts/*.test.ts' 'server/connectors/**/*.test.ts' 'server/ai/**/*.test.ts' 'server/settings/**/*.test.ts' 'public/**/*.test.ts' server/app/crm-copy/read/tests/connector-ids.test.ts server/app/schedule/sequences.test.ts server/app/schedule/tests/messaging-events.test.ts server/app/usecases/connections/tests/sign-in-link.test.ts server/app/routes/v3/state-owner.test.ts connectors/_lib/nexus-client/tests/adapter.test.ts connectors/people-search/prism/prism.test.ts connectors/people-search/prism/criteria.test.ts connectors/messaging/prism/prism.test.ts connectors/messaging/prism/prism-inbox.test.ts connectors/people-search/prism/contact.test.ts server/app/usecases/inbox/tests/reply-message.test.ts server/app/schedule/tests/opt-outs.test.ts server/app/found/contact.test.ts 'connectors/email/**/*.test.ts' journeys/seed-drives/tests-md.test.ts",
-    "test:all": "vite build && node scripts/test-all.ts",
-    "format": "biome format --write .",
+    "test": "node scripts/run-tests.ts tests-without-database",
+    "test:all": "node scripts/run-tests.ts tests",
+    "format": "vp fmt",
     "lint": "node scripts/check-lint.ts",
     "check:types": "node scripts/check-types.ts",
     "check:rules": "node scripts/check-code-rules.ts",
@@ -28,7 +28,7 @@
     "cases": "node scripts/cases.ts",
     "test:cases": "node --test scripts/cases.test.ts scripts/lib/json-schema.test.ts scripts/lib/same-choices.test.ts",
     "test:connector": "node scripts/test-connector.ts",
-    "journeys": "vite build && node journeys/run.ts",
+    "journeys": "vp build && node journeys/run.ts",
     "scan:markers": "node scripts/scan-markers.ts",
     "setup:nexus-ai": "node connectors/ai-steps/nexus/setup.ts"
   },
@@ -46,19 +46,20 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
+    "@biomejs/biome": "2.6.12",
     "@playwright/test": "1.66.1",
     "@types/jsdom": "^30.0.0",
     "@types/node": "22.20.8",
     "@types/pg": "^8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "jsdom": "31.3.0",
     "jscpd": "5.5.0",
-    "knip": "6.58.0",
+    "jsdom": "31.3.0",
+    "knip": "6.59.0",
     "playwright": "1.66.1",
     "typescript": "5.9.3",
     "typescript7": "npm:typescript@7.1.2",
-    "vite": "8.4.6"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vite-plus": "1.12.0"
   }
 }

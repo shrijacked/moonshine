@@ -134,7 +134,7 @@ function Reading({ K }: { K: App }) {
           </div>
           <dl>
             {Array.from({ length: facts }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: grey facts, all the same
+              // grey facts, all the same
               <div key={i}>
                 <dt>
                   <Bar width={`${44 + ((i * 17) % 26)}%`} />

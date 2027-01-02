@@ -87,22 +87,26 @@ after(async () => {
   await admin.close();
 });
 
-test("old sealed keys are copied into the Connections store, and a people-search pick is written when the file names pdl", {
-  skip
-}, async () => {
-  process.env.APP_KEYS_SECRET = SECRET;
-  settingsWith("pdl");
-  await plantOld(KEYS, "pdl");
-  const before = await oldRow();
-  await migrateProviderKeys(db);
-  const doc = await readDoc(db);
-  assert.equal(opened(doc, "messaging/unipile"), KEYS.unipile);
-  assert.equal(String(opened(doc, "messaging/unipile")).includes("|"), false);
-  assert.equal(opened(doc, "people-search/pdl"), KEYS.pdl);
-  assert.equal(opened(doc, "people-search/renidly"), KEYS.renidly);
-  assert.equal((await choice())?.["people-search"]?.name, "pdl");
-  assert.deepEqual(await oldRow(), before);
-});
+test(
+  "old sealed keys are copied into the Connections store, and a people-search pick is written when the file names pdl",
+  {
+    skip
+  },
+  async () => {
+    process.env.APP_KEYS_SECRET = SECRET;
+    settingsWith("pdl");
+    await plantOld(KEYS, "pdl");
+    const before = await oldRow();
+    await migrateProviderKeys(db);
+    const doc = await readDoc(db);
+    assert.equal(opened(doc, "messaging/unipile"), KEYS.unipile);
+    assert.equal(String(opened(doc, "messaging/unipile")).includes("|"), false);
+    assert.equal(opened(doc, "people-search/pdl"), KEYS.pdl);
+    assert.equal(opened(doc, "people-search/renidly"), KEYS.renidly);
+    assert.equal((await choice())?.["people-search"]?.name, "pdl");
+    assert.deepEqual(await oldRow(), before);
+  }
+);
 
 test("when the settings file names sample, the keys copy and no people-search pick is written", { skip }, async () => {
   process.env.APP_KEYS_SECRET = SECRET;

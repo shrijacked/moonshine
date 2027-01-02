@@ -89,7 +89,7 @@ export function Days({
     onChange?.(setDay(week, day, kept.current[day]?.length ? kept.current[day] : [[540, 1020]]));
   };
   return (
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: both roles take a name
+    // both roles take a name
     <div
       className={`sqr-days ${onChange ? "edit" : ""}`}
       role={onChange ? "group" : "img"}

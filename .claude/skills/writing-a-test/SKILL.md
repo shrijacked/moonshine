@@ -16,7 +16,7 @@ A test is worth the bug it would catch. For a fix, write it first and watch it f
 
 Beside the code: `x.test.ts` next to `x.ts`, or in the `tests/` folder next to it. Add to the file that already tests the module before you start a second one.
 
-The checks run the folders `scripts/test-all.ts` names, and `.github/tests/`. A test file anywhere else runs nowhere, and `.github/tests/workflows.test.ts` fails on it. `pnpm test` is the short list: no database, no browser.
+The checks run the folders `scripts/lib/test-tasks.ts` names, and `.github/tests/`. A test file anywhere else runs nowhere, and `.github/tests/workflows.test.ts` fails on it. `pnpm test` is the short list: no database, no browser.
 
 ## How it is written
 

@@ -57,7 +57,7 @@ export function StatusMenu(props: {
       if (said) K.toast(said);
     };
   /* the address can ask for an open menu (?state=status) */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the address is read once, when the line is drawn
+  // the address is read once, when the line is drawn
   useEffect(() => {
     if (T.state.menu === menu) setBy(at.current?.querySelector("button") ?? null);
   }, [T, menu]);

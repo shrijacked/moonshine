@@ -63,7 +63,7 @@ const Sequences: ScreenView = ({ K, state }) => {
     page = one ? `${one.id}` : Q.view;
   useEffect(SEQ.readAccounts, []);
   /* another page of the screen starts at its top */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `page` is what starts it
+  // `page` is what starts it
   useLayoutEffect(() => {
     top.current?.closest(".scr")?.scrollTo(0, 0);
   }, [page]);

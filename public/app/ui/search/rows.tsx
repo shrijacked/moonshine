@@ -51,7 +51,7 @@ function Adder(props: { hook: object; place?: boolean; hint: string; add: (vs: s
   return (
     <input
       className="sch-in"
-      // biome-ignore lint/a11y/noAutofocus: it opens because the person asked to type here
+      // oxlint-disable-next-line jsx-a11y/no-autofocus -- it opens because the person asked to type here
       autoFocus
       autoComplete="off"
       aria-label={props.place ? "Add a place" : "Add a value"}
@@ -157,7 +157,7 @@ export function CritRows(props: { X: Needs; of: SearchLike; edit: (e: Edit) => v
       {shown.map((words, i) => {
         const seen = whole.includes(i) ? words : words.slice(0, WORDS);
         return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a group of words is known by its place alone
+          // oxlint-disable-next-line react/no-array-index-key -- a group of words is known by its place alone
           <span className="sch-kg" data-kg={i} key={i}>
             <Quiet>{i ? "and any of" : "any of"}</Quiet>
             {seen.map(v => (

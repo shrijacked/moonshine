@@ -50,5 +50,6 @@
   ],
   "rules": { "cycles": "error" },
   "ignoreBinaries": ["openssl"],
+  "ignoreDependencies": ["@biomejs/biome"],
   "ignoreUnresolved": ["./cut/words.mjs", "./cut/mapped.mjs", "./_absent-seed-module.mjs"]
 }

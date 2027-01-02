@@ -59,7 +59,10 @@
         "Safety rules",
         "Scheduling"
       ],
-      "speaks": [["Dutch", "Native or bilingual proficiency"], ["English", "Professional working proficiency"]],
+      "speaks": [
+        ["Dutch", "Native or bilingual proficiency"],
+        ["English", "Professional working proficiency"]
+      ],
       "facets": {
         "ind": ["Construction", "Building Construction"],
         "func": ["Engineering"],
@@ -126,7 +129,10 @@
       ],
       "education": [{ "school": "Invented law school, Liege", "degree": "Master", "field": "Law" }],
       "skills": ["SQL", "Reporting", "Contracts", "Claims", "Negotiation", "Tenders"],
-      "speaks": [["French", "Native or bilingual proficiency"], ["English", "Full professional proficiency"]],
+      "speaks": [
+        ["French", "Native or bilingual proficiency"],
+        ["English", "Full professional proficiency"]
+      ],
       "facets": {
         "ind": ["Engineering Services"],
         "func": ["Legal", "Purchasing"],
@@ -170,7 +176,10 @@
         { "school": "Invented polytechnic, Mechelen", "degree": "Bachelor", "field": "Quantity surveying" }
       ],
       "skills": ["SQL", "Reporting", "Spreadsheets", "Estimating", "Measurement", "Cost control", "Budgets"],
-      "speaks": [["Dutch", "Native or bilingual proficiency"], ["English", "Full professional proficiency"]],
+      "speaks": [
+        ["Dutch", "Native or bilingual proficiency"],
+        ["English", "Full professional proficiency"]
+      ],
       "facets": {
         "ind": ["Construction", "Building Construction"],
         "func": ["Finance", "Analyst"],
@@ -241,7 +250,10 @@
         { "school": "Invented institute of technology, Mons", "degree": "Bachelor", "field": "Safety engineering" }
       ],
       "skills": ["Reporting", "Dashboards", "Spreadsheets", "Safety rules", "Site supervision", "Risk", "Training"],
-      "speaks": [["French", "Native or bilingual proficiency"], ["English", "Professional working proficiency"]],
+      "speaks": [
+        ["French", "Native or bilingual proficiency"],
+        ["English", "Professional working proficiency"]
+      ],
       "facets": {
         "ind": ["Construction", "Building Construction"],
         "func": ["Quality Assurance", "Training"],

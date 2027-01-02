@@ -48,7 +48,6 @@ jobs:
       - env:
           PART: \${{ matrix.part }}
         run: |
-          corepack enable
           pnpm install --frozen-lockfile && test "$WHO" = workflow
           for n in 1 2; do
             test "$PART" = "$n/2" && exit 0
@@ -97,8 +96,8 @@ test("only the commands that leave this machine are replaced: what stands beside
     const r = standInCommand(block);
     return "command" in r ? r.command : r.local;
   };
-  assert.equal(ran("corepack enable"), ":");
-  assert.equal(ran("corepack enable\npnpm install --frozen-lockfile\nnode check.ts"), ":\n:\nnode check.ts");
+  assert.equal(ran("docker build --tag moonshine ."), ":");
+  assert.equal(ran("pnpm install --frozen-lockfile\nnode check.ts"), ":\nnode check.ts");
   assert.equal(ran("pnpm install \\\n  --frozen-lockfile && node check.ts"), ":&& node check.ts");
   assert.equal(ran('pnpm run journeys --passing --part "$PART"'), "node --test journeys/lib/*.test.ts");
   assert.equal(ran("pnpm run pretest"), "pnpm run pretest");

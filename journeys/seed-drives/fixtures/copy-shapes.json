@@ -193,7 +193,12 @@
     "filledState": 1,
     "points": "ln(1 + requests12) + ln(1 + filled12)",
     "curveOver": "clients with requests12 of 1 or more",
-    "levelFromZ": [["top", 1], ["strong", 0.5], ["average", -0.5], ["low", null]],
+    "levelFromZ": [
+      ["top", 1],
+      ["strong", 0.5],
+      ["average", -0.5],
+      ["low", null]
+    ],
     "none": "requests12 is 0",
     "source": "the rule of relationship levels: requests and filled count equally"
   },

@@ -10,7 +10,7 @@ const FORMAT: Partial<Record<Style, number>> = { date: 164, datetime: 165, money
 
 const xml = (s: string) =>
   s
-    /* biome-ignore lint/suspicious/noControlCharactersInRegex: XML takes none of these */
+    /* oxlint-disable-next-line no-control-regex -- XML takes none of these */
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

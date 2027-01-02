@@ -577,74 +577,81 @@ test("H6 withdraw: the code dies; remove: the sessions stop at the next request,
   assert.equal((await signUp("rex.recruiter@example.com", "Rex Recruiter", codeOf(re))).status, 200);
 });
 
-test("H7 the invitation check is asked once per sign-up; 50 sign-ups at the same moment against pools of 5 connections: none hangs", {
-  timeout: 120_000
-}, async () => {
-  const url = await scratch("p");
-  /* the app side of the check on a pool of 5 too (the connector's own pool is 5, its check pool 2) */
-  const pdb = new pg.Pool({ connectionString: url, max: 5, application_name: "hardening-pool" });
-  pdb.transaction = async fn => {
-    const cl = await pdb.connect();
+test(
+  "H7 the invitation check is asked once per sign-up; 50 sign-ups at the same moment against pools of 5 connections: none hangs",
+  { timeout: 120_000 },
+  async () => {
+    const url = await scratch("p");
+    /* the app side of the check on a pool of 5 too (the connector's own pool is 5, its check pool 2) */
+    const pdb = new pg.Pool({ connectionString: url, max: 5, application_name: "hardening-pool" });
+    pdb.transaction = async fn => {
+      const cl = await pdb.connect();
+      try {
+        await cl.query("begin");
+        const v = await fn(cl);
+        await cl.query("commit");
+        return v;
+      } catch (e) {
+        await cl.query("rollback");
+        throw e;
+      } finally {
+        cl.release();
+      }
+    };
+    const real = invitationCheck(pdb, { env: {} });
+    let asked = 0;
+    const counted = Object.assign(
+      async (...a: Parameters<typeof real>) => {
+        asked += 1;
+        return real(...a);
+      },
+      { first: real.first, release: real.release, done: real.done }
+    );
+    const c = createLocal({ settings: null, env: { DATABASE_URL: url, PORT: "4998" }, mayJoin: counted, now });
     try {
-      await cl.query("begin");
-      const v = await fn(cl);
-      await cl.query("commit");
-      return v;
-    } catch (e) {
-      await cl.query("rollback");
-      throw e;
-    } finally {
-      cl.release();
-    }
-  };
-  const real = invitationCheck(pdb, { env: {} });
-  let asked = 0;
-  const counted = Object.assign(
-    async (...a: Parameters<typeof real>) => {
-      asked += 1;
-      return real(...a);
-    },
-    { first: real.first, release: real.release, done: real.done }
-  );
-  const c = createLocal({ settings: null, env: { DATABASE_URL: url, PORT: "4998" }, mayJoin: counted, now });
-  try {
-    assert.equal((await c.signUp({ email: "pool.lead@example.com", password: PASSWORD, name: "Pool Lead" })).ok, true);
-    const codes: string[] = [];
-    const { issueInvitationCode } = invitations;
-    assert.equal(typeof issueInvitationCode, "function", "the invitation code is issued by identity/invitations.ts");
-    for (let i = 0; i < 50; i++) {
-      await pdb.query(
-        "insert into member (id, identity, identity_kind, name, unit, sample) values ($1, $2, 'local-pending', $3, null, false)",
-        [`member-pool-${i}`, `pool.${i}@example.com`, `Pool Person ${i}`]
+      assert.equal(
+        (await c.signUp({ email: "pool.lead@example.com", password: PASSWORD, name: "Pool Lead" })).ok,
+        true
       );
-      codes.push(await pdb.transaction(tx => issueInvitationCode(tx, `pool.${i}@example.com`)));
+      const codes: string[] = [];
+      const { issueInvitationCode } = invitations;
+      assert.equal(typeof issueInvitationCode, "function", "the invitation code is issued by identity/invitations.ts");
+      for (let i = 0; i < 50; i++) {
+        await pdb.query(
+          "insert into member (id, identity, identity_kind, name, unit, sample) values ($1, $2, 'local-pending', $3, null, false)",
+          [`member-pool-${i}`, `pool.${i}@example.com`, `Pool Person ${i}`]
+        );
+        codes.push(await pdb.transaction(tx => issueInvitationCode(tx, `pool.${i}@example.com`)));
+      }
+      asked = 0;
+      const t0 = Date.now();
+      const all = await Promise.all(
+        codes.map((code, i) =>
+          Promise.race([
+            c.signUp({ email: `pool.${i}@example.com`, password: PASSWORD, name: `Pool Person ${i}`, code }),
+            new Promise<{ ok: false; reason: string }>(ok =>
+              setTimeout(() => ok({ ok: false, reason: "hung" }), 60_000)
+            )
+          ])
+        )
+      );
+      const ms = Date.now() - t0;
+      console.log(
+        `[H7] 50 sign-ups in ${ms} ms; asked ${asked}; made ${all.filter(r => r.ok).length}; hung ${all.filter(r => r.reason === "hung").length}`
+      );
+      assert.deepEqual(
+        all.filter(r => !r.ok),
+        [],
+        "a sign-up refused or hung"
+      );
+      assert.equal(asked, 50, "the invitation check is asked once per sign-up");
+      assert.equal((await pdb.query('select count(*)::int as n from "user"')).rows[0].n, 51);
+    } finally {
+      await c.close();
+      await pdb.end();
     }
-    asked = 0;
-    const t0 = Date.now();
-    const all = await Promise.all(
-      codes.map((code, i) =>
-        Promise.race([
-          c.signUp({ email: `pool.${i}@example.com`, password: PASSWORD, name: `Pool Person ${i}`, code }),
-          new Promise<{ ok: false; reason: string }>(ok => setTimeout(() => ok({ ok: false, reason: "hung" }), 60_000))
-        ])
-      )
-    );
-    const ms = Date.now() - t0;
-    console.log(
-      `[H7] 50 sign-ups in ${ms} ms; asked ${asked}; made ${all.filter(r => r.ok).length}; hung ${all.filter(r => r.reason === "hung").length}`
-    );
-    assert.deepEqual(
-      all.filter(r => !r.ok),
-      [],
-      "a sign-up refused or hung"
-    );
-    assert.equal(asked, 50, "the invitation check is asked once per sign-up");
-    assert.equal((await pdb.query('select count(*)::int as n from "user"')).rows[0].n, 51);
-  } finally {
-    await c.close();
-    await pdb.end();
   }
-});
+);
 
 test("H8 the Team read marks an invitation nobody has signed up with (invited), so the screen offers Withdraw on it and Remove on the others", async () => {
   fresh();

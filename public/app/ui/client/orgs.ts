@@ -26,17 +26,15 @@ export function teamsOf(v: Visit): Team[] {
       .filter((n, i, all) => all.indexOf(n) === i && !said.has(flat(n)));
   return [
     ...made,
-    ...found.map(
-      (n): Team => ({
-        id: `crm:${n}`,
-        client: id,
-        n,
-        made: false,
-        people: v.rec.contacts
-          .filter(c => !c.removedAt && flat(teamSaid(c.department)) === flat(n))
-          .map(c => ({ id: c.id, role: "contact" }))
-      })
-    )
+    ...found.map((n): Team => ({
+      id: `crm:${n}`,
+      client: id,
+      n,
+      made: false,
+      people: v.rec.contacts
+        .filter(c => !c.removedAt && flat(teamSaid(c.department)) === flat(n))
+        .map(c => ({ id: c.id, role: "contact" }))
+    }))
   ];
 }
 /** a team under an unknown or circular one is at the top */

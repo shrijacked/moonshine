@@ -265,12 +265,16 @@ test("journeys/seconds.json names only spec files that exist", () => {
   for (const name of Object.keys(readSeconds(path.join(here, "..", "seconds.json")))) assert.ok(names.has(name), name);
 });
 
-test("--part: the parts together run every file once, and a wrong part is refused", () => {
+test("--part: the parts together run every file once but the long one, and a wrong part is refused", () => {
   // the real files, seams too, and one that nobody has timed
   const files = [...findSpecs([]), "J999.spec.ts"].sort();
-  for (const n of [1, 2, 3, 8]) {
+  for (const n of [1, 2, 3, 14]) {
     const parts = Array.from({ length: n }, (_, i) => partOf(files, ["--passing", "--part", `${i + 1}/${n}`]));
-    assert.deepEqual(parts.flat().sort(), files, `${n} parts`);
+    assert.deepEqual(
+      parts.flat().sort(),
+      files.filter(f => !f.endsWith("/J3.spec.ts")),
+      `${n} parts`
+    );
   }
   assert.deepEqual(partOf(files, ["--passing"]), files);
   for (const p of ["0/3", "4/3", "x", undefined]) assert.throws(() => partOf(files, ["--part", p ?? ""]));

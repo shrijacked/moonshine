@@ -61,21 +61,23 @@ test("without APP_TWIN the real server answers 404 on the three twin routes", { 
   }
 });
 
-test("with APP_TWIN=1 and the test opening (MOONSHINE_TEST_HOOKS=1) the real server loads the identity route file and lists the test people", {
-  timeout: 40_000
-}, async () => {
-  const s = boot({ DATABASE_URL: undefined, APP_TWIN: "1", MOONSHINE_TEST_HOOKS: "1" });
-  try {
-    await s.ready;
-    const health = await (await fetch(`${BASE}/api/health`)).json();
-    assert.deepEqual(health.routes.failed, [], JSON.stringify(health.routes));
-    const r = await send("GET", "/api/test/identities");
-    assert.equal(r.status, 200);
-    assert.deepEqual(
-      r.body,
-      JSON.parse(await readFile(path.join(REPO, "journeys/fixtures/app/identities.json"), "utf8"))
-    );
-  } finally {
-    await s.stop();
+test(
+  "with APP_TWIN=1 and the test opening (MOONSHINE_TEST_HOOKS=1) the real server loads the identity route file and lists the test people",
+  { timeout: 40_000 },
+  async () => {
+    const s = boot({ DATABASE_URL: undefined, APP_TWIN: "1", MOONSHINE_TEST_HOOKS: "1" });
+    try {
+      await s.ready;
+      const health = await (await fetch(`${BASE}/api/health`)).json();
+      assert.deepEqual(health.routes.failed, [], JSON.stringify(health.routes));
+      const r = await send("GET", "/api/test/identities");
+      assert.equal(r.status, 200);
+      assert.deepEqual(
+        r.body,
+        JSON.parse(await readFile(path.join(REPO, "journeys/fixtures/app/identities.json"), "utf8"))
+      );
+    } finally {
+      await s.stop();
+    }
   }
-});
+);

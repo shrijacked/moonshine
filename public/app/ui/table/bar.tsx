@@ -160,7 +160,7 @@ function Search<R>({ T, now }: Of<R>) {
     { q } = T.state,
     found = open && q ? T.suggest(now.C, now.all) : [];
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: it only hears the search field inside it
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only hears the search field inside it
     <div
       className="ms-tfind"
       onBlur={() => setOpen(false)}
@@ -188,7 +188,7 @@ function Search<R>({ T, now }: Of<R>) {
       />
       {open && q && !T.spec.remote ? (
         /* a press here must not take the focus out of the search before the click arrives */
-        // biome-ignore lint/a11y/noStaticElementInteractions: only keeps the focus, the buttons inside do the work
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- only keeps the focus, the buttons inside do the work
         <div className="ms-tsug" onMouseDown={e => e.preventDefault()}>
           <Press label={`Find ${q} in every column`} data-t-sugq="" onClick={() => setOpen(false)}>
             <Icon name="search" />
@@ -246,7 +246,6 @@ function RemoteQuick<R>({ T, now, c }: Of<R> & Shown<R> & { c: Col<R> }) {
     open = T.state.menu === id,
     [word, setWord] = useState(""),
     [found, setFound] = useState<{ v: string; n: number }[] | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: asked when the menu opens, for each word, and when the lines change
   useEffect(() => {
     if (!open) return setWord("");
     let live = true;
@@ -254,6 +253,7 @@ function RemoteQuick<R>({ T, now, c }: Of<R> & Shown<R> & { c: Col<R> }) {
     return () => {
       live = false;
     };
+    // oxlint-disable-next-line react/exhaustive-deps -- asked when the menu opens, for each word, and when the lines change
   }, [open, word, now.found]);
   /* what is picked stays in the list, also when the word leaves it out */
   const list = [...on.filter(v => !found?.some(x => x.v === v)).map(v => ({ v, n: null })), ...(found ?? [])];
@@ -390,7 +390,7 @@ function Filters<R>(of: Of<R>) {
     >
       {f.length ? null : <small>Any column can filter the table.</small>}
       {f.map((x, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a filter has no name of its own, its place is what it is
+        // oxlint-disable-next-line react/no-array-index-key -- a filter has no name of its own, its place is what it is
         <FilterLine key={i} {...of} f={x} i={i} />
       ))}
       <div className="ms-tend">
@@ -660,7 +660,7 @@ export function Tools<R>({ value, ...of }: Of<R> & Shown<R>) {
         <div className="ms-tbar" data-t-chips="">
           {f.map((x, i) => (
             <Token
-              // biome-ignore lint/suspicious/noArrayIndexKey: a filter has no name of its own, its place is what it is
+              // oxlint-disable-next-line react/no-array-index-key -- a filter has no name of its own, its place is what it is
               key={i}
               size="sm"
               label={said(now, T.spec.name.l, x)}

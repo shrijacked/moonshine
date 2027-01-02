@@ -52,7 +52,7 @@ export function Picture({ id, file, place, ready }: Drawn) {
           <span>Fit</span>
         </Hit>
       </div>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: a picture is moved by hand; the zoom buttons do the same by keyboard */}
+      {/* a picture is moved by hand; the zoom buttons do the same by keyboard */}
       <div
         className="ned-vimg"
         ref={box}

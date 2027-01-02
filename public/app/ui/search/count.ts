@@ -54,7 +54,6 @@ export function useCount(X: Needs, groups: SearchField[]): Count {
     crit = set.map(g => ({ id: g.id, l: g.l, ic: g.ic, inc: g.inc, exc: g.exc, range: g.range ?? null })),
     sig = JSON.stringify([crit, set.map(g => g.oi ?? 0)]),
     [had, setHad] = useState<Count & { sig: string }>({ ...NONE, sig: "" });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `sig` holds all of the criteria
   useEffect(() => {
     if (!X.real || !crit.length || notReady("people-search")) return;
     const { criteria } = pdlBody({ crit });
@@ -71,6 +70,7 @@ export function useCount(X: Needs, groups: SearchField[]): Count {
       off = true;
       clearTimeout(t);
     };
+    // oxlint-disable-next-line react/exhaustive-deps -- `sig` holds all of the criteria
   }, [sig]);
   if (!X.real) return { n: set.length ? manualCount(X) : null, said: "" };
   if (!set.length) return NONE;

@@ -81,7 +81,6 @@ function useGlide(rows: Rows) {
   const [shown, setShown] = useState<Rows>(rows),
     from = useRef<Rows>(rows),
     key = JSON.stringify(rows);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` says when the figures changed
   useEffect(() => {
     const start = from.current;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || start[0].length !== rows[0].length) {
@@ -100,6 +99,7 @@ function useGlide(rows: Rows) {
       };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
+    // oxlint-disable-next-line react/exhaustive-deps -- `key` says when the figures changed
   }, [key]);
   return shown;
 }

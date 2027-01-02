@@ -37,19 +37,21 @@ const get = async (p, headers = {}) => {
   return { status: r.status, body: await r.json() };
 };
 
-test("opening on: GET /api/test-hooks from this machine with no session answers 200; forwarded 403; other routes still 401", {
-  timeout: 60_000
-}, async () => {
-  await withServer({ MOONSHINE_TEST_HOOKS: "1", NODE_ENV: undefined }, async () => {
-    const r = await get("/api/test-hooks");
-    assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.clock, true);
-    const fwd = await get("/api/test-hooks", { "x-forwarded-for": "203.0.113.9" });
-    assert.equal(fwd.status, 403, JSON.stringify(fwd.body));
-    assert.equal((await get("/api/test-hooks/journal")).status, 200);
-    assert.equal((await get("/api/screens/team")).status, 401);
-  });
-});
+test(
+  "opening on: GET /api/test-hooks from this machine with no session answers 200; forwarded 403; other routes still 401",
+  { timeout: 60_000 },
+  async () => {
+    await withServer({ MOONSHINE_TEST_HOOKS: "1", NODE_ENV: undefined }, async () => {
+      const r = await get("/api/test-hooks");
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      assert.equal(r.body.clock, true);
+      const fwd = await get("/api/test-hooks", { "x-forwarded-for": "203.0.113.9" });
+      assert.equal(fwd.status, 403, JSON.stringify(fwd.body));
+      assert.equal((await get("/api/test-hooks/journal")).status, 200);
+      assert.equal((await get("/api/screens/team")).status, 401);
+    });
+  }
+);
 
 test("opening off: /api/test-hooks is an address no route declares (404)", { timeout: 60_000 }, async () => {
   // Opening off: a start needs a database (the test's own, its steps applied by the start).

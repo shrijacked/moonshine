@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { testTasks } from "../../scripts/lib/test-tasks.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const { scripts }: { scripts: { [name: string]: string } } = JSON.parse(
@@ -17,8 +18,13 @@ test("pnpm run up runs the one-command start", () => {
 });
 
 test("pnpm test runs the brand's, the sample data's and the root scripts' tests", () => {
-  for (const glob of ["'brand/**/*.test.ts'", "'sample/**/*.test.ts'", "'scripts/*.test.ts'"])
-    assert.ok(scripts.test.includes(glob), glob);
+  const [, task] = /^node scripts\/run-tests\.ts (\S+)$/.exec(scripts.test) ?? [];
+  const { dependsOn: files } = testTasks()[task];
+  for (const folder of ["brand/", "sample/", "scripts/"])
+    assert.ok(
+      files.some(f => f.startsWith(folder)),
+      folder
+    );
 });
 
 test("every file a script line names exists", () => {

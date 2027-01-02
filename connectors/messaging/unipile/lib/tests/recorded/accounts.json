@@ -37,7 +37,10 @@
       }
     },
     "groups": [],
-    "sources": [{ "id": "acc-li-seat_MESSAGING", "status": "OK" }, { "id": "acc-li-seat_RECRUITER", "status": "OK" }]
+    "sources": [
+      { "id": "acc-li-seat_MESSAGING", "status": "OK" },
+      { "id": "acc-li-seat_RECRUITER", "status": "OK" }
+    ]
   },
   "acc-li-error": {
     "object": "Account",

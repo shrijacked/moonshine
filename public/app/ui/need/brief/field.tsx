@@ -77,7 +77,7 @@ export function Typed(props: {
         aria-label={props.label}
         defaultValue={props.value}
         ref={box}
-        // biome-ignore lint/a11y/noAutofocus: the field appears because it was pressed
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- the field appears because it was pressed
         autoFocus
         data-s-in={props.id}
         onKeyDown={e => {

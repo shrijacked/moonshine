@@ -118,16 +118,14 @@ const CASES: Case[] = [
     { run: null, last: ended("stopped", kept(PEOPLE)) },
     { state: "stopped", people: 1240, at: ENDED }
   ],
-  ...(["unavailable", "rate-limited", "busy"] as const).map(
-    (lastCode): Case => [
-      `paused: ${lastCode}`,
-      {
-        run: null,
-        last: ended("stopped", kept(PEOPLE, { lastCode, tries: 4, retryAt: "2026-03-02T09:15:00.000Z" }))
-      },
-      { state: "waiting", people: 1240, at: ENDED, why: lastCode === "unavailable" ? lastCode : "rate-limited" }
-    ]
-  ),
+  ...(["unavailable", "rate-limited", "busy"] as const).map((lastCode): Case => [
+    `paused: ${lastCode}`,
+    {
+      run: null,
+      last: ended("stopped", kept(PEOPLE, { lastCode, tries: 4, retryAt: "2026-03-02T09:15:00.000Z" }))
+    },
+    { state: "waiting", people: 1240, at: ENDED, why: lastCode === "unavailable" ? lastCode : "rate-limited" }
+  ]),
   [
     "asked to wait too long: nobody goes on with it",
     { run: null, last: ended("stopped", kept(PEOPLE, { lastCode: "rate-limited", tries: 1 })) },
@@ -138,13 +136,11 @@ const CASES: Case[] = [
     { run: null, last: ended("stopped", kept(PEOPLE, { lastCode: "not-connected" })) },
     { state: "stopped", people: 1240, at: ENDED }
   ],
-  ...(["done", "failed", "stopped"] as const).map(
-    (end): Case => [
-      `the key refused, then ${end}`,
-      { run: null, last: ended(end, kept({ ...PEOPLE, clients: counts(0, 1) }, { lastCode: "refused" })) },
-      { state: "refused", people: 1240, at: ENDED }
-    ]
-  ),
+  ...(["done", "failed", "stopped"] as const).map((end): Case => [
+    `the key refused, then ${end}`,
+    { run: null, last: ended(end, kept({ ...PEOPLE, clients: counts(0, 1) }, { lastCode: "refused" })) },
+    { state: "refused", people: 1240, at: ENDED }
+  ]),
   [
     "a permission is missing: the key itself was not refused",
     { run: null, last: ended("failed", kept(PEOPLE, { lastCode: "refused", missing: ["deals.read"] })) },

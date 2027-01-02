@@ -11,7 +11,10 @@
           "experience": 3,
           "skills": "Planning, Site works; Scheduling",
           "tools": [{ "tool": "Invented planner tool", "level": 2 }],
-          "languages": [{ "language": "Dutch", "level": "c2native" }, { "language": "French", "level": "courant" }],
+          "languages": [
+            { "language": "Dutch", "level": "c2native" },
+            { "language": "French", "level": "courant" }
+          ],
           "summary": "Invented summary: plans building sites for invented clients.",
           "references": [
             { "title": "Site planner", "company": "Kadenwyck", "startDate": "2021-03-01", "endDate": "" },

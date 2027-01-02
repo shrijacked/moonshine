@@ -373,45 +373,47 @@ test("T-pace-6 the cap: CRM refuses everything, the run ends stopped with rate-l
   assert.deepEqual(await copyCounts(db), fake.totals());
 });
 
-test("a stop during a pause ends the wait at once (the clock does not move): the run is stopped with no error code and no failed line", {
-  timeout: 15000
-}, async () => {
-  const fake = createFakeCrm({
-    seed: 29,
-    companies: 3,
-    contacts: 3,
-    opportunities: 3,
-    candidates: 10,
-    resources: 2,
-    positionings: 3,
-    actions: 3
-  });
-  let t = Date.parse("2026-12-06T09:00:00Z");
-  const held = {
-    now: () => t,
-    sleep: ms =>
-      new Promise(r => {
-        if (!(ms > 0)) setImmediate(r); /* else: never resolves, the clock is held */
-      })
-  };
-  const engine = engineOf(createSyncEngine, db, fake, {}, held);
-  fake.refuseNext(1);
-  const s = await startRun(engine);
-  const loop = engine.runLoop(s.id);
-  for (let i = 0; i < 2000 && fake.refusals.length === 0; i++) await new Promise(r => setTimeout(r, 2));
-  assert.equal(fake.refusals.length, 1, "the first call was refused: the run waits its pause");
-  assert.deepEqual(await engine.stop(), { stopped: true });
-  assert.deepEqual(await loop, { ended: true, state: "stopped", steps: 0 });
-  const row = await runRow(s.id);
-  assert.equal(row.state, "stopped");
-  assert.equal(row.progress.error, undefined);
-  assert.deepEqual(await errorLines(), []);
-  assert.equal(fake.asked.length, 1, "no call after the stop");
-  const engine2 = engineOf(createSyncEngine, db, fake, {}, virtualClock());
-  assert.equal((await startRun(engine2)).id, s.id);
-  assert.equal((await engine2.runLoop(s.id)).state, "done");
-  assert.deepEqual(await copyCounts(db), fake.totals());
-});
+test(
+  "a stop during a pause ends the wait at once (the clock does not move): the run is stopped with no error code and no failed line",
+  { timeout: 15000 },
+  async () => {
+    const fake = createFakeCrm({
+      seed: 29,
+      companies: 3,
+      contacts: 3,
+      opportunities: 3,
+      candidates: 10,
+      resources: 2,
+      positionings: 3,
+      actions: 3
+    });
+    let t = Date.parse("2026-12-06T09:00:00Z");
+    const held = {
+      now: () => t,
+      sleep: ms =>
+        new Promise(r => {
+          if (!(ms > 0)) setImmediate(r); /* else: never resolves, the clock is held */
+        })
+    };
+    const engine = engineOf(createSyncEngine, db, fake, {}, held);
+    fake.refuseNext(1);
+    const s = await startRun(engine);
+    const loop = engine.runLoop(s.id);
+    for (let i = 0; i < 2000 && fake.refusals.length === 0; i++) await new Promise(r => setTimeout(r, 2));
+    assert.equal(fake.refusals.length, 1, "the first call was refused: the run waits its pause");
+    assert.deepEqual(await engine.stop(), { stopped: true });
+    assert.deepEqual(await loop, { ended: true, state: "stopped", steps: 0 });
+    const row = await runRow(s.id);
+    assert.equal(row.state, "stopped");
+    assert.equal(row.progress.error, undefined);
+    assert.deepEqual(await errorLines(), []);
+    assert.equal(fake.asked.length, 1, "no call after the stop");
+    const engine2 = engineOf(createSyncEngine, db, fake, {}, virtualClock());
+    assert.equal((await startRun(engine2)).id, s.id);
+    assert.equal((await engine2.runLoop(s.id)).state, "done");
+    assert.deepEqual(await copyCounts(db), fake.totals());
+  }
+);
 
 test("T-pace-7 under the pace, a not-found is still not retried; another failure still gets 3 retries, then one error line", async () => {
   const fake = createFakeCrm({

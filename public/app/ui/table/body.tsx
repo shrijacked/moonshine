@@ -296,7 +296,7 @@ export function Body<R>({
   /* the cells are one stop of Tab; the arrows move inside them */
   return (
     <>
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the grid takes the arrows and the typing */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the grid takes the arrows and the typing */}
       <tbody tabIndex={0}>
         {above === null ? null : head(above)}
         {space("over", over)}

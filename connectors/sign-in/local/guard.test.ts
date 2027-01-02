@@ -268,37 +268,39 @@ describe("sign-in/local: who may reach it", () => {
     [2, 40],
     [5, 10]
   ]) {
-    it(`races of ${n} first sign-ups, nobody invited: exactly 1 account each time, every refused one told the same reason (${times} over the mounted address, ${times} through the function)`, {
-      timeout: 120_000
-    }, async () => {
-      const x = await connector(dbs.e.url);
-      const t0 = Date.now();
-      const bad: string[] = [];
-      const reasons = { http: new Set(), function: new Set() };
-      for (const how of ["http", "function"]) {
-        for (let t = 1; t <= times; t++) {
-          await emptyUsers(dbs.e);
-          const refused = await race(n, how, x, `${n}${how[0]}${t}`);
-          const rows = await users(dbs.e);
-          if (rows.length !== 1 || rows.filter(r => r.administrator).length !== 1)
-            bad.push(`${how} race ${t}: ${rows.length} accounts ${JSON.stringify(rows.map(r => r.role))}`);
-          for (const s of refused) reasons[how].add(s);
+    it(
+      `races of ${n} first sign-ups, nobody invited: exactly 1 account each time, every refused one told the same reason (${times} over the mounted address, ${times} through the function)`,
+      { timeout: 120_000 },
+      async () => {
+        const x = await connector(dbs.e.url);
+        const t0 = Date.now();
+        const bad: string[] = [];
+        const reasons = { http: new Set(), function: new Set() };
+        for (const how of ["http", "function"]) {
+          for (let t = 1; t <= times; t++) {
+            await emptyUsers(dbs.e);
+            const refused = await race(n, how, x, `${n}${how[0]}${t}`);
+            const rows = await users(dbs.e);
+            if (rows.length !== 1 || rows.filter(r => r.administrator).length !== 1)
+              bad.push(`${how} race ${t}: ${rows.length} accounts ${JSON.stringify(rows.map(r => r.role))}`);
+            for (const s of refused) reasons[how].add(s);
+          }
         }
+        const ms = Date.now() - t0;
+        assert.deepEqual(bad, [], `races with more than 1 account (${2 * times} races of ${n} in ${ms} ms)`);
+        for (const how of ["http", "function"]) {
+          assert.equal(
+            reasons[how].size,
+            1,
+            `${how}: refused ones were told different things: ${[...reasons[how]].join(" | ")}`
+          );
+          const [only] = reasons[how];
+          assert.match(only, INVITE);
+          assert.doesNotMatch(only, /Failed to create user/i);
+        }
+        assert.ok(ms < 120_000, `time budget: ${ms} ms`);
       }
-      const ms = Date.now() - t0;
-      assert.deepEqual(bad, [], `races with more than 1 account (${2 * times} races of ${n} in ${ms} ms)`);
-      for (const how of ["http", "function"]) {
-        assert.equal(
-          reasons[how].size,
-          1,
-          `${how}: refused ones were told different things: ${[...reasons[how]].join(" | ")}`
-        );
-        const [only] = reasons[how];
-        assert.match(only, INVITE);
-        assert.doesNotMatch(only, /Failed to create user/i);
-      }
-      assert.ok(ms < 120_000, `time budget: ${ms} ms`);
-    });
+    );
   }
 
   it("an invitation check that does not answer within 5 seconds counts as a refusal", { timeout: 30_000 }, async () => {

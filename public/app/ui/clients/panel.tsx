@@ -158,7 +158,7 @@ export function ClientPanel({ K, r }: { K: App; r: ClientLine }) {
   ];
   return (
     <div ref={box} popover="manual" className={`ms-over pr-over ${leaving ? "out" : ""}`}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the keyboard has Escape and the button Close */}
+      {/* the keyboard has Escape and the button Close */}
       <div className="ms-over-veil" role="presentation" onClick={close} />
       <aside
         className="ms-panel pr-panel pp-side cls-side"

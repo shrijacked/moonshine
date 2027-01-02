@@ -1,5 +1,5 @@
 /* Splits long runs over machines that work at the same time: `--part 2/4` names the part this machine takes.
-   Used by scripts/test-all.ts and journeys/run.ts. */
+   Used by scripts/lib/test-tasks.ts and journeys/run.ts. */
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 

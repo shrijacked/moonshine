@@ -37,7 +37,7 @@ export function Path({ steps, most }: { steps: Step[]; most: number }) {
     <span className="sq-path" style={{ width: W }}>
       <u style={{ width: at.at(-1)?.x ?? 0 }} />
       {at.map(({ q, x: left, day: d }, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a step is known by its place
+        // oxlint-disable-next-line react/no-array-index-key -- a step is known by its place
         <i key={i} className="sq-at" style={{ left }}>
           <Ci ch={q.ch} small line={`Day ${d}`} />
         </i>

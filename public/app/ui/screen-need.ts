@@ -1717,18 +1717,16 @@ function build() {
         v: p => String(job(p).company || "").trim()
       },
       { id: "score", g: "Match", l: "Score", w: 78, t: "num", held: () => scoresHeld(X), v: p => X.scoreOf(p) },
-      ...(APPSERVICE.searchScores ? [] : M.crit).map(
-        (c): Col<Person> => ({
-          id: `c-${c.id}`,
-          g: "Match",
-          l: c.name,
-          w: 88,
-          t: c.must ? "enum" : "num",
-          opts: c.must ? LVS : undefined,
-          group: !!c.must,
-          v: p => (sayable(X, p, c) ? (c.must ? lvl : gradeOf)(M.read(p, c)) : null)
-        })
-      ),
+      ...(APPSERVICE.searchScores ? [] : M.crit).map((c): Col<Person> => ({
+        id: `c-${c.id}`,
+        g: "Match",
+        l: c.name,
+        w: 88,
+        t: c.must ? "enum" : "num",
+        opts: c.must ? LVS : undefined,
+        group: !!c.must,
+        v: p => (sayable(X, p, c) ? (c.must ? lvl : gradeOf)(M.read(p, c)) : null)
+      })),
       { id: "exp", g: "Background", l: "Experience", w: 124, t: "num", u: "years", v: p => p.years_total ?? "" },
       { id: "edu", g: "Background", l: "Education", w: 200, t: "text", v: p => education(p).join(", ") },
       { id: "lang", g: "Background", l: "Languages", w: 190, t: "list", v: p => (p.languages || []).map(l => l.name) },

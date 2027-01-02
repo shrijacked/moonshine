@@ -66,7 +66,7 @@ export function hubspotLists({
     /** Every contact list of the account, by name. */
     async all(): Promise<Group[]> {
       const groups: Group[] = [];
-      for (let offset = 0; ; ) {
+      for (let offset = 0; ;) {
         const { lists, hasMore } = read(
           listsPage,
           await call("POST", `${LISTS}/search`, {

@@ -215,7 +215,7 @@ function Soon({ n }: { n: number }) {
         <Bar width={64} />
       </h2>
       {Array.from({ length: n }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
+        // grey lines, all the same
         <div key={i} className="ib-rw" aria-hidden="true">
           <span className="ib-av">
             <Spot round size={32} />
@@ -252,7 +252,7 @@ export function Threads({ K, soon }: { K: App; soon?: number }) {
     if (box.current) box.current.scrollTop = Number(INBOX.tab.get("top")) || 0;
   }, []);
   /* a key moved the selection out of sight */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the open conversation is what starts it
+  // the open conversation is what starts it
   useLayoutEffect(() => {
     box.current?.querySelector("[data-s-th][data-selected]")?.scrollIntoView({ block: "nearest" });
   }, [Q.sel]);

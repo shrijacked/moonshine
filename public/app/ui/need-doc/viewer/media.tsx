@@ -23,7 +23,7 @@ function Said({ note, onTick }: { note: DocNote; onTick?: () => void }) {
       <span className="ned-lab">Action points</span>
       {note.todos?.length ? (
         note.todos.map((t, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a to-do has no id of its own
+          // oxlint-disable-next-line react/no-array-index-key -- a to-do has no id of its own
           <div key={i} className={`ned-td ${t.c ? "done" : ""}`}>
             <Hit
               className={`ned-ck ${t.c ? "on" : ""}`}
@@ -85,7 +85,7 @@ export function Media({ id, item, note, onTick, place, ready, onSound }: Props) 
             <Icon name="mic" size={28} />
           </div>
         )}
-        {/* biome-ignore lint/a11y/useMediaCaption: a file a person attached comes with no captions */}
+        {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- a file a person attached comes with no captions */}
         <video
           ref={el}
           className={`ned-mv ${film ? "" : "sound"}`}

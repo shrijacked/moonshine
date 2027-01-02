@@ -67,11 +67,13 @@ test("the tables: ensureCrmCopy makes the eight tables of the lead's SQL and the
   );
 });
 
-test("the tables: the SQL in the module is the lead's file, word for word", {
-  skip: !existsSync(LEAD_SQL) && "the lead's file is not on this machine"
-}, () => {
-  assert.equal(schema.CRM_COPY_SQL.trim(), readFileSync(LEAD_SQL, "utf8").trim());
-});
+test(
+  "the tables: the SQL in the module is the lead's file, word for word",
+  { skip: !existsSync(LEAD_SQL) && "the lead's file is not on this machine" },
+  () => {
+    assert.equal(schema.CRM_COPY_SQL.trim(), readFileSync(LEAD_SQL, "utf8").trim());
+  }
+);
 
 test("never stored: strip removes dateOfBirth, civility and thumbnail at any depth, in lists and objects, and leaves the rest", () => {
   assert.deepEqual([...NEVER_STORED].sort(), ["civility", "dateOfBirth", "thumbnail"]);

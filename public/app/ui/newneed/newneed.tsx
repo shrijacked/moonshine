@@ -57,13 +57,13 @@ function Page({ K, X }: { K: App; X: Needs }) {
       setDoor(d);
     };
   /* the text is read once the person stops writing */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the text is what starts the reading
   useEffect(() => {
     const t = setTimeout(readAlone, S.typed ? 1500 : 0);
     return () => clearTimeout(t);
+    // oxlint-disable-next-line react/exhaustive-deps -- the text is what starts the reading
   }, [S.jd]);
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: a file dropped on the page; "A file" does the same from the keyboard
+    // a file dropped on the page; "A file" does the same from the keyboard
     <div
       className="ms-screen nn"
       onDragOver={e => {

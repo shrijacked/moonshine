@@ -121,7 +121,7 @@ export function Which(props: { label: string; list: Choice[]; value: string; onC
   );
 }
 export const Find = (props: { label: string; value: string; onChange: (word: string) => void }) => (
-  // biome-ignore lint/a11y/noStaticElementInteractions: it only hears the search field inside it
+  // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only hears the search field inside it
   <div
     className="cl-find"
     onKeyDown={e => {

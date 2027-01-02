@@ -118,10 +118,10 @@ pnpm run test:all
 pnpm run journeys
 ```
 
-- `pnpm test`: the short tests, which need no database. They check the repository's rules too (`node scripts/check-policies.ts` prints them alone). Green: `fail 0`.
+- `pnpm test`: the short tests, which need no database. They check the repository's rules too (`node scripts/check-policies.ts` prints them alone). A test is skipped until a file it opened changes, so the first run is the long one. Green: no line that begins with `FAILED`.
 - `pnpm run test:connector <kind> <name>`: the contract tests of one connector. Green: one `pass` line per test, then `all pass` and a hint line for the settings file.
 - `pnpm run cases <step>`: the cases of one AI step, through the runner the settings name. With the default canned runner each case prints `replayed, not run`. `node scripts/cases.ts --check-folder <step>` checks the folder itself: `read-need: folder ok, 7 of 7 cases hold`.
-- `pnpm run test:all`: every test file. It needs a Postgres on this machine: `DATABASE_URL` names a database on 127.0.0.1 or localhost whose role may create databases, for example `DATABASE_URL=postgres://localhost:5432/postgres pnpm run test:all`. The tests make their own scratch databases beside it and drop them at their end.
+- `pnpm run test:all`: the same, for every test file. It needs a Postgres on this machine: `DATABASE_URL` names a database on 127.0.0.1 or localhost whose role may create databases, for example `DATABASE_URL=postgres://localhost:5432/postgres pnpm run test:all`. The tests make their own scratch databases beside it and drop them at their end.
 - `pnpm run journeys`: the click tests of `journeys/specs/`, in a headless browser, on a copy of the repository and its own scratch database. Install the browser first: `pnpm exec playwright install chromium`. It prints one `FAIL <journey>#<step>` line for each step that does not pass. `journeys/passing.json` lists the journeys that pass whole on a fresh installation, and the public check runs `pnpm run journeys --passing`.
 - Speed limits are reported, not enforced. `MOONSHINE_SPEED_STRICT=1` makes a speed test fail when it misses its limit.
 

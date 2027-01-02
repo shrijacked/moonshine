@@ -182,7 +182,7 @@ export function Slides({ id, file, place, ready, busy, fail }: Drawn & { busy?: 
               ))
             : null}
         </div>
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls the slides */}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the keyboard scrolls the slides */}
         <div className="ned-pages ned-slides" tabIndex={0} ref={pages} onScroll={paging.onScroll}>
           {read ? (
             numbers(count).map(n => (

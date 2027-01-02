@@ -293,7 +293,7 @@ export function Conversation({ K, t }: Of) {
   /* on a phone it takes the list's place */
   useBack(() => INBOX.shut(K), phone());
   /* a new message, written or received, is in sight */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new message is what starts it
+  // a new message is what starts it
   useLayoutEffect(() => {
     const el = end.current;
     if (el) el.scrollTop = el.scrollHeight;

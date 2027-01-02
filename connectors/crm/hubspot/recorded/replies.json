@@ -218,7 +218,10 @@
         "url": "https://app.example.test/contacts/4400123/record/0-1/51001",
         "associations": {
           "notes": {
-            "results": [{ "id": "71001", "type": "contact_to_note" }, { "id": "71002", "type": "contact_to_note" }]
+            "results": [
+              { "id": "71001", "type": "contact_to_note" },
+              { "id": "71002", "type": "contact_to_note" }
+            ]
           }
         }
       }

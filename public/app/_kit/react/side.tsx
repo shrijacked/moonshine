@@ -36,7 +36,7 @@ export function Side(props: {
   useBack(props.onClose, matchMedia("(max-width: 1023px)").matches);
   return (
     <>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the keyboard has Escape and the button Close */}
+      {/* the keyboard has Escape and the button Close */}
       <div className="ms-scrim" role="presentation" onClick={props.onClose} />
       <aside className={`ms-side ${props.className ?? ""}`} aria-label={props.label}>
         <header>

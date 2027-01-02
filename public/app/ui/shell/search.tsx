@@ -49,7 +49,7 @@ const Marked = ({ r, q }: { r: Found; q: string }) => (
   <>
     {r.lead}
     {
-      // biome-ignore lint/suspicious/noArrayIndexKey: the same letters can stand twice in a text
+      // oxlint-disable-next-line react/no-array-index-key -- the same letters can stand twice in a text
       cuts(r.label, [fold(q)]).map(([piece, hit], i) => (hit ? <mark key={`${i}${piece}`}>{piece}</mark> : piece))
     }
   </>

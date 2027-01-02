@@ -118,76 +118,80 @@ const reach = async () => {
 const admin = await reach();
 const run = (...args) => execFileSync(process.execPath, [SCRIPT, ...args], { cwd: ROOT, encoding: "utf8" }).trim();
 
-test("the seed writes the documents on an empty database, reports the figures, and a second run writes nothing", {
-  skip: typeof admin === "string" ? `no database server: ${admin}` : false
-}, async () => {
-  assert.ok(typeof admin !== "string", "the test runs only when the server answered");
-  const name = `ms_scratch_sample_data_t${process.pid}`;
-  await admin.query(`drop database if exists ${name}`);
-  await admin.query(`create database ${name}`);
-  try {
-    const first = run("--database", name, "--report");
-    assert.match(first, new RegExp(`^seed-sample: wrote ${files.length} documents$`, "m"), first);
-    assert.match(
-      first,
-      /^seed-sample report: open needs 1, people of the need 10, replies waiting [1-9]\d*, sequences 1, duplicate pairs 1$/m,
-      first
-    );
-    const second = run("--database", name, "--report");
-    assert.match(second, /^seed-sample: wrote nothing \(the database already holds the app's documents\)$/m, second);
-    const db = new pg.Client({ connectionString: testDatabaseUrl(name) });
-    await db.connect();
-    try {
-      const rows = (await db.query("select key, value, updated_by from app_state order by key")).rows;
-      assert.equal(rows.filter(r => r.key !== "@server/sample-seeded").length, files.length);
-      const data = rows.find(r => r.key === "data").value;
-      assert.equal(data.v, 2);
-      assert.equal(data.d.people.length, 10);
-      assert.ok(rows.every(r => r.updated_by === "seed-sample"));
-      assert.equal(
-        rows.find(r => r.key === "x.searches").value.d[0].name.length > 0,
-        true,
-        "a search's name is written as name"
-      );
-      assert.equal(
-        rows.find((r: { key: string }) => r.key === "x.needs").value.d[0].closes,
-        movedBy(docs["x.needs"].d[0].closes, daysFrom(new Date())),
-        "the need's closing day is moved to the day of the write"
-      );
-    } finally {
-      await db.end();
-    }
-  } finally {
+test(
+  "the seed writes the documents on an empty database, reports the figures, and a second run writes nothing",
+  { skip: typeof admin === "string" ? `no database server: ${admin}` : false },
+  async () => {
+    assert.ok(typeof admin !== "string", "the test runs only when the server answered");
+    const name = `ms_scratch_sample_data_t${process.pid}`;
     await admin.query(`drop database if exists ${name}`);
+    await admin.query(`create database ${name}`);
+    try {
+      const first = run("--database", name, "--report");
+      assert.match(first, new RegExp(`^seed-sample: wrote ${files.length} documents$`, "m"), first);
+      assert.match(
+        first,
+        /^seed-sample report: open needs 1, people of the need 10, replies waiting [1-9]\d*, sequences 1, duplicate pairs 1$/m,
+        first
+      );
+      const second = run("--database", name, "--report");
+      assert.match(second, /^seed-sample: wrote nothing \(the database already holds the app's documents\)$/m, second);
+      const db = new pg.Client({ connectionString: testDatabaseUrl(name) });
+      await db.connect();
+      try {
+        const rows = (await db.query("select key, value, updated_by from app_state order by key")).rows;
+        assert.equal(rows.filter(r => r.key !== "@server/sample-seeded").length, files.length);
+        const data = rows.find(r => r.key === "data").value;
+        assert.equal(data.v, 2);
+        assert.equal(data.d.people.length, 10);
+        assert.ok(rows.every(r => r.updated_by === "seed-sample"));
+        assert.equal(
+          rows.find(r => r.key === "x.searches").value.d[0].name.length > 0,
+          true,
+          "a search's name is written as name"
+        );
+        assert.equal(
+          rows.find((r: { key: string }) => r.key === "x.needs").value.d[0].closes,
+          movedBy(docs["x.needs"].d[0].closes, daysFrom(new Date())),
+          "the need's closing day is moved to the day of the write"
+        );
+      } finally {
+        await db.end();
+      }
+    } finally {
+      await admin.query(`drop database if exists ${name}`);
+    }
   }
-});
+);
 
-test("a database that already holds a page document is left as it is", {
-  skip: typeof admin === "string" ? `no database server: ${admin}` : false
-}, async () => {
-  assert.ok(typeof admin !== "string", "the test runs only when the server answered");
-  const name = `ms_scratch_sample_data_u${process.pid}`;
-  await admin.query(`drop database if exists ${name}`);
-  await admin.query(`create database ${name}`);
-  try {
-    const db = new pg.Client({ connectionString: testDatabaseUrl(name) });
-    await db.connect();
-    try {
-      await db.query(
-        "create table app_state (key text primary key, value jsonb not null, updated_at timestamptz not null default now(), updated_by text)"
-      );
-      await db.query("insert into app_state (key, value) values ('x.needs', $1)", [
-        JSON.stringify({ v: "1.2", d: [] })
-      ]);
-      assert.match(run("--database", name), /wrote nothing/);
-      assert.equal((await db.query("select count(*)::int as n from app_state")).rows[0].n, 1);
-    } finally {
-      await db.end();
-    }
-  } finally {
+test(
+  "a database that already holds a page document is left as it is",
+  { skip: typeof admin === "string" ? `no database server: ${admin}` : false },
+  async () => {
+    assert.ok(typeof admin !== "string", "the test runs only when the server answered");
+    const name = `ms_scratch_sample_data_u${process.pid}`;
     await admin.query(`drop database if exists ${name}`);
+    await admin.query(`create database ${name}`);
+    try {
+      const db = new pg.Client({ connectionString: testDatabaseUrl(name) });
+      await db.connect();
+      try {
+        await db.query(
+          "create table app_state (key text primary key, value jsonb not null, updated_at timestamptz not null default now(), updated_by text)"
+        );
+        await db.query("insert into app_state (key, value) values ('x.needs', $1)", [
+          JSON.stringify({ v: "1.2", d: [] })
+        ]);
+        assert.match(run("--database", name), /wrote nothing/);
+        assert.equal((await db.query("select count(*)::int as n from app_state")).rows[0].n, 1);
+      } finally {
+        await db.end();
+      }
+    } finally {
+      await admin.query(`drop database if exists ${name}`);
+    }
   }
-});
+);
 
 test.after(async () => {
   if (typeof admin !== "string") await admin.end();

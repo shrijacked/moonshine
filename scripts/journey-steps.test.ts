@@ -83,14 +83,16 @@ test("--check fails on a stale steps file and passes on a fresh one (an invented
   }
 });
 
-test("journeys/steps.json is up to date with docs/JOURNEYS.md", {
-  skip: existsSync(JOURNEYS_MD) ? false : "no docs/JOURNEYS.md in this copy"
-}, () => {
-  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "journey-steps.ts"), "--check"], {
-    encoding: "utf8"
-  });
-  assert.equal(r.status, 0, r.stdout);
-});
+test(
+  "journeys/steps.json is up to date with docs/JOURNEYS.md",
+  { skip: existsSync(JOURNEYS_MD) ? false : "no docs/JOURNEYS.md in this copy" },
+  () => {
+    const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "journey-steps.ts"), "--check"], {
+      encoding: "utf8"
+    });
+    assert.equal(r.status, 0, r.stdout);
+  }
+);
 
 test("the passing list: each journey has its spec file, a range and step words", async () => {
   const { passingList, passingSeams } = await import("../journeys/run.ts");

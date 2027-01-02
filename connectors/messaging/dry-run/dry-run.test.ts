@@ -26,7 +26,9 @@ test("connectedWith: no dry-run invitation is ever accepted", async () => {
 
 test("repliedSince: nobody ever wrote back to a dry run", async () => {
   assert.deepEqual(
-    await (await create()).repliedSince({
+    await (
+      await create()
+    ).repliedSince({
       channel: "email",
       to: "ines.vandaal@example.test",
       since: "2026-12-01T09:00:00.000Z"

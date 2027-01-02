@@ -105,36 +105,41 @@ test("a wait just under 20 hours keeps the run running", { timeout: 40_000 }, as
   );
 });
 
-test("a wait over 20 hours ends the run, keeps the people found, and says when to try again", {
-  timeout: 40_000
-}, async () => {
-  let asked = 0;
-  DOOR.plantForTests();
-  DOOR.plantForTests("sample", "search", async ({ page }: { page: number }) => {
-    asked++;
-    if (page === 2)
-      throw Object.assign(new ConnectorError("rate-limited", "invented: wait"), { retryAfter: LIMIT + 1 });
-    return { people: [person(1)], total: null, next: 2 };
-  });
-  const before = Date.now();
-  const started = await call("POST", "/api/v3/people-search/run", {
-    criteria: { fields: { loc: { inc: ["Belgium"] } } },
-    max: 10
-  });
-  const a = await call("POST", "/api/v3/people-search/run", { runId: started.runId, max: 10 });
-  assert.equal(a.status, "failed");
-  assert.equal(a.waiting, undefined);
-  const kept = await call("GET", "/api/v3/people-search/run/:id", undefined, { id: a.runId });
-  assert.deepEqual(
-    kept.people.map((p: { id: string }) => p.id),
-    ["inv-wait-1"]
-  );
-  assert.match(String(a.error), /try again/i);
-  const when = String(a.error).match(/\w{3}, \d{2} \w{3} \d{4} \d{2}:\d{2}:\d{2} GMT/);
-  assert.ok(when, String(a.error));
-  const at = Date.parse(when[0]);
-  assert.ok(at >= before + (LIMIT + 1) * 1000 - 5000 && at <= Date.now() + (LIMIT + 1) * 1000 + 5000, String(a.error));
-  const again = await call("POST", "/api/v3/people-search/run", { runId: a.runId, max: 10 });
-  assert.equal(again.status, "failed");
-  assert.equal(asked, 2, "no further paid call");
-});
+test(
+  "a wait over 20 hours ends the run, keeps the people found, and says when to try again",
+  { timeout: 40_000 },
+  async () => {
+    let asked = 0;
+    DOOR.plantForTests();
+    DOOR.plantForTests("sample", "search", async ({ page }: { page: number }) => {
+      asked++;
+      if (page === 2)
+        throw Object.assign(new ConnectorError("rate-limited", "invented: wait"), { retryAfter: LIMIT + 1 });
+      return { people: [person(1)], total: null, next: 2 };
+    });
+    const before = Date.now();
+    const started = await call("POST", "/api/v3/people-search/run", {
+      criteria: { fields: { loc: { inc: ["Belgium"] } } },
+      max: 10
+    });
+    const a = await call("POST", "/api/v3/people-search/run", { runId: started.runId, max: 10 });
+    assert.equal(a.status, "failed");
+    assert.equal(a.waiting, undefined);
+    const kept = await call("GET", "/api/v3/people-search/run/:id", undefined, { id: a.runId });
+    assert.deepEqual(
+      kept.people.map((p: { id: string }) => p.id),
+      ["inv-wait-1"]
+    );
+    assert.match(String(a.error), /try again/i);
+    const when = String(a.error).match(/\w{3}, \d{2} \w{3} \d{4} \d{2}:\d{2}:\d{2} GMT/);
+    assert.ok(when, String(a.error));
+    const at = Date.parse(when[0]);
+    assert.ok(
+      at >= before + (LIMIT + 1) * 1000 - 5000 && at <= Date.now() + (LIMIT + 1) * 1000 + 5000,
+      String(a.error)
+    );
+    const again = await call("POST", "/api/v3/people-search/run", { runId: a.runId, max: 10 });
+    assert.equal(again.status, "failed");
+    assert.equal(asked, 2, "no further paid call");
+  }
+);

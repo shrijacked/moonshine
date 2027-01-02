@@ -1,2 +1,5 @@
 # A version published less than three days ago is not installed: a hijacked release is mostly found and pulled within hours.
 minimumReleaseAge: 4320
+# No package runs a script of its own while it is installed. One that asks to is listed here, with true only when it has to.
+allowBuilds:
+  "@astryxdesign/core": false

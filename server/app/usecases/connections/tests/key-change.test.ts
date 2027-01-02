@@ -102,18 +102,26 @@ const job = async (x: Awaited<ReturnType<typeof connected>>) => {
   await runCampaigns({ db, messaging: connector, now: new Date(), name: "prism" });
 };
 
-test("another team's key: the campaign is paused with the old key first, and the sequence says whose it is", {
-  skip
-}, async () => {
-  const x = await connected();
-  assert.equal(await change(x, OTHER), 0);
-  assert.equal(status, "paused");
-  await job(x);
-  assert.match(String((await camp()).held), /messaging key used before/);
-  await windowCall({ ...x, fn: "test", body: { key: OLD }, from: null, admin: true });
-  await job(x);
-  assert.doesNotMatch(String((await camp()).held), /messaging key used before/, "the key put back: it is found again");
-});
+test(
+  "another team's key: the campaign is paused with the old key first, and the sequence says whose it is",
+  {
+    skip
+  },
+  async () => {
+    const x = await connected();
+    assert.equal(await change(x, OTHER), 0);
+    assert.equal(status, "paused");
+    await job(x);
+    assert.match(String((await camp()).held), /messaging key used before/);
+    await windowCall({ ...x, fn: "test", body: { key: OLD }, from: null, admin: true });
+    await job(x);
+    assert.doesNotMatch(
+      String((await camp()).held),
+      /messaging key used before/,
+      "the key put back: it is found again"
+    );
+  }
+);
 
 test("a key the service refuses pauses nothing", { skip }, async () => {
   const x = await connected();
@@ -121,15 +129,19 @@ test("a key the service refuses pauses nothing", { skip }, async () => {
   assert.equal(status, "active");
 });
 
-test("an old key that no longer opens: the campaigns that may still send are told, and kept told with another team's key", {
-  skip
-}, async () => {
-  const x = await connected();
-  revoked = true;
-  assert.equal(await change(x, OTHER), 1);
-  await job(x);
-  assert.match(String((await camp()).held), /may still be sending/);
-  await windowCall({ ...x, fn: "test", body: { key: SAME }, from: null, admin: true });
-  await job(x);
-  assert.equal((await camp()).unsafe, undefined, "the same team's new key reaches the campaign: nothing is unsafe");
-});
+test(
+  "an old key that no longer opens: the campaigns that may still send are told, and kept told with another team's key",
+  {
+    skip
+  },
+  async () => {
+    const x = await connected();
+    revoked = true;
+    assert.equal(await change(x, OTHER), 1);
+    await job(x);
+    assert.match(String((await camp()).held), /may still be sending/);
+    await windowCall({ ...x, fn: "test", body: { key: SAME }, from: null, admin: true });
+    await job(x);
+    assert.equal((await camp()).unsafe, undefined, "the same team's new key reaches the campaign: nothing is unsafe");
+  }
+);

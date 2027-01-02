@@ -3690,7 +3690,10 @@
                 "location": "Amsterdam, Netherlands"
               }
             ],
-            "languages": [{ "name": "Dutch", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Dutch", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Financial control", "Budgeting", "IFRS", "Month-end closing", "Excel"],
             "summary": "Financial Controller with 9 years in consumer goods. Found 3.1 million euros of savings in cost control of the plants. Knows Financial control, Budgeting, IFRS.",
             "education": [
@@ -3990,7 +3993,10 @@
                 "location": "Geneva, Switzerland"
               }
             ],
-            "languages": [{ "name": "German", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "German", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Financial control", "Budgeting", "Forecasting", "Month-end closing", "Excel", "Cost control"],
             "summary": "Finance Manager with 19 years in industry. Found 4.5 million euros of savings in cost control of the plants. Knows Financial control, Budgeting, Forecasting.",
             "education": [
@@ -4071,7 +4077,10 @@
                 "location": "Vienna, Austria"
               }
             ],
-            "languages": [{ "name": "Polish", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Polish", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Financial control", "Budgeting", "IFRS", "SAP", "Excel"],
             "summary": "Finance Manager with 21 years in energy and retail. Moved reporting from Excel to SAP and trained 30 colleagues. Knows Financial control, Budgeting, IFRS.",
             "education": [
@@ -4995,7 +5004,10 @@
                 "location": "Geneva, Switzerland"
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Audit", "IFRS", "Internal controls", "Audit reports", "Banking"],
             "summary": "Auditor with 11 years in energy and industry. Advised clients on the move to IFRS. Knows Audit, IFRS, Internal controls.",
             "education": [
@@ -5066,7 +5078,10 @@
                 "location": "Leuven, Belgium"
               }
             ],
-            "languages": [{ "name": "Dutch", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Dutch", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "GCP", "Site monitoring", "Data management"],
             "summary": "Clinical Research Associate with 3 years in pharma and clinics. Monitored 30 sites in 8 countries for oncology trials. Knows Clinical trials, GCP, Site monitoring.",
             "education": [
@@ -5137,7 +5152,10 @@
                 "location": "Leuven, Belgium"
               }
             ],
-            "languages": [{ "name": "Dutch", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Dutch", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "Site monitoring", "Data management", "Oncology"],
             "summary": "Clinical Research Associate with 10 years in hospitals. Prepared the files for ethics committees and the regulator. Knows Clinical trials, Site monitoring, Data management.",
             "education": [
@@ -5224,7 +5242,10 @@
                 "location": "Prague, Czech Republic"
               }
             ],
-            "languages": [{ "name": "Dutch", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Dutch", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "Site monitoring", "Regulatory affairs", "Oncology"],
             "summary": "Clinical Trial Manager with 17 years in clinics and pharma. Led a phase 3 trial with 330 patients, closed on time. Knows Clinical trials, Site monitoring, Regulatory affairs.",
             "education": [
@@ -5438,7 +5459,10 @@
                 "location": "Amsterdam, Netherlands"
               }
             ],
-            "languages": [{ "name": "Dutch", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Dutch", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "Site monitoring", "Regulatory affairs", "Oncology"],
             "summary": "Clinical Research Associate with 11 years in hospitals and clinics. Prepared the files for ethics committees and the regulator. Knows Clinical trials, Site monitoring, Regulatory affairs.",
             "education": [
@@ -5509,7 +5533,10 @@
                 "location": "Liège, Belgium"
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "GCP", "Regulatory affairs", "Data management"],
             "summary": "Clinical Research Associate with 9 years in hospitals and clinics. Led a phase 3 trial with 230 patients, closed on time. Knows Clinical trials, GCP, Regulatory affairs.",
             "education": [
@@ -5588,7 +5615,10 @@
                 "location": "Hamburg, Germany"
               }
             ],
-            "languages": [{ "name": "English", "level": "Native" }, { "name": "German", "level": "Fluent" }],
+            "languages": [
+              { "name": "English", "level": "Native" },
+              { "name": "German", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "GCP", "Site monitoring", "Data management"],
             "summary": "Clinical Trial Manager with 13 years in hospitals. Monitored 80 sites in 5 countries for oncology trials. Knows Clinical trials, GCP, Site monitoring.",
             "education": [
@@ -5762,7 +5792,10 @@
                 "location": "Berlin, Germany"
               }
             ],
-            "languages": [{ "name": "German", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "German", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "GCP", "Regulatory affairs", "Oncology"],
             "summary": "Clinical Trial Manager with 21 years in hospitals. Prepared the files for ethics committees and the regulator. Knows Clinical trials, GCP, Regulatory affairs.",
             "education": [
@@ -5833,7 +5866,10 @@
                 "location": "Warsaw, Poland"
               }
             ],
-            "languages": [{ "name": "Polish", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Polish", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "Site monitoring", "Data management", "Oncology"],
             "summary": "Clinical Research Associate with 4 years in care homes and hospitals. Monitored 40 sites in 5 countries for oncology trials. Knows Clinical trials, Site monitoring, Data management.",
             "education": [
@@ -5920,7 +5956,10 @@
                 "location": "Amsterdam, Netherlands"
               }
             ],
-            "languages": [{ "name": "Italian", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Italian", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "GCP", "Regulatory affairs", "Oncology"],
             "summary": "Clinical Trial Manager with 18 years in care homes. Led a phase 3 trial with 370 patients, closed on time. Knows Clinical trials, GCP, Regulatory affairs.",
             "education": [
@@ -6007,7 +6046,10 @@
                 "location": "Vienna, Austria"
               }
             ],
-            "languages": [{ "name": "Swedish", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Swedish", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Clinical trials", "Site monitoring", "Data management", "Oncology"],
             "summary": "Clinical Trial Manager with 20 years in care homes and hospitals. Prepared the files for ethics committees and the regulator. Knows Clinical trials, Site monitoring, Data management.",
             "education": [
@@ -10980,7 +11022,10 @@
                 "location": "Rotterdam, Netherlands"
               }
             ],
-            "languages": [{ "name": "Dutch", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Dutch", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Pharmacy", "Quality assurance", "Stock control", "Patient advice"],
             "summary": "Pharmacist with 7 years in hospitals and clinics. Gave advice to 60 patients a day. Knows Pharmacy, Quality assurance, Stock control.",
             "education": [
@@ -11152,7 +11197,10 @@
                 "location": "Leuven, Belgium"
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Patient care", "Medication", "Team leadership", "Wound care"],
             "summary": "Head Nurse with 16 years in clinics and hospitals. Trained new nurses on medication and wound care. Knows Patient care, Medication, Team leadership.",
             "education": [
@@ -12048,7 +12096,10 @@
                 "location": "Geneva, Switzerland"
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["HR business partnering", "Labour law", "Performance management"],
             "summary": "HR Business Partner with 6 years in technology. Was the HR partner of 8 directors and 410 employees. Knows HR business partnering, Labour law, Performance management.",
             "education": [
@@ -12226,7 +12277,10 @@
                 "location": "Lyon, France"
               }
             ],
-            "languages": [{ "name": "German", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "German", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["HR business partnering", "Employee relations", "Performance management"],
             "summary": "HR Manager with 21 years in technology and industry. Set up yearly reviews and pay rounds. Knows HR business partnering, Employee relations, Performance management.",
             "education": [
@@ -12388,7 +12442,10 @@
                 "location": "Rotterdam, Netherlands"
               }
             ],
-            "languages": [{ "name": "German", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "German", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["HR business partnering", "Employee relations", "Performance management"],
             "summary": "HR Manager with 18 years in technology and services. Guided managers through a reorganisation in 4 sites. Knows HR business partnering, Employee relations, Performance management.",
             "education": [
@@ -12459,7 +12516,10 @@
                 "location": "Copenhagen, Denmark"
               }
             ],
-            "languages": [{ "name": "Danish", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Danish", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["HR business partnering", "Labour law", "Performance management"],
             "summary": "HR Business Partner with 9 years in staffing and services. Guided managers through a reorganisation in 3 sites. Knows HR business partnering, Labour law, Performance management.",
             "education": [
@@ -12522,7 +12582,10 @@
                 "website": ""
               }
             ],
-            "languages": [{ "name": "Portuguese", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Portuguese", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["HR business partnering", "Labour law", "Employee relations", "Change management"],
             "summary": "HR Officer with 4 years in industry and services. Led talks with the unions on a new shift plan. Knows HR business partnering, Labour law, Employee relations.",
             "education": [
@@ -13161,7 +13224,10 @@
                 "location": "Liège, Belgium"
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Training", "Coaching", "Leadership programmes", "Workshops"],
             "summary": "Learning and Development Manager with 6 years in services and technology. Made 70 e-learning courses with teams in the field. Knows Training, Coaching, Leadership programmes.",
             "education": [
@@ -13981,7 +14047,10 @@
                 "location": "Ghent, Belgium"
               }
             ],
-            "languages": [{ "name": "German", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "German", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Project management", "Site supervision", "Primavera", "Safety", "Cost control"],
             "summary": "Project Manager with 20 years in construction. Followed cost control and reported to the client each month. Knows Project management, Site supervision, Primavera.",
             "education": [
@@ -14060,7 +14129,10 @@
                 "location": "Stockholm, Sweden"
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Project management", "Site supervision", "Planning", "Civil works", "Cost control"],
             "summary": "Project Manager with 15 years in construction. Planned 4 building sites in Primavera and led the weekly meetings. Knows Project management, Site supervision, Planning.",
             "education": [
@@ -14136,7 +14208,10 @@
                 "location": "Milan, Italy"
               }
             ],
-            "languages": [{ "name": "Italian", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Italian", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Project management", "Planning", "Civil works", "Safety"],
             "summary": "Project Engineer with 6 years in construction and manufacturing. Planned 7 building sites in Primavera and led the weekly meetings. Knows Project management, Planning, Civil works.",
             "education": [
@@ -14207,7 +14282,10 @@
                 "location": "Copenhagen, Denmark"
               }
             ],
-            "languages": [{ "name": "Danish", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Danish", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Project management", "Site supervision", "Primavera", "Civil works", "Cost control"],
             "summary": "Project Engineer with 8 years in rail and manufacturing. Delivered a bridge of 73 million euros on time and within budget. Knows Project management, Site supervision, Primavera.",
             "education": [
@@ -14278,7 +14356,10 @@
                 "location": "Stockholm, Sweden"
               }
             ],
-            "languages": [{ "name": "Swedish", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Swedish", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Project management", "Site supervision", "Primavera", "Civil works", "Cost control"],
             "summary": "Project Engineer with 11 years in manufacturing and rail. Followed cost control and reported to the client each month. Knows Project management, Site supervision, Primavera.",
             "education": [
@@ -14365,7 +14446,10 @@
                 "location": "Liège, Belgium"
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Project management", "Site supervision", "Planning", "Civil works", "Cost control"],
             "summary": "Project Manager with 18 years in rail and construction. Delivered a bridge of 51 million euros on time and within budget. Knows Project management, Site supervision, Planning.",
             "education": [
@@ -14436,7 +14520,10 @@
                 "location": "Lisbon, Portugal"
               }
             ],
-            "languages": [{ "name": "Portuguese", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Portuguese", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Project management", "Planning", "Civil works", "Safety"],
             "summary": "Project Engineer with 3 years in energy. Supervised civil works with 30 workers and no serious accident. Knows Project management, Planning, Civil works.",
             "education": [
@@ -14674,7 +14761,10 @@
                 "location": "Luxembourg, Luxembourg"
               }
             ],
-            "languages": [{ "name": "Dutch", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Dutch", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Maintenance", "Production", "Safety", "Continuous improvement"],
             "summary": "Plant Manager with 20 years in manufacturing and energy. Led maintenance of a plant that runs day and night, with 70 technicians. Knows Maintenance, Production, Safety.",
             "education": [
@@ -14828,7 +14918,10 @@
                 "location": "Hamburg, Germany"
               }
             ],
-            "languages": [{ "name": "Dutch", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "Dutch", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Mechanical design", "SolidWorks", "AutoCAD", "Manufacturing", "Product development"],
             "summary": "Lead Mechanical Engineer with 14 years in rail and energy. Ran the test bench and wrote the product file. Knows Mechanical design, SolidWorks, AutoCAD.",
             "education": [
@@ -14974,7 +15067,10 @@
                 "location": "Liège, Belgium"
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Electrical design", "PLC", "EPLAN", "Commissioning"],
             "summary": "Electrical Engineer with 5 years in rail and energy. Drew the electrical plans in EPLAN for 5 factories. Knows Electrical design, PLC, EPLAN.",
             "education": [
@@ -15129,7 +15225,10 @@
                 "website": ""
               }
             ],
-            "languages": [{ "name": "French", "level": "Native" }, { "name": "English", "level": "Fluent" }],
+            "languages": [
+              { "name": "French", "level": "Native" },
+              { "name": "English", "level": "Fluent" }
+            ],
             "skills": ["Maintenance", "Production", "Safety", "Continuous improvement"],
             "summary": "Maintenance Technician with 4 years in energy. Ran the safety programme: 410 days without an accident. Knows Maintenance, Production, Safety.",
             "education": [

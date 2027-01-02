@@ -73,7 +73,7 @@ export function Message({ K, text, el }: { K: App; text: string; el: RefObject<H
   });
   return (
     <>
-      {/* biome-ignore lint/a11y/useSemanticElements: a text area cannot hold the variables as whole words */}
+      {/* a text area cannot hold the variables as whole words */}
       <div
         ref={el}
         className="o01sq-field"

@@ -186,7 +186,7 @@ function NewTeam({ X }: { X: Needs }) {
     setName(null);
   };
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: it only hears the field inside it
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only hears the field inside it
     <div
       className="nn-add"
       onKeyDown={e => {

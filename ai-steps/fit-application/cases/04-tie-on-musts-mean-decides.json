@@ -20,13 +20,21 @@
             "id": "a3",
             "kind": "nice",
             "question": "Reporting tooling",
-            "levels": [{ "s": 1, "t": "none" }, { "s": 4, "t": "some" }, { "s": 10, "t": "advanced" }]
+            "levels": [
+              { "s": 1, "t": "none" },
+              { "s": 4, "t": "some" },
+              { "s": 10, "t": "advanced" }
+            ]
           },
           {
             "id": "a4",
             "kind": "nice",
             "question": "Process design",
-            "levels": [{ "s": 1, "t": "none" }, { "s": 4, "t": "some" }, { "s": 10, "t": "advanced" }]
+            "levels": [
+              { "s": 1, "t": "none" },
+              { "s": 4, "t": "some" },
+              { "s": 10, "t": "advanced" }
+            ]
           }
         ]
       },
@@ -40,13 +48,21 @@
             "id": "b3",
             "kind": "nice",
             "question": "ERP software experience",
-            "levels": [{ "s": 1, "t": "none" }, { "s": 7, "t": "regular" }, { "s": 10, "t": "daily" }]
+            "levels": [
+              { "s": 1, "t": "none" },
+              { "s": 7, "t": "regular" },
+              { "s": 10, "t": "daily" }
+            ]
           },
           {
             "id": "b4",
             "kind": "nice",
             "question": "Analytics tooling",
-            "levels": [{ "s": 1, "t": "none" }, { "s": 7, "t": "dashboards" }, { "s": 10, "t": "advanced" }]
+            "levels": [
+              { "s": 1, "t": "none" },
+              { "s": 7, "t": "dashboards" },
+              { "s": 10, "t": "advanced" }
+            ]
           }
         ]
       }

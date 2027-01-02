@@ -99,7 +99,7 @@ function Write({ v }: { v: Visit }) {
       again();
     };
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: Escape empties the note from either of its fields
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape empties the note from either of its fields
     <div
       className="cl-write"
       onKeyDown={e => {

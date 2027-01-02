@@ -2,6 +2,9 @@
 name: set up
 description: Node, the packages of pnpm-lock.yaml and, when asked, a Postgres and the browser of the click tests
 inputs:
+  node:
+    description: the Node to run on
+    default: 26.15.1
   postgres:
     description: '"true" starts the Postgres DATABASE_URL names'
     default: "false"
@@ -13,9 +16,10 @@ runs:
   steps:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: 22
+        node-version: ${{ inputs.node }}
     - shell: bash
-      run: corepack enable
+      # the pnpm package.json names; Node 26 brings no corepack to fetch it
+      run: npm install --global "$(node -p 'require("./package.json").packageManager')"
     - shell: bash
       run: pnpm install --frozen-lockfile
     - if: inputs.postgres == 'true'

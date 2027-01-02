@@ -15,7 +15,6 @@ export type Choice<T extends string> = {
 
 /** A row that scrolls sideways: the chosen item is brought into it, and an end with more to come is marked (parts.css fades it). */
 export function useCut(box: RefObject<HTMLElement | null>, chosen: string) {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the row moves when the choice does
   useLayoutEffect(() => {
     const row = box.current;
     if (!row) return;
@@ -43,6 +42,7 @@ export function useCut(box: RefObject<HTMLElement | null>, chosen: string) {
       seen.disconnect();
       row.removeEventListener("scroll", marks);
     };
+    // oxlint-disable-next-line react/exhaustive-deps -- the row moves when the choice does
   }, [chosen]);
 }
 
@@ -64,7 +64,7 @@ function words(on: HTMLElement) {
 function useMarker(chosen: string, under = false) {
   const box = useRef<HTMLDivElement>(null),
     mark = useRef<HTMLSpanElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the marker moves when the choice does
+  // the marker moves when the choice does
   useLayoutEffect(() => {
     const place = () => {
       const on = box.current?.querySelector<HTMLElement>('[aria-selected="true"],[aria-checked="true"]'),
@@ -91,7 +91,6 @@ function useMarker(chosen: string, under = false) {
 let pressed = { tabs: "", way: 0, at: 0 };
 /** What the tabs stand over comes 8 px from the side of the chosen tab; the head stays still. */
 function useCross(box: RefObject<HTMLElement | null>, tabs: string, chosen: string) {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the part moves when the choice does
   useLayoutEffect(() => {
     if (pressed.tabs !== tabs || Date.now() - pressed.at > 1000 || still()) return;
     const way = pressed.way;
@@ -104,6 +103,7 @@ function useCross(box: RefObject<HTMLElement | null>, tabs: string, chosen: stri
         duration: 180,
         easing: "cubic-bezier(0.1, 0.9, 0.2, 1)"
       });
+    // oxlint-disable-next-line react/exhaustive-deps -- the part moves when the choice does
   }, [chosen]);
 }
 

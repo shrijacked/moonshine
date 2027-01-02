@@ -41,19 +41,23 @@ test("the roster: 10 invented people, each from the list, each e-mail on example
 });
 
 /* a public copy holds neither docs/verify nor docs/surfaces: no index to check there */
-test("verify-index: each index lists every .md of its folder, and --check finds them up to date", {
-  skip: !existsSync(path.join(ROOT, "docs/verify"))
-}, () => {
-  assert.equal(
-    run("scripts/verify-index.ts", "--check").code,
-    0,
-    "the indexes are up to date (--check writes nothing, so no other test sees a file change)"
-  );
-  for (const folder of ["docs/verify", "docs/surfaces"]) {
-    const files = readdirSync(path.join(ROOT, folder)).filter(f => f.endsWith(".md") && f !== "INDEX.md");
-    const index = readFileSync(path.join(ROOT, folder, "INDEX.md"), "utf8");
-    for (const f of files) assert.ok(index.includes(`- [${f}](${f}): `), `${folder}/INDEX.md lists ${f}`);
+test(
+  "verify-index: each index lists every .md of its folder, and --check finds them up to date",
+  {
+    skip: !existsSync(path.join(ROOT, "docs/verify"))
+  },
+  () => {
+    assert.equal(
+      run("scripts/verify-index.ts", "--check").code,
+      0,
+      "the indexes are up to date (--check writes nothing, so no other test sees a file change)"
+    );
+    for (const folder of ["docs/verify", "docs/surfaces"]) {
+      const files = readdirSync(path.join(ROOT, folder)).filter(f => f.endsWith(".md") && f !== "INDEX.md");
+      const index = readFileSync(path.join(ROOT, folder, "INDEX.md"), "utf8");
+      for (const f of files) assert.ok(index.includes(`- [${f}](${f}): `), `${folder}/INDEX.md lists ${f}`);
+    }
+    const c = run("scripts/verify-index.ts", "--check");
+    assert.equal(c.code, 0, c.out);
   }
-  const c = run("scripts/verify-index.ts", "--check");
-  assert.equal(c.code, 0, c.out);
-});
+);

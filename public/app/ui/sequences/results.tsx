@@ -66,7 +66,7 @@ export function Results({ K, s }: { K: App; s: Seq }) {
                   return !r?.stopped && Object.keys(r?.steps ?? {}).length === i;
                 });
               return (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a step is known by its place
+                // oxlint-disable-next-line react/no-array-index-key -- a step is known by its place
                 <tr key={i} className={toneOf(x.ch)}>
                   <td>
                     <Hit label={`Open step ${i + 1}`} className="sq-rsn" onClick={() => SEQ.selectStep(K, i)}>

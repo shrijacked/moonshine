@@ -17,7 +17,7 @@ const marksOf = (q: Quote): Marks => ({
   has: q.has,
   show: text =>
     q.cut(text).map(([piece, quoted], i) => {
-      // biome-ignore lint/suspicious/noArrayIndexKey: a piece is known by its place in the text
+      // oxlint-disable-next-line react/no-array-index-key -- a piece is known by its place in the text
       return quoted ? <mark key={i}>{piece}</mark> : piece;
     })
 });
@@ -26,7 +26,7 @@ const About = ({ text, marks }: { text: string; marks: Marks | null }) =>
   marks?.has(text) ? (
     <p className="pf-about">
       {sentences(text).map((s, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a sentence is known by its place in the text
+        // oxlint-disable-next-line react/no-array-index-key -- a sentence is known by its place in the text
         <span key={i} data-pf-hit={marks.has(s) ? "" : undefined}>
           {marks.show(s)}{" "}
         </span>
@@ -48,7 +48,7 @@ function MarkBar({ K, id }: { K: App; id: string }) {
       for (const [i, x] of all.entries()) x.toggleAttribute("data-now", i === at.current);
       all[at.current].scrollIntoView({ block: "start" });
     };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another criterion starts again at its first passage
+  // another criterion starts again at its first passage
   useLayoutEffect(() => {
     setFound(hits().length);
     go(0);

@@ -17,7 +17,7 @@ export function Years({ jobs, onPick }: { jobs: Job[]; onPick?: () => void }) {
       <div className="pg-y">
         {[...dated].reverse().map((j, i) => (
           <Hit
-            // biome-ignore lint/suspicious/noArrayIndexKey: a job has no id and the list keeps its order
+            // oxlint-disable-next-line react/no-array-index-key -- a job has no id and the list keeps its order
             key={i}
             className={j.from === newest ? "now" : i % 2 ? "odd" : ""}
             style={{

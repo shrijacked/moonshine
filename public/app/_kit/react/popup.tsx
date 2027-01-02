@@ -66,8 +66,8 @@ export function Popup(props: {
   }, [props.by]);
   if (!props.by) return null;
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: it always has the role of a menu or a dialog
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: both roles take a name
+    // both roles take a name
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it always has the role of a menu or a dialog
     <div
       ref={box}
       popover="manual"

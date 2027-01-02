@@ -42,12 +42,12 @@ export function BulkBar({
       setOver(n);
     };
   useLayoutEffect(fit);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: one watcher for the life of the bar
   useEffect(() => {
     const seen = new ResizeObserver(fit),
       box = list();
     if (box) seen.observe(box);
     return () => seen.disconnect();
+    // oxlint-disable-next-line react/exhaustive-deps -- one watcher for the life of the bar
   }, []);
   /* the actions behind "..." close with a press elsewhere, with Escape, and once one of them is done */
   useEffect(() => {

@@ -33,7 +33,7 @@ export function Icon({ name, size = 14, className = "" }: { name: string; size?:
 
 /** HTML made by the older code, with its own escaping (a client's logo, a person's picture, the ribbon). Drawn again only when it changes. */
 export const Html = memo(function Html({ html, className = "ms-html" }: { html: string; className?: string }) {
-  // biome-ignore lint/security/noDangerouslySetInnerHtml: the app's own parts, which escape every value they draw
+  // oxlint-disable-next-line react/no-danger -- the app's own parts, which escape every value they draw
   return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
@@ -45,7 +45,7 @@ export const Press = ({ className = "", ...rest }: Omit<ButtonProps, "variant">)
 /** A figure that runs up from 0 when the screen opens and each time `run` changes. */
 export function Count({ n, run }: { n: number; run: number }) {
   const el = useRef<HTMLElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `run` starts it again
+  // `run` starts it again
   useLayoutEffect(() => {
     const text = el.current?.firstChild;
     const still =

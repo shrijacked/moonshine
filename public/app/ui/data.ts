@@ -1880,8 +1880,7 @@ export function start() {
       }
       const at = new Map<string, number>();
       K.P.forEach((p, i) => {
-        if (p && (p.xf || sampleP(p)))
-          at.set(String(p.id), i); // the seed writes its people in "data" and in the found record
+        if (p && (p.xf || sampleP(p))) at.set(String(p.id), i); // the seed writes its people in "data" and in the found record
         else if (p?.pdl && !at.has(String(p.id))) at.set(String(p.id), -1); // an earlier version kept them whole in "data"
       });
       Object.entries(FOUND).forEach(([id, r]) => {
@@ -2181,7 +2180,7 @@ export function start() {
         .finally(() => {
           const M = O01ME;
           if (M)
-            qsa(document, "[data-me-name]").forEach(e => {
+            (qsa(document, "[data-me-name]").forEach(e => {
               e.textContent = M.name;
             }),
               qsa(document, "[data-me-ini]").forEach(e => {
@@ -2190,7 +2189,7 @@ export function start() {
               qsa(document, "[data-me-sub]").forEach(e => {
                 e.textContent = who(APP, true).sub;
                 e.title = e.textContent;
-              });
+              }));
           try {
             window.dispatchEvent(new CustomEvent("app:team"));
           } catch (e) {
