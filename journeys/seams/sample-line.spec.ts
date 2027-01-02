@@ -11,7 +11,7 @@
      P2 New need, the drafted assessment criteria   public/app/ui/newneed/assessment.tsx ([data-s-assess])
      P3 New need, the search written from the text  public/app/ui/newneed/doors.tsx (the head of the search window)
      P4 the need's redraft window                   public/app/ui/need/suggest/redraft.tsx
-     P6 New search, the reading of a sentence       public/app/ui/screen.ts:761
+     P6 New search, the reading of a sentence       public/app/ui/search/read-box.tsx (the Searches tab of the need)
    Places of the line it does not reach in one visit ( git grep "AiSampleLine" in public/app/ui):
      need-doc.ts:794 and :801 (the reasons card: five choices with reasons first), reason.ts:151 (the reason menu: a choice on a person),
      screen.ts:336 (a pasted job description's checks),
@@ -128,6 +128,7 @@ async function visit(page, base, signIn) {
   if (!(await page.locator("[data-s-title]").inputValue()).trim())
     await act("P3", page.locator("[data-s-title]"), "New need: the title", "Invented planner");
   await act("P3", page.locator("[data-s-launch]"), "New need: Launch");
+  await act("P3", page.locator("[data-s-anyway]"), "New need: Launch anyway, as this search finds nobody");
   await expect(page, "sample-line P3: Launch does not open the need").not.toHaveURL(/o01-newneed/);
   await page.goto(base + "/app/ui/index.html?view=o01-need", { waitUntil: "load" });
   if (!at.readNeed?.sample) {
@@ -148,9 +149,10 @@ async function visit(page, base, signIn) {
   at.P4 = await count(`[data-s-draftwin] ${LINE}`);
   await act("P4", page.locator("[data-s-draft-keep]"), "the redraft window: Keep mine");
   await page.goto(base + "/app/ui/index.html?view=o01-search", { waitUntil: "load" });
-  await act("P6", page.locator("[data-s-q]"), "New search: the sentence box", SENTENCE);
-  await act("P6", page.locator("#view [data-s-run]"), "New search: Run");
-  await shows("P6", page.locator("[data-s-read]"), "New search: the reading of the sentence", 30000);
+  await act("P6", page.locator("dialog[open]").getByText("Describe", { exact: true }), "New search: the way Describe");
+  await act("P6", page.locator("[data-s-sq]"), "New search: the sentence box", SENTENCE);
+  await act("P6", page.locator("dialog[open] [data-s-run]"), "New search: Run search");
+  await shows("P6", page.locator("#view [data-s-read]"), "New search: the reading of the sentence", 30000);
   at.P6 = await count(`#view ${LINE}`);
   at.words = (await count(`${LINE} span`)) ? (await page.locator(`${LINE} span`).first().textContent()) || "" : ""; // no line (a model): nothing to read, no wait on a missing element
   return at;

@@ -24,6 +24,11 @@ test("lists: a number of a sequence is the length of a list one can open", async
     });
 
   await step("lists#6", "the queue of the demo lists what its tab counts", async () => {
+    /* nothing leaves on a weekend or once the hours are over: the coming Wednesday, in the morning */
+    const at = new Date();
+    at.setUTCDate(at.getUTCDate() + ((10 - at.getUTCDay()) % 7));
+    at.setUTCHours(9, 0, 0, 0);
+    await app.clock?.set(at.toISOString());
     await page.goto("/app/ui/index.html?view=o01-sequences&nostore=1");
     await page.locator("[data-sq-queue]").click();
     await expect(page.locator("[data-sq-check]").first()).toBeVisible();
