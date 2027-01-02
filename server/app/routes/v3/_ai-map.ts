@@ -450,7 +450,7 @@ export function writeMessageInput(body: WriteMessageBody, today: string) {
     person: {
       firstName: str(p.firstName ?? p.first) || firstName,
       lastName: str(p.lastName ?? p.last) || rest.join(" "),
-      headline: str(p.headline) || null,
+      headline: told(p.headline) || null,
       currentRole: str(p.currentRole) || str(pos0.title) || str(p.title) || null,
       currentCompany: str(p.currentCompany) || str(pos0.company) || str(p.company) || null
     },
