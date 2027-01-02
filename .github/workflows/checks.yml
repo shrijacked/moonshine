@@ -4,8 +4,8 @@
 # The database is a Postgres of the job itself: user "app", trust sign-in, no password.
 #
 # Setting a machine up takes longer than most checks, so the short ones share one and only the two long ones (the
-# server tests and the click tests) are split in parts. A step that failed does not stop the steps after it: a pull
-# request sees everything that is wrong at once. "all checks" is the one name a rule for main has to ask for.
+# server tests and the click tests) are split in parts. A check that failed does not stop the others: a pull request
+# sees everything that is wrong at once. "all checks" is the one name a rule for main has to ask for.
 name: public checks
 
 on:
@@ -29,73 +29,16 @@ env:
 jobs:
   # the version of the machine is written out: "latest" becomes another system, with another Postgres, with no commit
   rules:
-    name: build, code rules and private-marker scan
+    name: build, code rules, contract tests, case tests and private-marker scan
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: setup
-        uses: ./.github/actions/setup
-      - name: every file is laid out the same way (scripts/lib/code-style.ts)
-        run: pnpm exec vp fmt --check
-      - name: the lint finds nothing past its baseline (scripts/lint-baseline.json)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/check-lint.ts
-      - name: the type check finds nothing past its baseline (scripts/types-baseline.json)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/check-types.ts
-      - name: the type probes of the contracts hold (src/contracts/probes)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run pretest
-      - name: the code rules of AGENTS.md find nothing past their baseline (scripts/code-rules-baseline.json)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/check-code-rules.ts
-      - name: no unused file or package, no import of a package package.json does not name, no new loop of imports (knip.json)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run lint:dead
-      - name: nothing that ships is used by tests alone (scripts/knip-shipped-baseline.json)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run lint:shipped
-      - name: no new copy of code that is there already (.jscpd.json)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run lint:copies
-      - name: the settings file is valid
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node server/settings/check.ts
-      - name: every connector loads
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node server/server.ts --check
-      - name: the rules of docs/CONTRACT.md
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/check-policies.ts
-      - name: the tests of these checks
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node --test .github/tests/*.test.ts
-      - name: no private marker, every class at 0 (the public patterns, and the invented test patterns for the firm classes)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        env:
-          MS_FIRM_PATTERNS: scan/fixtures/test-firm-patterns.json
-        run: node scripts/scan-markers.ts --classes all --list
-
-  connectors:
-    name: contract tests and case tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - id: setup
-        uses: ./.github/actions/setup
-        with:
-          postgres: "true"
-      - name: every connector of every kind, and the kind's fixture
-        run: node .github/scripts/list-checks.ts contracts
-      - name: every AI step, its folder and its cases (canned runner, no key)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node .github/scripts/list-checks.ts cases
+      - uses: ./.github/actions/setup
+      # each of them, and what it runs: scripts/check.ts; the same command on your own machine is pnpm run check
+      - run: node scripts/check.ts
 
   server-tests:
     name: server tests (${{ matrix.part }})
@@ -104,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -112,8 +55,7 @@ jobs:
       # some of these tests open a page; without a browser they skip themselves
       - uses: ./.github/actions/setup
         with:
-          postgres: "true"
-          browser: "true"
+          needs: postgres browser
       # What passed before, on main or on this pull request. Vite+ skips a test when no file it opened has changed since
       # (scripts/lib/test-tasks.ts). Main takes no such notes: after a merge every test runs, and its notes are new.
       - if: github.event_name == 'pull_request'
@@ -140,16 +82,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1/14, 2/14, 3/14, 4/14, 5/14, 6/14, 7/14, 8/14, 9/14, 10/14, 11/14, 12/14, 13/14, 14/14]
+        part: [1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10, 8/10, 9/10, 10/10]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
-          postgres: "true"
-          browser: "true"
-      # The journeys that pass whole (journeys/passing.json), one at a time; a run of all of them is pnpm run journeys.
+          needs: postgres browser
+      # The journeys that pass whole (journeys/passing.json), two at a time; a run of all of them is pnpm run journeys.
       - env:
           PART: ${{ matrix.part }}
         run: pnpm run journeys --passing --part "$PART"
@@ -166,8 +107,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
-          postgres: "true"
-          browser: "true"
+          needs: postgres browser
           # the oldest Node the README allows; this journey runs the short tests too
           node: 22.18.0
       - run: pnpm run journeys J3
@@ -202,12 +142,17 @@ jobs:
           curl -sSfL -o "$RUNNER_TEMP/checksums.txt" "$base/gitleaks_$GITLEAKS_VERSION"_checksums.txt
           (cd "$RUNNER_TEMP" && grep " $tarball\$" checksums.txt | sha256sum --check --strict)
           tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" gitleaks
+      # A pull request stands on a commit of its own that joins it to main: what main has not is what the pull request adds.
+      # After a merge every commit is read again.
       - name: no secret in any commit of the branch
-        run: '"$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 1 .'
+        run: |
+          only=()
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then only=(--log-opts=HEAD^1..HEAD); fi
+          "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 1 "${only[@]}" .
 
   all-checks:
     name: all checks
-    needs: [rules, connectors, server-tests, journeys, image, secret-scan]
+    needs: [rules, server-tests, journeys, image, secret-scan]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2

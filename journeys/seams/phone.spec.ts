@@ -103,6 +103,8 @@ test("phone: Back closes a window or a menu, and a finger has room", async ({ pa
       await page.getByRole("button", { name: opener }).first().click();
       await page.goBack();
       await expect(open, `phone: ${opener} with nothing typed closes at once`).toHaveCount(0);
+      // the app takes its own step back after the window closed: a page opened before that is cancelled by the browser
+      await page.waitForFunction(() => history.state?.over !== true);
     }
   });
 });

@@ -656,6 +656,7 @@ test("J31: Welcome, sign in and sign out", async ({ page, app, repoCopy }: Fixtu
     {
       const msg = "J31: expected: the entrance of the left half runs once";
       const p = await another();
+      await p.emulateMedia({ reducedMotion: "no-preference" }); // the click tests ask for less motion (playwright.config.ts)
       await plantAnswer(p, /^\/api\/auth\/sign-in\/email$/, 401, { message: "Invalid email or password" });
       await p.goto(WEL());
       await expect

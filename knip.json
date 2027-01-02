@@ -16,6 +16,7 @@
     "public/app/_kit/connect-kit-answers.js!",
     "public/app/welcome/welcome.ts!",
     "scripts/*.ts",
+    "server/settings/check.ts",
     ".github/scripts/*.ts",
     "journeys/specs/*.spec.ts",
     "journeys/seams/**/*.spec.ts",

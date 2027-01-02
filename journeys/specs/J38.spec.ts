@@ -437,13 +437,23 @@ test("J38: the first day of an agency with its own data", async ({
     /* with nothing connected the criteria window holds nothing: no value, no number of people, no source to search in */
     const [sheet, run] = [".sw-main", "[data-s-run]"].map(part => page.locator(`dialog[open] ${part}`));
     await expect(sheet.locator("[data-s-grp]").first(), msg).toBeVisible();
-    for (const field of await sheet.locator("[data-s-grp]").all()) {
-      await field.click();
-      const words = await sheet.innerText();
-      await page.locator(".sw-side h3").first().click(); // closes the field's editor
+    /* each field's editor is opened and read inside the page: by mouse it is 56 clicks, a quarter of this journey's time */
+    const fields = await sheet.evaluate(async (el: HTMLElement) => {
+      const drawn = () => new Promise(go => requestAnimationFrame(() => requestAnimationFrame(go)));
+      const read: { open: string | null; words: string }[] = [];
+      for (const field of el.querySelectorAll<HTMLElement>("[data-s-grp]")) {
+        field.click();
+        await drawn();
+        read.push({ open: field.getAttribute("aria-expanded"), words: el.innerText });
+      }
+      return read;
+    });
+    for (const { open, words } of fields) {
+      expect(open, `${msg} (its editor opens)`).toBe("true");
       /* no value of the sample's search, and no invented number of people */
       expect(words, msg).not.toMatch(/contract manager|claim manager|fidic|\d\s*people|\+\d/i);
     }
+    await page.locator(".sw-side h3").first().click(); // closes the last one
     await expect(sheet.locator("[data-s-src]"), `${msg} (no source is listed)`).toHaveCount(0);
     await expect(run, msg).toBeDisabled();
     await expect(line(page, "people-search"), msg).toHaveText("No people search connected");

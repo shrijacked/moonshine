@@ -42,7 +42,8 @@ Count the statements before you tune one. Most slow routes ask the same question
 
 - Wait for what you expect, not for a time: a fixed wait is too long on most days and too short on one.
 - Fill a database once for the file, and give each test lines of its own.
-- `scripts/test-seconds.json` and `journeys/seconds.json` only deal the files to machines. Write a new number there when a file got much slower or faster; it makes no test faster.
+- Node waits for whatever a file leaves open. A file that ends long after its last test has a timer nobody clears (`.unref()` it) or a server nobody closes; about 20 files once waited 5 to 60 seconds for nothing.
+- `scripts/test-seconds.json` and `journeys/seconds.json` only deal the files to machines. Each run prints its long files at the end: copy the numbers from there when they moved much. It makes no test faster.
 - A test that runs at every change opens too much: `pnpm exec vp run --last-details` says which file made each test run.
 
 ## In the pull request

@@ -109,6 +109,7 @@ export function createDatabase({
         max: POOL_MAX,
         connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
         idleTimeoutMillis: IDLE_TIMEOUT_MS,
+        allowExitOnIdle: true, // a connection nobody uses keeps no script and no test open
         statement_timeout: STATEMENT_TIMEOUT_MS,
         application_name: applicationName,
         types: appTypes

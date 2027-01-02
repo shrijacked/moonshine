@@ -1,35 +1,18 @@
-# What every check needs before it starts. The packages are not cached: installing them takes 5 seconds, a cache no less.
+# What every check needs before it starts (.github/scripts/set-up.sh).
 name: set up
 description: Node, the packages of pnpm-lock.yaml and, when asked, a Postgres and the browser of the click tests
 inputs:
   node:
     description: the Node to run on
     default: 26.15.1
-  postgres:
-    description: '"true" starts the Postgres DATABASE_URL names'
-    default: "false"
-  browser:
-    description: '"true" installs the browser Playwright pins'
-    default: "false"
+  needs:
+    description: '"postgres" starts the Postgres DATABASE_URL names, "browser" installs the browser Playwright pins; one, both or none'
+    default: ""
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-      with:
-        node-version: ${{ inputs.node }}
     - shell: bash
-      # the pnpm package.json names; Node 26 brings no corepack to fetch it
-      run: npm install --global "$(node -p 'require("./package.json").packageManager')"
-    - shell: bash
-      run: pnpm install --frozen-lockfile
-    - if: inputs.postgres == 'true'
-      shell: bash
-      run: .github/scripts/start-postgres.sh
-    # the libraries a browser needs are on the machine already (it ships Chrome), so no --with-deps and no apt
-    - if: inputs.browser == 'true'
-      shell: bash
-      run: pnpm exec playwright install --only-shell chromium
-    # a browser that does not start stops the job here: some server tests skip themselves without one, and would look passed
-    - if: inputs.browser == 'true'
-      shell: bash
-      run: node -e 'require("@playwright/test").chromium.launch().then(browser => browser.close())'
+      env:
+        NODE: ${{ inputs.node }}
+        NEEDS: ${{ inputs.needs }}
+      run: .github/scripts/set-up.sh "$NODE" $NEEDS

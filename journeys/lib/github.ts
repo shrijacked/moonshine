@@ -29,7 +29,7 @@
      pnpm run journeys                 the journey runner's own tests (node --test journeys/lib/*.test.ts): the
                                       browser run of the journeys is the run that opened this pull request;
      node scripts/run-tests.ts        skipped: the same, for every test file (the stand-in's checks must end in two minutes);
-     check-types, check-lint          skipped: the same, for the whole-repository type check and lint;
+     node scripts/check.ts            without its type check, its lint and its search for unused code, for the same reason;
      a run block with curl            skipped whole;
      a run block with gitleaks        a local scan of the lines the branch adds, with key-shaped patterns and the
                                       allow-list of the branch's .gitleaks.toml (paths and regexes).
@@ -58,6 +58,7 @@ import YAML from "yaml";
 import { z } from "zod";
 import { listenLocal } from "./stand-ins.ts";
 import { REPO } from "./repo-copy.ts";
+import { CHECKS } from "../../scripts/check.ts";
 
 const WHO = ["-c", "user.name=Invented Stand-in", "-c", "user.email=stand-in@example.com"];
 const ESCAPED: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -177,6 +178,8 @@ export function filled(text: string, matrix: Record<string, string>, needs: Reco
   });
 }
 
+/** The checks a pull request of the stand-in runs: not the three that read the whole repository. */
+const QUICK = Object.keys(CHECKS).filter(name => !["types", "lint", "dead"].includes(name));
 // what stands in the place of a command, up to its end (a new line, &&, ||, ; or |); ":" does nothing and passes
 const STANDS_IN: [RegExp, string][] = [
   [/docker (?:build|run)/, ":"], // a container tool may not be
@@ -185,8 +188,7 @@ const STANDS_IN: [RegExp, string][] = [
   [/pnpm run journeys/, "node --test journeys/lib/*.test.ts"],
   // these run in jobs of their own in the run that opened this pull request
   [/node scripts\/run-tests\.ts/, ":"],
-  [/pnpm run lint:dead/, ":"],
-  [/node scripts\/check-(?:types|lint)\.ts/, ":"]
+  [/node scripts\/check\.ts/, `node scripts/check.ts ${QUICK.join(" ")}`]
 ];
 
 /** What the stand-in runs for one run block of a job: its command, or "secret-scan" (secretScan below). */

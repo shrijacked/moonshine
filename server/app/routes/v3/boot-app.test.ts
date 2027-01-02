@@ -17,6 +17,7 @@ import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { portOf } from "../../../port-of.ts";
+import { stopServer } from "../../identity/tests/start-server.ts";
 import { MARK } from "../../usecases/setup/start.ts";
 
 const pg = createRequire(import.meta.url)("pg");
@@ -98,13 +99,7 @@ before(async () => {
 
 after(async () => {
   await scratch?.end();
-  if (child && child.exitCode === null) {
-    child.kill("SIGTERM");
-    await new Promise(r => {
-      child.once("exit", r);
-      setTimeout(r, 5000);
-    });
-  }
+  if (child) await stopServer(child);
   const admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await admin.connect();
   await admin.query(`drop database if exists "${name}" with (force)`);

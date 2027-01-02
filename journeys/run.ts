@@ -15,6 +15,8 @@
      node journeys/run.ts --passing --part 2/14         the second of 14 parts that take about as long, for 14 machines
                                                         (journeys/seconds.json says how long a journey takes), without
                                                         the journeys of AFTER_MERGE
+     node journeys/run.ts ... --at-once 1               one journey after another. Without it the runner takes one for
+                                                        every two processors of the machine, 3 at most
      (pnpm run journeys <the same arguments>)
 
    journeys/passing.json lists the journeys that pass whole. A run of other journeys prints, at its end, each journey
@@ -24,7 +26,7 @@
      1. finds the spec files (the two folders above, or the paths given);
      2. takes a place in the browser queue when JOURNEYS_SLOT_SCRIPT names the queue script
         (it runs itself once more through "bash $JOURNEYS_SLOT_SCRIPT", SLOTS default 4);
-     3. copies the repository to a temporary folder; then, for EACH journey file on its own (so no journey meets the
+     3. copies the repository to a temporary folder, one copy for each journey that runs at the same time; then, for EACH journey file on its own (so no journey meets the
         records another planted): makes a scratch database, applies the app's own migrations to it and
         writes the sample agency into it (scripts/seed-sample.ts);
      4. unless JOURNEYS_MESSAGING=settings: starts a messaging stand-in on 127.0.0.1 (journeys/lib/stand-ins.ts) whose
@@ -81,7 +83,8 @@ import { journeysChromium, INSTALL_CHROMIUM, PINNED_CHROMIUM_REVISION } from "./
 type StepLine = { journey: string; step: number; hold?: boolean; message?: string };
 
 const SELF = fileURLToPath(import.meta.url);
-const say = line => console.log(line);
+type Say = (line: string) => void;
+const say: Say = line => console.log(line);
 
 export const PASSING_FILE = path.join(REPO, "journeys", "passing.json");
 
@@ -188,12 +191,12 @@ export function findSpecs(args, repo = REPO) {
   return [...new Set(out)];
 }
 
-function runChild(cmd, args, { env, cwd, logFile }) {
+function runChild(cmd, args, { env, cwd, logFile, out }: { env; cwd; logFile; out: (text: string) => void }) {
   return new Promise<number>(resolve => {
     const log = createWriteStream(logFile, { flags: "a" });
     const child = spawn(cmd, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
     const tee = chunk => {
-      process.stdout.write(chunk);
+      out(String(chunk));
       log.write(chunk);
     };
     child.stdout.on("data", tee);
@@ -209,7 +212,8 @@ function runChild(cmd, args, { env, cwd, logFile }) {
 
 /** One journey file on its own scratch database and its own app start (and its own messaging stand-in when asked):
     { code, results }. Everything it started is stopped and its database dropped before it answers. */
-async function runOneJourney({ file, copy, port, prefix, runDir, withStandIn, survey }) {
+async function runOneJourney({ file, copy, port, prefix, runDir, withStandIn, survey, out }) {
+  const say: Say = line => out(`${line}\n`);
   const name = nameOf(file);
   const dir = path.join(runDir, name);
   mkdirSync(dir, { recursive: true });
@@ -221,7 +225,7 @@ async function runOneJourney({ file, copy, port, prefix, runDir, withStandIn, su
   let code = 2;
   let untie = () => {};
   try {
-    const scratch = await createScratchDb({ repoRoot: copy.root, prefix, seed: true });
+    const scratch = await createScratchDb({ repoRoot: copy.root, prefix, tag: name, seed: true });
     db = scratch;
     // Stopped by a signal or an uncaught error: what this journey started stops, then its database is dropped.
     untie = atStop(async () => {
@@ -269,7 +273,8 @@ async function runOneJourney({ file, copy, port, prefix, runDir, withStandIn, su
     code = await runChild(process.execPath, [cli, "test", "--config", path.join(REPO, "playwright.config.ts")], {
       env,
       cwd: REPO,
-      logFile: path.join(dir, "playwright.log")
+      logFile: path.join(dir, "playwright.log"),
+      out
     });
   } catch (e) {
     say(`journeys: ${name}: runner problem: ${e.message}`);
@@ -297,6 +302,22 @@ async function runOneJourney({ file, copy, port, prefix, runDir, withStandIn, su
   return { code, results };
 }
 
+/** A copy of the repository for the app the journeys use, with the two settings they need. */
+function appCopy(root: string, withStandIn: boolean) {
+  const copy = makeRepoCopy(root);
+  // MOONSHINE_TEST_HOOKS=1: the server's test opening (clock, jobs, journal), when the server has it; a normal start never sets it.
+  // Runner part L3: the run's app signs people in through the local sign-in (the library's own addresses), so the
+  // app copy's settings name it; APP_TWIN=1 adds the test identity for the cast persons the real sign-in cannot make
+  // (journeys/lib/signin.ts).
+  // The messaging account a test can stop: every journey runs with the fixture messaging connector (its Connect window
+  // needs no key), named in the app copy's settings; JOURNEYS_MESSAGING=settings keeps the settings' own connector.
+  const file = path.join(copy.root, "moonshine.settings.yaml");
+  let text = readFileSync(file, "utf8").replace(/^(\s*sign-in:\s*)fixture\b/m, "$1local");
+  if (withStandIn) text = text.replace(/^(\s*messaging:\s*)[a-z0-9_-]+/m, "$1fixture");
+  writeFileSync(file, text);
+  return copy;
+}
+
 /** What the runner calls a spec file: J7.spec.ts -> "J7". */
 const nameOf = (file: string) => path.basename(file).replace(/\.spec\.ts$/, "");
 
@@ -304,17 +325,33 @@ const nameOf = (file: string) => path.basename(file).replace(/\.spec\.ts$/, "");
     too. So it is in no part: it has a machine of its own, after a merge (.github/workflows/checks.yml). */
 export const AFTER_MERGE = ["J3"];
 
-/** `--part 2/14`: the files of that part. The parts together run each file once, but for AFTER_MERGE, and take about as
-    long as each other, by journeys/seconds.json; a file nobody timed counts as an average one. */
-export function partOf(files: string[], args: string[]) {
-  const part = partArg(args);
-  if (!part) return files;
+/** The seconds a spec file takes (journeys/seconds.json); one that nobody timed counts as an average one. */
+function secondsOf() {
   const seconds = readSeconds(path.join(REPO, "journeys", "seconds.json"));
   const known = Object.values(seconds);
   const average = known.reduce((a, b) => a + b, 0) / known.length;
+  return (file: string) => seconds[nameOf(file)] ?? average;
+}
+
+/** How many journeys run at the same time: `--at-once 3`, else one for every two processors, 3 at most. Each is a browser,
+    an app and a database of its own, and with more they slow each other down. */
+export function atOnce(args: string[], processors = os.availableParallelism()) {
+  const at = args.indexOf("--at-once");
+  if (at < 0) return Math.max(1, Math.min(3, Math.floor(processors / 2)));
+  const n = Number(args[at + 1]);
+  if (!Number.isInteger(n) || n < 1) throw new Error("--at-once takes a number, 1 or more");
+  return n;
+}
+
+/** `--part 2/14`: the files of that part. The parts together run each file once, but for AFTER_MERGE, and take about as
+    long as each other. */
+export function partOf(files: string[], args: string[]) {
+  const part = partArg(args);
+  if (!part) return files;
+  const seconds = secondsOf();
   const timed = files
     .filter(name => !AFTER_MERGE.includes(nameOf(name)))
-    .map(name => [{ name, seconds: seconds[nameOf(name)] ?? average }]);
+    .map(name => [{ name, seconds: seconds(name) }]);
   return dealParts(timed, part.of)[part.n - 1];
 }
 
@@ -322,19 +359,21 @@ async function main() {
   const args = process.argv.slice(2);
   if (args.includes("--help") || args.includes("-h")) {
     say(
-      "usage: node journeys/run.ts [--passing [--part <n>/<of>] | --survey] [J<number> | <folder> | <file>.spec.ts]...   (see the head of journeys/run.ts)"
+      "usage: node journeys/run.ts [--passing [--part <n>/<of>] | --survey] [--at-once <n>] [J<number> | <folder> | <file>.spec.ts]...   (see the head of journeys/run.ts)"
     );
     return 0;
   }
   let files;
+  let lanes: number;
   try {
-    const named = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--part");
+    const named = args.filter((a, i) => !a.startsWith("--") && !["--part", "--at-once"].includes(args[i - 1]));
     if (args.includes("--passing")) {
       if (named.length) throw new Error("--passing runs the list of journeys/passing.json: name no journey beside it");
       const list = passingList();
       if (!list.length) throw new Error("journeys/passing.json lists no journey");
       files = partOf(findSpecs([...list, ...passingSeams()]), args);
     } else files = findSpecs(named);
+    lanes = Math.min(atOnce(args), files.length);
   } catch (e) {
     say(`journeys: ${e.message}`);
     return 2;
@@ -403,47 +442,37 @@ async function main() {
   let code = 2;
   const surveyFile = args.includes("--survey") ? path.join(runDir, "survey-steps.jsonl") : null;
   if (surveyFile) writeFileSync(surveyFile, "");
-  const copyRoot = path.join(runDir, "app-copy");
   const merged: { counts: { [name: string]: number }; tests: { journey?: string; status?: string }[] } = {
     counts: { passed: 0, failed: 0, skipped: 0 },
     tests: []
   };
   try {
-    const copy = makeRepoCopy(copyRoot);
-    say(`journeys: temporary copy of the repository made (${copy.files} files)`);
-    // MOONSHINE_TEST_HOOKS=1: the server's test opening (clock, jobs, journal), when the server has it; a normal start never sets it.
-    // Runner part L3: the run's app signs people in through the local sign-in (the library's own addresses), so the
-    // app copy's settings name it; APP_TWIN=1 adds the test identity for the cast persons the real sign-in cannot make
-    // (journeys/lib/signin.ts).
-    const settingsFile = path.join(copy.root, "moonshine.settings.yaml");
-    const settingsText = readFileSync(settingsFile, "utf8");
-    const localSignIn = settingsText.replace(/^(\s*sign-in:\s*)fixture\b/m, "$1local");
-    if (localSignIn !== settingsText) {
-      writeFileSync(settingsFile, localSignIn);
-      say("journeys: the app copy's settings name the local sign-in (sign-in: local)");
-    }
-    // The messaging account a test can stop: every journey runs with the fixture messaging connector (its Connect window
-    // needs no key), named in the app copy's settings; JOURNEYS_MESSAGING=settings keeps the settings' own connector.
     const withStandIn = process.env.JOURNEYS_MESSAGING !== "settings";
-    if (withStandIn) {
-      writeFileSync(
-        settingsFile,
-        readFileSync(settingsFile, "utf8").replace(/^(\s*messaging:\s*)[a-z0-9_-]+/m, "$1fixture")
-      );
-      say("journeys: the app copy's settings name the fixture messaging connector (messaging: fixture)");
-    }
-    const port = process.env.JOURNEYS_PORT ? Number(process.env.JOURNEYS_PORT) : await safePort();
+    const first = process.env.JOURNEYS_PORT ? Number(process.env.JOURNEYS_PORT) : null;
     code = 0;
-    // Each journey alone: its own scratch database and its own app start, so no journey meets another's records.
     const seconds: { [name: string]: number } = {};
-    for (const file of files) {
-      const began = Date.now();
-      const c = await runOneJourney({ file, copy, port, prefix, runDir, withStandIn, survey: surveyFile });
-      seconds[nameOf(file)] = Math.round((Date.now() - began) / 1000);
-      code = Math.max(code, c.code);
-      for (const k of Object.keys(merged.counts)) merged.counts[k] += c.results?.counts?.[k] ?? 0;
-      merged.tests.push(...(c.results?.tests ?? []));
-    }
+    // The longest first, so that no long one starts last and runs alone.
+    const expected = secondsOf();
+    const waiting = [...files].sort((a, b) => expected(b) - expected(a));
+    say(`journeys: ${lanes} at the same time`);
+    // Each journey alone: its own scratch database and its own app start, so no journey meets another's records.
+    const copies = Array.from({ length: lanes }, (_, n) => appCopy(path.join(runDir, `app-copy-${n}`), withStandIn));
+    const lane = async (copy: (typeof copies)[number], n: number) => {
+      const port = first === null ? await safePort() : first + n;
+      for (let file = waiting.shift(); file; file = waiting.shift()) {
+        const began = Date.now();
+        // several at the same time: what one printed stands together, once it has ended
+        const lines: string[] = [];
+        const out = lanes > 1 ? (text: string) => lines.push(text) : (text: string) => process.stdout.write(text);
+        const c = await runOneJourney({ file, copy, port, prefix, runDir, withStandIn, survey: surveyFile, out });
+        process.stdout.write(lines.join(""));
+        seconds[nameOf(file)] = Math.round((Date.now() - began) / 1000);
+        code = Math.max(code, c.code);
+        for (const k of Object.keys(merged.counts)) merged.counts[k] += c.results?.counts?.[k] ?? 0;
+        merged.tests.push(...(c.results?.tests ?? []));
+      }
+    };
+    await Promise.all(copies.map(lane));
     say(`journeys: seconds each took (for journeys/seconds.json): ${JSON.stringify(seconds)}`);
   } catch (e) {
     say(`journeys: runner problem: ${e.message}`);
@@ -464,14 +493,16 @@ async function main() {
     } catch (e) {
       say(`journeys: could not list scratch databases: ${e.message}`);
     }
-    if (process.env.JOURNEYS_KEEP !== "1") rmSync(copyRoot, { recursive: true, force: true });
+    if (process.env.JOURNEYS_KEEP !== "1")
+      for (let n = 0; n < lanes; n += 1) rmSync(path.join(runDir, `app-copy-${n}`), { recursive: true, force: true });
     const used = path.join(runDir, "ids-used.jsonl");
     if (existsSync(used)) {
       const idsCheck = path.join(REPO, "journeys", "lib", "ids-check.ts");
       await runChild(process.execPath, [idsCheck, "--used", used], {
         env: process.env,
         cwd: REPO,
-        logFile: path.join(runDir, "ids-check.log")
+        logFile: path.join(runDir, "ids-check.log"),
+        out: text => process.stdout.write(text)
       });
     }
   }

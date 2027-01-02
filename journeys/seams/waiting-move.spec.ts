@@ -5,6 +5,9 @@
 
 import { test, expect, step } from "../lib/journey.ts";
 
+// this file is about movement, which the other click tests go without (playwright.config.ts)
+test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
 const NAMES = ["Ilse Marvent", "Tobin Ashgrove", "Noor Halvik"];
 type Frame = { card: number; ground: number; tops: number[] };
 

@@ -630,7 +630,7 @@ test(
           Promise.race([
             c.signUp({ email: `pool.${i}@example.com`, password: PASSWORD, name: `Pool Person ${i}`, code }),
             new Promise<{ ok: false; reason: string }>(ok =>
-              setTimeout(() => ok({ ok: false, reason: "hung" }), 60_000)
+              setTimeout(() => ok({ ok: false, reason: "hung" }), 60_000).unref()
             )
           ])
         )
