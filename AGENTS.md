@@ -2,10 +2,28 @@
 
 For people and coding agents working in this repository. [CONTRIBUTING.md](CONTRIBUTING.md) says how to propose a change; this file says how the code is written. A rule a machine can check is checked by the public checks, and the check names the rule that failed.
 
+## Before you change something
+
+The [README](README.md#where-things-are) has the map of the folders.
+
+| You change | It lives in | Read first |
+|---|---|---|
+| a connector | `connectors/<kind>/<name>/` | [write a connector](docs/guides/write-a-connector.md), then the page of its kind in `docs/connectors/` |
+| what messaging sends, and when | `connectors/messaging/`, `server/app/schedule/` | [set up messaging](docs/guides/set-up-messaging.md) |
+| a prompt or an AI step | `ai-steps/<step>/` | [edit a prompt](docs/guides/edit-a-prompt.md), [AI steps](docs/ai-steps.md) |
+| a route | `server/app/routes/` | [adding a route](.claude/skills/adding-a-route/SKILL.md) |
+| a table or a column | `server/app/migrations/sql/` | [adding a migration](.claude/skills/adding-a-migration/SKILL.md) |
+| a screen | `public/app/ui/` | rules 15 to 18, 31 and 32 |
+| a figure, a word or an error that more than one screen shows | | [the contract](docs/CONTRACT.md) |
+| a test | beside the code it tests | [writing a test](.claude/skills/writing-a-test/SKILL.md) |
+| a click test | `journeys/specs/` | [adding a journey](.claude/skills/adding-a-journey/SKILL.md) |
+| where code lives, or a file past its line limit | | [splitting a module](.claude/skills/splitting-a-module/SKILL.md) |
+
 ## Commands
 
 ```bash
 pnpm install
+node --test server/app/routes/body.test.ts  # one test file
 pnpm test                                   # the repository's rules and the short tests, no database
 DATABASE_URL=postgres://localhost:5432/postgres pnpm run test:all   # every test file
 pnpm run format                             # Biome formats every file
@@ -14,6 +32,8 @@ pnpm run check:types                        # the type check, against scripts/ty
 pnpm run check:rules                        # the rules below, against scripts/code-rules-baseline.json
 pnpm run journeys                           # the click tests
 ```
+
+While you work, run the test files you touched, and `pnpm test` once before the pull request. The public checks run the rest: every test file, and the click tests `journeys/passing.json` names.
 
 ## The baselines only shrink
 
@@ -44,7 +64,7 @@ Some rules came in after the code they judge. The findings that were there that 
 15. Screen code uses `import` and `export`, and adds no global on `window`.
 16. No synchronous request: an `XMLHttpRequest` opened with `false` freezes the page.
 17. HTML goes in through the escaping helper, never as a string written to `innerHTML`, `outerHTML` or `insertAdjacentHTML`.
-18. A screen's code loads when the screen opens. A pull request says how much script it adds to or removes from the first load of a page.
+18. A screen's code loads when the screen opens, and what only a click opens (a window, a panel, a file reader) loads at the click, as `public/app/ui/import/open.ts` does. A pull request says how much script it adds to or removes from the first load of a page.
 19. Dead code is deleted, not commented out or renamed with an underscore.
 20. A comment says why, in plain words, with no label from a build round ("empty-states r3", "style C", "J22.3").
 
@@ -53,3 +73,38 @@ Some rules came in after the code they judge. The findings that were there that 
 21. One source per figure: a count a screen shows comes from one server function, never a copy the screen works out.
 22. An AI verdict never removes a person silently: its reason shows, and a person can bring them back.
 23. Sample data is marked (`sample: true`), shown with a banner, removable, and dated from today. A new installation shows no made-up usage figure.
+
+## Writing it
+
+24. Look before you write. Search for a helper, a part of a screen or a connector that does it already: `server/app/`, `connectors/_lib/`, `public/app/_kit/`, `public/app/ui/table/`, `scripts/lib/`. A second copy drifts from the first.
+25. Fix the cause in the shared code, once. Before you change a function, read every caller (`git grep -n <name>`): a check added in one caller leaves the others wrong.
+26. Use pnpm, at the version `package.json` names; npm and yarn would write a second lock file. Every package a file imports is named in `package.json`. A new package needs its reason in the pull request: what Node, the browser and the packages already here could not do.
+27. Refuse first and return early, then write the normal case without nesting.
+28. `null` is a value that says "none": a database cell, a field of a JSON answer. `undefined` is an optional field or argument left out.
+29. Node runs the `.ts` files as they are and only drops the types. So a path ends in `.ts`, there is no `enum` and no `namespace`, and a type is imported at the top of the file with the word `type` (`import type { Ctx } from ...`): without it the file fails as it loads. Older files still write `import("./x.ts").T` inside a signature; new code does not.
+30. Inside `db.transaction(async tx => ...)` every statement goes through `tx`: one sent through `db` takes another connection and is not part of it. A setting lasts as long as the transaction (`set local`), because the next request gets the same connection. Reads that do not wait for each other run together (`Promise.all`). A list has a limit, and asks the database only for the columns it shows.
+31. A new screen is React, made of the parts of `public/app/_kit/react/`. A button or a pill is one of them, not hand-made HTML.
+32. A role, a stage or the name of an outside service on a screen comes from `public/app/ui/words.ts`, because each agency sets its own.
+33. A log line holds codes, counts and ids. Never a key, an address, a person's name or a text someone wrote.
+
+## Real accounts and real people
+
+34. A test or an agent session never sends a real message, spends a service's credits or writes to a real CRM. Use the sample connectors, the fixtures of `server/connectors/fixtures/`, a connector's recorded replies or the stand-ins of `journeys/lib/stand-ins.ts`. Leave `APP_LIVE_SENDS` unset. The `live-check/` folder of a connector and the AI runners `nexus` and `direct` reach a real account: only the person who owns it decides to run them.
+35. Never open, print or commit `.env`, `.env.local` or a key. To find out whether a key is set, ask for yes or no, never for its value.
+36. `DATABASE_URL` names a database on your machine that you can afford to lose: a start of the app applies the migrations to it.
+37. Every person, company, address and number in the repository is invented ([CONTRIBUTING.md](CONTRIBUTING.md), part 2). That holds for the pictures and the text of a pull request too.
+
+## Writing something down
+
+- If a check in `scripts/` or a test can hold the rule, write that and not a sentence here: a sentence can be forgotten, a check cannot.
+- The reason for one odd line stands in a comment beside that line.
+- The steps of a job that comes back go in a guide (`docs/guides/`) or a skill (`.claude/skills/`).
+- Your plan, and what you did, go in the text of the pull request. Add no summary or plan file unless someone asked for it: it is soon out of date, and nobody can tell.
+
+## The pull request
+
+- An agent opens a pull request and stops there. It pushes to `main`, merges or turns on auto-merge only when the person it works for asks for exactly that.
+- One pull request does one thing. Something else you found on the way goes in its own.
+- Its text says what changes for the person who uses Moonshine, then why, then how you checked it.
+- A change to a screen shows a picture of before and after, with sample data. Attach pictures to the pull request; do not commit them.
+- Say what you did not check. Nobody minds, and it saves the reviewer a search.

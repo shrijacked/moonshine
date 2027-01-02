@@ -1,6 +1,6 @@
 # Edit a prompt
 
-Every AI step is a folder `ai-steps/<step>/`. There are nine: `read-need`, `write-keywords`, `check-keywords`, `judge-profile`, `write-message`, `read-search`, `write-reasons`, `read-reply`, `fit-application`.
+Every AI step is a folder `ai-steps/<step>/`. They are: `read-need`, `write-keywords`, `check-keywords`, `judge-profile`, `write-message`, `read-search`, `write-reasons`, `read-reply`, `fit-application`.
 
 ## The folder of a step
 
