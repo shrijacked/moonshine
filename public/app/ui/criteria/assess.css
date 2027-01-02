@@ -35,6 +35,8 @@
   align-items: center;
   gap: 8px;
   min-height: 30px;
+  /* its picture stands under that of its heading, the ground reaches past both */
+  margin-inline: -5px;
   padding: 4px 8px 4px 5px;
   border-radius: 9px;
   transition: background 0.12s;
@@ -387,6 +389,9 @@
   background: var(--soft);
   color: var(--g1);
 }
+.as-card-h > button:last-child {
+  margin-right: -6px;
+}
 .as-card-h > .as-ico {
   width: 32px;
   height: 32px;
@@ -412,7 +417,7 @@
   display: flex;
 }
 .as-list h3 > :last-child {
-  margin-left: auto;
+  margin-inline: auto -6px;
 }
 .as-w input:focus-visible {
   outline: none;
@@ -511,9 +516,14 @@ html[data-keys] .as-w input:focus-visible::-webkit-slider-thumb {
     grid-template-columns: 20px minmax(0, 1fr) 34px;
     padding-block: 6px;
   }
+  /* under the picture of the criterion: the words of the fields stand on its left edge */
   .as-card-h > div {
     order: 1;
-    flex-basis: 100%;
+    flex-basis: calc(100% + 18px);
+    margin-inline: -9px;
+  }
+  .as-card-h > button:last-child {
+    margin-right: -12px;
   }
   .as-w input {
     grid-row: 2;

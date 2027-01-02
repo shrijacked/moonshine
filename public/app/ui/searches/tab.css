@@ -431,6 +431,7 @@ span.sx-rt {
   display: none;
 }
 .sx-when.ms-flat {
+  flex: none;
   color: var(--g2);
   height: 26px;
   padding: 0 6px;
@@ -808,11 +809,22 @@ span.sx-rt.go {
     grid-template-columns: minmax(150px, 1fr) 40px 128px 96px 108px;
     gap: 9px;
   }
+}
+/* the head of an open search in a narrower window. First the words of its schedule go: the list beside it says them too */
+@media (min-width: 1001px) and (max-width: 1240px) {
+  .sx-when {
+    display: none;
+  }
+}
+/* then the three buttons stand together under the name */
+@media (min-width: 761px) and (max-width: 1000px) {
   .sx-hd {
     flex-wrap: wrap;
+    row-gap: 0;
   }
-  .sx-hd .sx-name {
-    max-width: 260px;
+  .sx-hd .sx-sp {
+    flex: 0 0 100%;
+    height: 8px;
   }
 }
 @media (max-height: 800px) {
@@ -856,13 +868,17 @@ span.sx-rt.go {
   .sx-th {
     display: none;
   }
+  /* the name and the score on one line, the marks and the decision under them: the scores stand under each other */
   .sx-p {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto 32px;
     padding: 10px 0;
     gap: 8px;
   }
+  .sx-who {
+    grid-column: 1 / 3;
+  }
   .sx-sc {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
   }
   .sx-tk {
@@ -873,7 +889,7 @@ span.sx-rt.go {
     display: none;
   }
   .sx-ac {
-    grid-column: 2;
+    grid-column: 2 / -1;
     grid-row: 2;
     justify-content: flex-end;
   }
@@ -973,32 +989,35 @@ span.sx-rt.go {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@container (max-width: 620px) {
-  .sx-th {
-    display: none;
-  }
-  .sx-p {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    padding: 8px 0;
-    gap: 6px 10px;
-  }
-  .sx-sc {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .sx-ac {
-    grid-column: 3;
-    grid-row: 1;
-    justify-content: flex-end;
-  }
-  .sx-tk {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .sx-dt {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    justify-self: end;
+/* a narrow column of a wide window; a phone has its own lines above. The widths are set, so the scores stand under each other */
+@media (min-width: 761px) {
+  @container (max-width: 620px) {
+    .sx-th {
+      display: none;
+    }
+    .sx-p {
+      grid-template-columns: minmax(0, 1fr) 32px 108px;
+      padding: 8px 0;
+      gap: 6px 10px;
+    }
+    .sx-sc {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .sx-ac {
+      grid-column: 3;
+      grid-row: 1;
+      justify-content: flex-end;
+    }
+    .sx-tk {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .sx-dt {
+      grid-column: 2 / -1;
+      grid-row: 2;
+      justify-self: end;
+    }
   }
 }
 @media (max-width: 760px) {
@@ -1032,9 +1051,6 @@ span.sx-rt.go {
   display: grid;
   flex: 1;
   gap: 7px;
-}
-.sx-grey2 .mt-grey + .mt-grey {
-  height: 7px;
 }
 @keyframes sx-out {
   from {

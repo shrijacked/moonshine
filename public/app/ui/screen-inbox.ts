@@ -464,9 +464,10 @@ function model() {
     FIT[t.id] = await askNeed(data(K), t);
     if (here()) K.redraw();
   };
+  /* null: the AI still reads the application */
   const fitLine = (t: Thread) => {
     const f = FIT[t.id];
-    if (!f || f.wait) return `${APPBRAND.name} reads the application…`;
+    if (!f || f.wait) return null;
     if (f.fail) return "The AI step was not reached: the reading below is the app's own.";
     const why = f.reason ? ` ${f.reason}` : "";
     return f.need

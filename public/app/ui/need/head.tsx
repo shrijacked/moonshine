@@ -182,7 +182,12 @@ function Facts({ K, n }: { K: App; n: Need }) {
         >
           <Icon name="calendar" />
           Closes {day.format(new Date(`${closes}T12:00:00`))}
-          {left == null ? null : <em>{left < 0 ? "past" : `${left} ${left === 1 ? "day" : "days"}`}</em>}
+          {left == null ? null : (
+            <>
+              <em aria-hidden="true">·</em>
+              <em>{left < 0 ? "past" : `${left} ${left === 1 ? "day" : "days"}`}</em>
+            </>
+          )}
         </span>
       ) : null}
       {P.shut(n) ? null : (

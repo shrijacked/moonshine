@@ -3,14 +3,16 @@
    screen-connections.ts holds the state and run.ts what the buttons do. */
 
 import { Button } from "@astryxdesign/core/Button";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useEffect, useRef, useState } from "react";
 import type { ScreenView } from "../../../../src/screen-types.ts";
 import { Hit } from "../../_kit/react/button.tsx";
 import { Icon } from "../../_kit/react/kit.tsx";
 import { Head } from "../../_kit/react/page.tsx";
+import { useCut } from "../../_kit/react/tabs.tsx";
 import { type Card, CONN } from "../screen-connections.ts";
 import { Account } from "../settings/account.tsx";
+import { keepShape, shapeOf, useLines } from "../shape.ts";
+import { Bar, Spot, useLight, Waiting } from "../waiting.tsx";
 import { APPBRAND } from "../words.ts";
 import { aboutService, described } from "./about.ts";
 import { Settings } from "../settings/shell.tsx";
@@ -94,9 +96,32 @@ function Jobs({ go }: { go: (kind: string) => void }) {
   );
 }
 
+/** the same jobs while it is read who does them */
+function GreyJobs() {
+  const light = useLight();
+  return (
+    <div className="st-jobs" role="status" aria-label="Reading who does what" style={light}>
+      {GROUPS.map(([kind, , , job], i) => (
+        <span key={kind} className="st-job">
+          <span>
+            <Spot size={28} />
+            <span>
+              <b>{job}</b>
+              <small>
+                <Bar width={60 + i * 9} />
+              </small>
+            </span>
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function Connections() {
   const [filter, setFilter] = useState("all"),
     [find, setFind] = useState(""),
+    chipRow = useRef<HTMLFieldSetElement>(null),
     cards = CONN.cards(),
     q = find.trim().toLowerCase(),
     groups = GROUPS.map(([kind, title, chip]) => {
@@ -127,66 +152,92 @@ function Connections() {
     broken = CONN.groups().attention.length > 0,
     next = cards.find(c => !standIn(c) && CONN.rowOf(c).main),
     empty = !parts.length && groups.every(g => !g.shown.length);
+  const services = groups.reduce((n, g) => n + g.all.length, 0),
+    soon = useLines("services", N.cards ? services : null, 9, 24),
+    grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const high = grid.current?.firstElementChild?.clientHeight;
+    if (high) keepShape("services", { lines: services, high });
+  }, [services]);
   const chips: [string, string, number?][] = [
-    ["all", "All", groups.reduce((n, g) => n + g.all.length, 0)],
-    ["on", "Connected", on],
+    ["all", "All", N.cards ? services : undefined],
+    ["on", "Connected", N.cards ? on : undefined],
     ...groups.map((g): [string, string] => [g.kind, g.chip])
   ];
   const go = (kind: string) => {
     setFilter(kind);
     setFind("");
   };
+  /* on a phone the chips are one line that scrolls, faded at a cut end; the row is there once the services are read */
+  useCut(chipRow, N.cards ? filter : "");
+  if (N.err && !N.cards)
+    return (
+      <>
+        <Head className="st-h" title="Connections" />
+        <Failed title={N.err} again={CONN.load} />
+      </>
+    );
   return (
     <>
       <Head className="st-h" title="Connections" said={last ? `Last test ${CONN.when(last)}` : null}>
         {N.sending ? <Sending /> : null}
-        {N.cards ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            label={N.all ? `Testing ${N.all.done} of ${N.all.of}` : "Test all"}
-            icon={<Icon name="refresh-cw" />}
-            isDisabled={!!N.all}
-            onClick={() => APPK && testAll(APPK)}
-            data-cx-all=""
-          />
-        ) : null}
+        <Button
+          size="sm"
+          variant="secondary"
+          label={N.all ? `Testing ${N.all.done} of ${N.all.of}` : "Test all"}
+          icon={<Icon name="refresh-cw" />}
+          isDisabled={!N.cards || !!N.all}
+          onClick={() => APPK && testAll(APPK)}
+          data-cx-all=""
+        />
       </Head>
       {N.err ? <Failed title={N.err} again={CONN.load} /> : null}
-      {!N.cards ? (
-        <Skeleton height={320} />
-      ) : (
+      {N.cards ? (
         <>
           <Jobs go={go} />
           <Scoring />
-          <div className="st-tools">
-            <fieldset className="st-seg" aria-label="Services shown">
-              {chips.map(([id, label, n]) => (
-                <Hit
-                  key={id}
-                  label={n == null ? label : `${label} ${n}`}
-                  className={filter === id ? "on" : ""}
-                  aria-pressed={filter === id}
-                  data-cx-filter={id}
-                  onClick={() => setFilter(id)}
-                >
-                  {label}
-                  {n == null ? null : <em>{n}</em>}
-                </Hit>
-              ))}
-            </fieldset>
-            <label className="st-find">
-              <Icon name="search" />
-              <input
-                type="search"
-                aria-label="Find a service"
-                placeholder="Find a service"
-                value={find}
-                onChange={e => setFind(e.target.value)}
-              />
-            </label>
-          </div>
-          <div className="st-grid">
+        </>
+      ) : (
+        <GreyJobs />
+      )}
+      <div className="st-tools">
+        <fieldset ref={chipRow} className="st-seg" aria-label="Services shown">
+          {chips.map(([id, label, n]) => (
+            <Hit
+              key={id}
+              label={n == null ? label : `${label} ${n}`}
+              className={filter === id ? "on" : ""}
+              aria-pressed={filter === id}
+              data-cx-filter={id}
+              onClick={() => setFilter(id)}
+            >
+              {label}
+              {n == null ? null : <em>{n}</em>}
+            </Hit>
+          ))}
+        </fieldset>
+        <label className="st-find">
+          <Icon name="search" />
+          <input
+            type="search"
+            aria-label="Find a service"
+            placeholder="Find a service"
+            value={find}
+            onChange={e => setFind(e.target.value)}
+          />
+        </label>
+      </div>
+      {!N.cards ? (
+        <Waiting
+          label="Reading the services"
+          className="st-grid grey"
+          of="company"
+          lines={soon}
+          height={shapeOf("services")?.high ?? 150}
+        />
+      ) : (
+        <>
+          <div className="st-grid" ref={grid}>
             {groups.flatMap(g =>
               g.shown.map(x =>
                 x.own ? (

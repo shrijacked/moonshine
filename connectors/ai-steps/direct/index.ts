@@ -92,7 +92,7 @@ export function readAnswer(text: unknown) {
 async function answer(
   chat: Chat | undefined,
   model: string | undefined,
-  { step, prompt, input, outputSchema }: RunInput
+  { step, prompt, input, outputSchema, signal }: RunInput
 ) {
   const messages: Message[] = [
     {
@@ -104,7 +104,8 @@ async function answer(
   let issues: string[] = [];
   for (let ask = 1; ask <= ASKS; ask++) {
     if (!chat) throw new TypeError("no chat is set");
-    const { content } = await chat.complete({ model, messages });
+    if (signal?.aborted) throw new ConnectorError("unavailable", "the AI step was stopped");
+    const { content } = await chat.complete({ model, messages, signal });
     const out = readAnswer(content);
     issues = out === undefined ? ["(the answer): is not one JSON object"] : schemaIssues(out, outputSchema);
     if (!issues.length) return { output: out, sample: false };

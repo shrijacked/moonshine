@@ -34,6 +34,7 @@
     "connectors/crm/*/lib/v3/tests/fake-v3.ts",
     "connectors/scheduled-jobs/timer/tests/timer-process.ts",
     "connectors/sign-in/local/cli-config.ts",
+    "connectors/people-search/pdl/lib/query-api.ts",
     "connectors/*/*/live-check/*.ts",
     "journeys/lib/ids-check.ts"
   ],

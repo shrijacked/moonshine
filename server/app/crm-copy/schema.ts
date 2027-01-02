@@ -325,6 +325,7 @@ alter table crm_person add column if not exists missing_since timestamptz;
 alter table crm_person add column if not exists erased_at timestamptz;
 alter table crm_person add column if not exists no_email boolean;
 alter table crm_person add column if not exists no_calls boolean;
+alter table crm_person add column if not exists owner_name_search text;
 create index if not exists crm_person_search on crm_person using gin (search);
 create index if not exists crm_person_name_trgm on crm_person using gin (name_search gin_trgm_ops);
 create index if not exists crm_person_kind_state on crm_person (kind, state);
@@ -333,6 +334,24 @@ create index if not exists crm_person_manager on crm_person (main_manager_id);
 create index if not exists crm_person_detail_due on crm_person (detail_synced_at) where removed_at is null;
 create index if not exists crm_person_no_email on crm_person (id) where no_email;
 create index if not exists crm_person_do_not_contact on crm_person (id) where do_not_contact;
+create index if not exists crm_person_live_updated
+  on crm_person (crm_updated_at desc nulls last, id)
+  where removed_at is null;
+create index if not exists crm_person_live_owner
+  on crm_person (owner_name_search asc nulls last, id)
+  where removed_at is null;
+create table if not exists crm_person_skill (
+  person_id text not null,
+  key       text not null,
+  name      text not null,
+  primary key (person_id, key)
+);
+create index if not exists crm_person_skill_key on crm_person_skill (key);
+create table if not exists crm_skill_live (
+  key  text primary key,
+  name text not null,
+  n    integer not null
+);
 
 -- what an imported file says of someone already here (migration 0011)
 create table if not exists file_opt_out (

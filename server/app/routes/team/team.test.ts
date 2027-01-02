@@ -11,11 +11,17 @@ import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { createRequire } from "node:module";
 import { createDatabase } from "../../db/index.ts";
 import { createAppRouter } from "../../router.ts";
 import { loadState } from "../../seed/index.ts";
 import { teamReadSchema } from "../../../../src/contracts/screens/api-team.ts";
 import { readTeam } from "../../usecases/team/read-team.ts";
+import { useSignIn } from "../../identity/signin.ts";
+import { createRequestHandler } from "../../identity/gate.ts";
+import { invitationCheck } from "../../identity/invitations.ts";
+import createLocal from "../../../../connectors/sign-in/local/index.ts";
+import { portOf } from "../../../port-of.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MIGRATE = path.resolve(HERE, "../../migrations/run.ts");
@@ -104,14 +110,50 @@ describe("api-team", () => {
     assert.equal((await act("add-member", null, {})).status, 401);
   });
 
-  it("the team screen answers its schema, with ONE statement for its data", async () => {
+  it("the team screen answers its schema, with the identity statement, the team SQL and the document reads", async () => {
     const r = await screen("team", PARTNER);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.ok(teamReadSchema.safeParse(r.body).success, "team matches its schema");
-    assert.equal(r.sql, "2", "the identity statement plus one statement for the screen");
+    assert.equal(r.sql, "3", "identity, team SQL, then the documents in one statement");
     const c = counting();
     await readTeam(c.port, HOME_TEAM);
-    assert.equal(c.n(), 1, "one statement");
+    assert.equal(c.n(), 2, "team SQL plus the documents in one statement");
+  });
+
+  it("twin seed with empty documents: open needs and interviews are 0, not the leftover tables", async () => {
+    const team = (await screen("team", PARTNER)).body.data;
+    assert.equal(team.totals.openNeeds, 0);
+    assert.equal(team.totals.interviews, 0);
+    for (const m of team.members) {
+      assert.equal(m.week.openNeeds, 0);
+      assert.equal(m.week.interviews, 0);
+    }
+  });
+
+  it("one open need owned by two members counts once in totals.openNeeds", async () => {
+    const team = (await screen("team", PARTNER)).body.data;
+    const names = team.members.filter(m => m.role !== "partner").map(m => m.name);
+    const leadName = team.members.find(m => m.role === "partner").name;
+    await db.query(
+      `insert into app_state (key, value) values ($1, $2::jsonb)
+       on conflict (key) do update set value = excluded.value`,
+      [
+        "x.needs",
+        JSON.stringify({
+          d: [
+            {
+              id: "need-shared",
+              need: "Invented shared need",
+              state: "open",
+              own: [{ n: leadName }, { n: names[0] }]
+            }
+          ]
+        })
+      ]
+    );
+    const after = (await screen("team", PARTNER)).body.data;
+    assert.equal(after.totals.openNeeds, 1);
+    await db.query("delete from app_state where key = $1", ["x.needs"]);
   });
 
   it("the team screen carries the team, its members, and who may edit", async () => {
@@ -188,5 +230,132 @@ describe("api-team", () => {
     });
     assert.equal(foreign.status, 403);
     assert.equal(await count("member"), before + 1);
+  });
+});
+
+/* Document-only install: migrations, local sign-in, no APP_TWIN, leftover `need` table empty. */
+describe("api-team documents", () => {
+  const pgDocs = createRequire(import.meta.url)("pg");
+  const PASSWORD = "Invented-pass-0130!";
+  let docsAdmin, docsName, docsDb, docsRaw, docsServer, docsBase, docsLocal, docsCookie;
+
+  const docsCall = async (
+    method: string,
+    pathname: string,
+    { cookie, body }: { cookie?: string | null; body?: unknown } = {}
+  ) => {
+    const headers: { [name: string]: string } = { origin: docsBase };
+    if (cookie) headers.cookie = cookie;
+    if (body) headers["content-type"] = "application/json";
+    const res = await fetch(`${docsBase}${pathname}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    const text = await res.text();
+    return { status: res.status, body: text ? JSON.parse(text) : null, setCookie: res.headers.getSetCookie() };
+  };
+  const sessionPair = (setCookie: string[]) =>
+    setCookie.map(s => s.split(";")[0]).find(p => /session_token=/.test(p)) ?? null;
+
+  before(async () => {
+    docsAdmin = process.env.DATABASE_URL;
+    assert.ok(docsAdmin, "DATABASE_URL is not set: these tests need the local Postgres");
+    docsName = `zz_api_team_docs_${process.pid}_${randomBytes(3).toString("hex")}`;
+    const u = new URL(docsAdmin);
+    u.pathname = `/${docsName}`;
+    const admin = new pgDocs.Client({ connectionString: docsAdmin });
+    await admin.connect();
+    await admin.query(`create database "${docsName}"`);
+    await admin.end();
+    const env: NodeJS.ProcessEnv = { ...process.env, DATABASE_URL: u.toString() };
+    delete env.APP_TWIN;
+    delete env.APP_MIGRATE_ALLOW_REMOTE;
+    const m = spawnSync(process.execPath, [MIGRATE, "up"], { env, encoding: "utf8" });
+    assert.equal(m.status, 0, `migrations failed: ${m.stderr}`);
+    docsDb = createDatabase({ connectionString: u.toString(), applicationName: "app-api-team-docs-test" });
+    docsRaw = new pgDocs.Client({ connectionString: u.toString() });
+    await docsRaw.connect();
+    let handleApi: ReturnType<typeof createRequestHandler> | undefined;
+    docsServer = http.createServer((req, res) => handleApi?.(req, res, new URL(req.url ?? "/", "http://x")));
+    await new Promise(resolve => docsServer.listen(0, "127.0.0.1", resolve));
+    docsBase = `http://127.0.0.1:${portOf(docsServer)}`;
+    docsLocal = createLocal({
+      settings: null,
+      env: { DATABASE_URL: u.toString(), PORT: String(portOf(docsServer)) },
+      mayJoin: invitationCheck(docsDb, { env: {} }),
+      limits: false
+    });
+    useSignIn(docsLocal, "local");
+    const app = await createAppRouter({ db: docsDb, twin: false });
+    handleApi = createRequestHandler({
+      app,
+      signIn: docsLocal,
+      productName: "Invented Product",
+      env: { PORT: String(portOf(docsServer)) }
+    });
+    const up = await docsCall("POST", "/api/auth/sign-up/email", {
+      body: { email: "lena.lead@example.com", password: PASSWORD, name: "Lena Lead" }
+    });
+    assert.equal(up.status, 200, JSON.stringify(up.body));
+    docsCookie = sessionPair(up.setCookie);
+    const team = await docsCall("POST", "/api/welcome/first-team", {
+      cookie: docsCookie,
+      body: { teamName: "Invented Team" }
+    });
+    assert.equal(team.status, 200, JSON.stringify(team.body));
+    const leftover = await docsRaw.query("select count(*)::int as n from need");
+    assert.equal(leftover.rows[0].n, 0, "leftover need table stays empty");
+    await docsRaw.query("insert into app_state (key, value) values ($1, $2::jsonb)", [
+      "x.needs",
+      JSON.stringify({
+        d: [
+          { id: "need-docs-1", need: "Invented open need one", state: "open", own: [{ n: "Lena Lead" }] },
+          { id: "need-docs-2", need: "Invented open need two", state: "open", own: [{ n: "Lena Lead" }] }
+        ]
+      })
+    ]);
+  });
+
+  after(async () => {
+    useSignIn(null);
+    if (docsServer)
+      await new Promise(resolve => {
+        docsServer.closeAllConnections();
+        docsServer.close(resolve);
+      });
+    await docsLocal?.close?.();
+    if (docsRaw) await docsRaw.end();
+    if (docsDb) await docsDb.close();
+    if (!docsName) return;
+    const admin = new pgDocs.Client({ connectionString: docsAdmin });
+    await admin.connect();
+    await admin.query(`drop database if exists "${docsName}" with (force)`);
+    await admin.end();
+  });
+
+  it("document-only install: two open needs make week.openNeeds 2", async () => {
+    const r = await docsCall("GET", "/api/screens/team", { cookie: docsCookie });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const lead = r.body.data.members.find((m: { name: string }) => m.name === "Lena Lead");
+    assert.equal(lead.week.openNeeds, 2, "week.openNeeds was 0, leftover need table is empty");
+  });
+
+  it("an unreadable needs document leaves the need figures null and still answers the team", async () => {
+    await docsDb.query(
+      `insert into app_state (key, value) values ('x.needs', '"nope"'::jsonb)
+       on conflict (key) do update set value = excluded.value`
+    );
+    const r = await docsCall("GET", "/api/screens/team", { cookie: docsCookie });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.ok(teamReadSchema.safeParse(r.body).success, JSON.stringify(r.body));
+    assert.ok(r.body.data.members.length > 0);
+    assert.equal(r.body.data.totals.openNeeds, null);
+    assert.equal(r.body.data.totals.interviews, null);
+    for (const m of r.body.data.members) {
+      assert.equal(m.week.openNeeds, null);
+      assert.equal(m.week.interviews, null);
+      assert.equal(m.week.underPace, null);
+    }
   });
 });

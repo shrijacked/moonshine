@@ -15,9 +15,10 @@
 :where(.nd-as-ok.wait) {
   color: #9a5b06;
 }
+/* who confirmed keeps its one line: where the buttons leave it less, they go to the line under it */
 .nd-as .as-head .nd-as-lead {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: space-between;
   gap: 8px;

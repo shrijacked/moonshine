@@ -22,7 +22,8 @@ export const runInput = z
         })
         .strict()
     ),
-    model: z.string().optional()
+    model: z.string().optional(),
+    signal: z.instanceof(AbortSignal).optional()
   })
   .strict();
 

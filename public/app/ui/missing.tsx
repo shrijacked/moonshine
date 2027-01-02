@@ -3,14 +3,15 @@
 import "./missing.css";
 import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Icon } from "../_kit/react/kit.tsx";
+import { Blank } from "../_kit/react/page.tsx";
 import type { Act, Said } from "./not-connected.ts";
+import { Waiting } from "./waiting.tsx";
 
 const Do = ({ act, small }: { act: Act; small?: boolean }) => (
   <Button
     size={small ? "sm" : undefined}
-    variant={small ? "secondary" : "primary"}
+    variant="secondary"
     label={act.name ?? act.says}
     icon={act.icon ? <Icon name={act.icon} /> : undefined}
     isLoading={act.busy}
@@ -23,21 +24,16 @@ const Do = ({ act, small }: { act: Act; small?: boolean }) => (
   </Button>
 );
 
-/** In the place of a whole list. */
+/** In the place of a whole list, under the page's head: the empty page of the app, with what the list holds and its one step. */
 export const SaidBlock = ({ said }: { said: Said }) => (
-  <EmptyState
-    data-nc=""
-    className={`nc-block ${said.tone ?? ""}`}
-    icon={<Icon name={said.icon} size={22} />}
-    title={said.words}
-    description={said.more}
-    actions={said.act ? <Do act={said.act} /> : undefined}
-  />
+  <Blank data-nc="" level={2} title={said.words} said={said.more} does={said.act ? <Do act={said.act} /> : undefined} />
 );
 
 /** Beside a count, a draft, a score or a send bar, or above the rows of a list. @param children a button of its own, after the words */
 export const SaidLine = ({ said, children }: { said: Said | null; children?: ReactNode }) =>
-  said ? (
+  said?.reading ? (
+    <Waiting label={said.words} />
+  ) : said ? (
     <div className={`nc-line ${said.tone ?? ""}`} data-nc="">
       <Icon name={said.kind ? "unplug" : said.icon} className={said.icon === "loader" ? "nc-spin" : ""} />
       <span id={said.kind ? `nc-line-${said.kind}` : undefined}>

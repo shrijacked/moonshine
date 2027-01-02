@@ -170,15 +170,24 @@
   }
 }
 @media (max-width: 760px) {
-  /* one line that scrolls from edge to edge, as a head's bar does; the room round it keeps the outlines of the controls whole */
+  /* one line that scrolls edge to edge, as the bar of a page does (_kit/react/page.css): room round it for the finger and the
+     edges of the controls; a control the edge cuts fades out, the sign that the line scrolls, and at either end the fade lies
+     on that room */
   .lb {
     overflow-x: auto;
     scrollbar-width: none;
     margin: -6px -16px;
     padding: 6px 16px;
+    mask-image: linear-gradient(to right, #0000, #000 16px, #000 calc(100% - 16px), #0000);
   }
   .lb-search.open {
     flex-basis: 100%;
+  }
+  /* what the search offers opens under the line: a line that scrolls, or fades at its ends, would cut it */
+  .lb:has(.lb-search.open) {
+    overflow-x: clip;
+    overflow-y: visible;
+    mask-image: none;
   }
 }
 .lb-search.open [data-lb-search] {
@@ -194,6 +203,21 @@
   .lb-slot {
     order: 9;
     flex-basis: 100%;
+  }
+  /* what is said of the copy comes last and gives way: the main button keeps its line, and the filters under it their place */
+  .lb-head.lb-head {
+    column-gap: 6px;
+  }
+  .lb-head .copy-age {
+    flex: 1 1 0;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
+  }
+  .lb-head .copy-age small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 @media (max-width: 760px) {
@@ -213,16 +237,10 @@
   .lb-search .mt-find {
     flex-wrap: nowrap;
   }
-  .lb-search .mt-find kbd {
-    display: none;
-  }
-}
-/* as high as the head of Home, so that the pages change without a step */
-@media (min-width: 761px) {
-  .ms-screen > .ms-head.lb-head {
-    height: 50px;
-    min-height: 50px;
-    padding-top: 8px;
+  /* what it offers is as wide as the cards under it */
+  .lb-search .mt-offer {
+    width: calc(100vw - 32px);
+    max-width: none;
   }
 }
 /* a phone has no keys to name: the loupe alone */
@@ -295,8 +313,7 @@
   .ms-head.lb-head.lb-head {
     flex-wrap: wrap;
     height: auto;
-    row-gap: 6px;
-    padding-bottom: 8px;
+    row-gap: 8px;
   }
   .ms-head.lb-head.lb-head > div:first-child {
     margin-right: auto;
@@ -313,11 +330,16 @@
   }
 }
 @media (min-width: 761px) and (max-width: 1470px) {
+  /* the first line is as high as its buttons before they are there, so nothing moves as the page comes */
+  .ms-head.lb-head::before {
+    content: "";
+    height: 31px;
+    margin-right: -16px;
+  }
   .ms-head.lb-head.st-h {
     flex-wrap: wrap;
     height: auto;
-    row-gap: 6px;
-    padding-bottom: 8px;
+    row-gap: 8px;
   }
   .ms-head.lb-head.st-h > div:first-child {
     margin-right: auto;

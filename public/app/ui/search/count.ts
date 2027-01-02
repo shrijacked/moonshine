@@ -8,7 +8,7 @@ import { askableOf, NOT_ASKABLE, pdlBody } from "../searches/body.ts";
 import { psVendor } from "../searches/why.ts";
 import { manualCount } from "./manual.ts";
 
-export type Count = { n: number | null; said: string };
+export type Count = { n: number | null; said: string; reading?: boolean };
 const NONE: Count = { n: null, said: "" };
 
 async function ask(criteria: object): Promise<Count> {
@@ -76,5 +76,5 @@ export function useCount(X: Needs, groups: SearchField[]): Count {
   if (!set.length) return NONE;
   if (notReady("people-search")) return { n: null, said: "No people search is connected" };
   if (!askableOf(pdlBody({ crit }).criteria)) return { n: null, said: NOT_ASKABLE };
-  return had.sig === sig ? had : { n: had.n, said: "Counting" };
+  return had.sig === sig ? had : { n: had.n, said: "", reading: true };
 }

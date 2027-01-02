@@ -141,7 +141,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 24px 0 15px;
+  /* the words of the first part and the last face stand on the page's edges */
+  padding: 0 16px 0 14px;
   border-bottom: 1px solid var(--line);
 }
 .nd-tabs .ms-tabs {
@@ -207,11 +208,15 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   height: 18px;
-  margin: -9px 2px 5px;
+  margin: -5px 0 8px;
   color: var(--mute);
   font: var(--t-small);
+}
+/* its picture ends on the page's edge */
+.nd-leg .nd-foldb {
+  margin-right: -12px;
 }
 .nd-leg i {
   display: inline-block;
@@ -306,19 +311,11 @@
   margin-top: auto;
   min-height: 20px;
 }
-.nd-faces > * + * {
-  margin-left: -6px;
-}
-.nd-faces > * {
-  border-radius: 50%;
-  box-shadow: 0 0 0 1.5px #fff;
-}
 .nd-faces > b {
   margin-left: 6px;
   font-size: 11px;
   font-weight: 500;
   color: var(--g2);
-  box-shadow: none;
 }
 .nd-band {
   /* over the cells: a step under the pointer tints the ground, never the ribbon */
@@ -335,19 +332,24 @@
 }
 @media (max-width: 760px) {
   .nd .nd-head {
-    padding: 12px 14px 4px;
+    padding: 12px 16px 4px;
     row-gap: 12px;
   }
   .nd-said {
     flex: 1 1 calc(100% - 60px);
   }
+  /* together at the page's edge, in the same place on every part of the need; what one part alone has comes last */
   .nd-acts {
     width: 100%;
   }
   .nd-acts > * {
-    flex: 1;
-    justify-content: center;
     min-height: 38px;
+  }
+  .nd-acts > .ms-btn.quiet {
+    padding-inline: 10px;
+  }
+  .nd-acts > .ms-btn.quiet:first-child {
+    margin-left: -10px;
   }
   .nd-tabs {
     padding: 0 6px;
@@ -372,6 +374,13 @@
   }
   .nd-st6 {
     border-bottom: 1px solid #edf0f5;
+  }
+  /* a third of a phone is narrow: the faces lean on each other, and their letters stay free */
+  .nd-faces > * + * > .av {
+    margin-left: -2px;
+  }
+  .nd-faces .av {
+    box-shadow: 0 0 0 1px #fff;
   }
   .nd-st6:nth-child(3n + 1) {
     border-left: 0;
@@ -793,6 +802,33 @@
   position: static;
   transform: none;
 }
+/* no pointer to show it on a phone, where its empty place cut the name; the person's panel has the same link */
+@media (max-width: 760px) {
+  .nd .ms-tcard .nd-out-link {
+    display: none;
+  }
+  /* even gaps along the first line, as wide as a whole name allows */
+  .nd .ms-tcard,
+  .nd .ms-tcard .nd-score {
+    column-gap: 6px;
+  }
+  .nd .ms-tcard .nd-who {
+    gap: 8px;
+  }
+  .nd .ms-tcard .nd-nm {
+    gap: 4px;
+  }
+  .nd .ms-tcard > :is(p, .nd-status) {
+    margin-top: 4px;
+  }
+  /* its bar is not drawn on a card, so it keeps no room for it */
+  .nd .ms-tcard .nd-read {
+    gap: 0;
+  }
+  .nd .ms-tcard .ms-ttop {
+    height: 20px;
+  }
+}
 /* the mark of the search stands only while the line is under the pointer or holds the focus; touch screens have no hover */
 @media (hover: hover) {
   .nd .mt tbody .nd-by {
@@ -816,16 +852,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-/* a long name on a card wraps from its left edge, never under the picture */
-.nd .ms-tcards .ms-open,
-.nd .ms-tcards .ms-open span {
-  min-width: 0;
-  max-width: 100%;
-  height: auto;
-  justify-content: flex-start;
-  text-align: left;
-  white-space: normal;
 }
 /* a long client or need name ends in dots, inside its line */
 .nd-said small > *,

@@ -6,9 +6,8 @@ import { Hit } from "../../_kit/react/button.tsx";
 import { Count, Html, Icon } from "../../_kit/react/kit.tsx";
 import "../say/index.ts";
 import { O01NEEDPAGE as P } from "../screen-need.ts";
+import { usePhone } from "../table/table.tsx";
 import { APPSERVICE } from "../words.ts";
-
-const FACES = 5;
 
 /** the outline of the ribbon over `w` pixels: a flat run for each step and a soft slope between two */
 /** `of`: the number the full height stands for, the first count when not given */
@@ -94,6 +93,7 @@ function Band({ counts, crm }: { counts: number[]; crm: number[] }) {
 export function Funnel({ K, n }: { K: App; n: Need }) {
   const { c, cl, cb, saved, found, by } = P.figures(n),
     folded = P.isFolded(),
+    phone = usePhone(),
     { step } = P.Q,
     ranked = P.ranked(),
     here = (i: number): Person[] => ranked.filter(p => !P.skipped(p) && P.stepOf(p) === i),
@@ -104,7 +104,9 @@ export function Funnel({ K, n }: { K: App; n: Need }) {
       <section className={`nd-fun ${folded ? "fold" : ""}`} aria-label="Funnel" data-s-funnel="">
         {folded ? null : <Band counts={c} crm={saved ? [] : cb} />}
         {P.STEPS.map((l, i) => {
-          const faces = here(i);
+          const faces = here(i),
+            /* a third of a phone holds five faces, or four and the number of the others */
+            most = phone && faces.length > 5 ? 4 : 5;
           return (
             <Hit
               label={[l, c[i], share(i)].filter(x => x !== "").join(" ")}
@@ -132,10 +134,10 @@ export function Funnel({ K, n }: { K: App; n: Need }) {
                   <small>{share(i)}</small>
                 </span>
                 <span className="nd-faces" hidden={folded}>
-                  {faces.slice(0, FACES).map(p => (
+                  {faces.slice(0, most).map(p => (
                     <Html key={K.idx(p)} html={K.av(p, 18)} />
                   ))}
-                  {faces.length > FACES ? <b>+{faces.length - FACES}</b> : null}
+                  {faces.length > most ? <b>+{faces.length - most}</b> : null}
                 </span>
               </span>
             </Hit>

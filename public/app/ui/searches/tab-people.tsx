@@ -18,6 +18,7 @@ import { addPerson, widenBy } from "./people-moves.ts";
 import { rowsOf } from "./rows.ts";
 import { timeWords } from "./schedule.ts";
 import { useArrivals } from "../table/coming.tsx";
+import { Bar, Spot, useLight } from "../waiting.tsx";
 import { peopleFor, shortDay, stepOf } from "./tab-data.ts";
 import { isWd } from "./widen.ts";
 
@@ -217,26 +218,29 @@ function Row({ K, S, p, step, turn }: RowOf) {
 }
 
 /** grey lines while a run brings its people */
-const Soon = ({ n }: { n: number }) => (
-  <div aria-hidden="true">
-    {Array.from({ length: n }, (_, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
-      <div key={i} className="sx-p mt-soon" style={{ "--turn": i }}>
-        <span className="sx-who">
-          <i className="mt-round" />
-          <span className="sx-grey2">
-            <i className="mt-grey" style={{ width: `${34 + ((i * 17) % 26)}%` }} />
-            <i className="mt-grey" style={{ width: `${46 + ((i * 23) % 34)}%` }} />
+function Soon({ n }: { n: number }) {
+  const light = useLight();
+  return (
+    <div aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
+        <div key={i} className="sx-p mt-soon" style={{ ...light, "--turn": i }}>
+          <span className="sx-who">
+            <Spot round />
+            <span className="sx-grey2">
+              <Bar width={`${34 + ((i * 17) % 26)}%`} />
+              <Bar width={`${46 + ((i * 23) % 34)}%`} />
+            </span>
           </span>
-        </span>
-        <i className="mt-round" />
-        {APPSERVICE.searchScores ? null : <i className="mt-grey" />}
-        <i className="mt-grey" />
-        <i className="mt-grey" />
-      </div>
-    ))}
-  </div>
-);
+          <Spot round />
+          {APPSERVICE.searchScores ? null : <Bar width="auto" />}
+          <Bar width="auto" />
+          <Bar width="auto" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** the people of the search, those to review first, then by the order of the search; `only` holds the people of the picked run */
 export function listed(K: App, S: SearchRec, only: Set<string> | null) {

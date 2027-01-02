@@ -30,7 +30,7 @@ const First = () => (
   >
     <Card className="o01sq-first">
       <Title>Start from</Title>
-      <List hasDividers>
+      <List hasDividers edge="outset">
         {SEQ.READY.slice(0, 3).map(r => (
           <ListItem
             key={r.id}

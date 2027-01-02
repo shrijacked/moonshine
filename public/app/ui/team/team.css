@@ -123,9 +123,13 @@
   align-content: start;
   gap: 12px;
 }
+/* as high as the heading of the card beside it, with its button or without */
 :where(.o01cw-rule) .ms-h {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template: 1fr / minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 0;
+  min-height: 30px;
   margin-bottom: 0;
 }
 :where(.o01cw-rule) .ms-h > :is(h2, small) {
@@ -255,7 +259,7 @@
 }
 .st-count {
   margin-left: 2px;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 430;
   color: var(--g2);
 }
@@ -370,6 +374,10 @@
   margin-top: 6px;
 }
 @media (max-width: 760px) {
+  .st-tot-s {
+    align-self: end;
+    padding-inline: 16px;
+  }
   .st-tot {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -380,7 +388,6 @@
   }
   .o01cw .st-tmh {
     flex-wrap: wrap;
-    padding-bottom: 10px;
   }
   /* each member is one card: the line of the list draws no frame round it, and its box to tick stands on the card's corner */
   .o01cw .ms-tcards > li {
@@ -392,13 +399,36 @@
   }
   .o01cw .ms-tcards > li > :first-child {
     position: absolute;
-    top: 23px;
+    top: 21px;
     right: 14px;
     z-index: 2;
   }
   .o01cw .ms-tcards .st-mb > header {
     padding-right: 40px;
   }
+  /* the words of a card on one edge; a figure is nearer its own word than the next figure; the accounts on a line of their own,
+     at the same edge in every card */
+  .o01cw .ms-tcards .st-role {
+    gap: 10px;
+  }
+  .o01cw .ms-tcards .st-nd > small {
+    margin-left: 25px;
+  }
+  .o01cw .ms-tcards .st-in footer {
+    gap: 8px 14px;
+  }
+  .o01cw .ms-tcards .st-in .st-acs {
+    flex: 1 0 100%;
+    margin-left: -3px;
+  }
+}
+/* the box to tick stands before the face here, so the names start further in */
+.o01cw .mt th:first-child .mt-hb {
+  margin-left: 45px;
+}
+/* the grey face stands where the faces do, after the room of the box to tick */
+.o01cw .mt-soon td.mt-nm > span {
+  padding-left: 26px;
 }
 .st-nl {
   display: flex;

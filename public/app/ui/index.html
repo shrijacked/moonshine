@@ -6,7 +6,22 @@
 <title>Moonshine</title>
 <link rel="stylesheet" href="app.css">
 </head>
-<body data-alt="06"><div id="app"></div>
+<!-- The app's own frame, grey until main.ts has read the code: app.ts keeps it, and each part gives way to what is drawn in its place.
+     Shapes only, no words (ui/waiting.css); the name is for a screen reader. -->
+<body data-alt="06"><div id="app" class="app nav-side opening"><div id="side"><div class="side op-side" aria-hidden="true">
+<div class="brand"><i class="wt-spot" style="width:20px;height:24px"></i><i class="wt-bar wd" style="width:80px"></i></div>
+<div class="sfield"></div>
+<div class="nav"><span class="ni"><i class="wt-spot" style="width:14px;height:14px"></i><i class="wt-bar ni-t" style="width:38px"></i></span><span class="ni"><i class="wt-spot" style="width:14px;height:14px"></i><i class="wt-bar ni-t" style="width:42px"></i></span><span class="ni"><i class="wt-spot" style="width:14px;height:14px"></i><i class="wt-bar ni-t" style="width:46px"></i></span><span class="ni"><i class="wt-spot" style="width:14px;height:14px"></i><i class="wt-bar ni-t" style="width:68px"></i></span><span class="ni"><i class="wt-spot" style="width:14px;height:14px"></i><i class="wt-bar ni-t" style="width:36px"></i></span><span class="ni"><i class="wt-spot" style="width:14px;height:14px"></i><i class="wt-bar ni-t" style="width:44px"></i></span></div>
+<div class="me"><i class="wt-spot round" style="width:28px;height:28px"></i><span class="t"><i class="wt-bar" style="width:70%"></i><i class="wt-bar" style="width:50%"></i></span></div>
+</div><div class="o01bb op-bar" aria-hidden="true"><span class="o01bb-i"><i class="wt-spot" style="width:22px;height:22px"></i><i class="wt-bar" style="width:36px"></i></span><span class="o01bb-i"><i class="wt-spot" style="width:22px;height:22px"></i><i class="wt-bar" style="width:36px"></i></span><span class="o01bb-i"><i class="wt-spot" style="width:22px;height:22px"></i><i class="wt-bar" style="width:36px"></i></span><span class="o01bb-i"><i class="wt-spot" style="width:22px;height:22px"></i><i class="wt-bar" style="width:36px"></i></span><span class="o01bb-i"><i class="wt-spot" style="width:22px;height:22px"></i><i class="wt-bar" style="width:36px"></i></span></div></div><div class="main"><div class="top" id="top"><span class="o01tb-mark"><i class="wt-spot" style="width:24px;height:24px"></i></span><i class="wt-bar" style="width:84px"></i></div><div class="view" id="view"><div class="op-page" role="status" aria-label="Opening Moonshine">
+<div class="ms-head"><i class="wt-bar" style="width:120px"></i></div>
+<div class="op-row"><i class="wt-spot round" style="width:32px;height:32px"></i><span><i class="wt-bar" style="width:32%"></i><i class="wt-bar" style="width:48%"></i></span></div>
+<div class="op-row"><i class="wt-spot round" style="width:32px;height:32px"></i><span><i class="wt-bar" style="width:24%"></i><i class="wt-bar" style="width:40%"></i></span></div>
+<div class="op-row"><i class="wt-spot round" style="width:32px;height:32px"></i><span><i class="wt-bar" style="width:36%"></i><i class="wt-bar" style="width:54%"></i></span></div>
+<div class="op-row"><i class="wt-spot round" style="width:32px;height:32px"></i><span><i class="wt-bar" style="width:28%"></i><i class="wt-bar" style="width:44%"></i></span></div>
+<div class="op-row"><i class="wt-spot round" style="width:32px;height:32px"></i><span><i class="wt-bar" style="width:34%"></i><i class="wt-bar" style="width:50%"></i></span></div>
+<div class="op-row"><i class="wt-spot round" style="width:32px;height:32px"></i><span><i class="wt-bar" style="width:26%"></i><i class="wt-bar" style="width:38%"></i></span></div>
+</div></div></div><div class="toast" id="toast"></div></div>
 <script vite-ignore src="../_vendor/lucide.min.js"></script>
 <script type="module" src="main.ts"></script>
 </body></html>

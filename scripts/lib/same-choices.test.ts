@@ -68,6 +68,22 @@ test("a list of choices with an item missing differs by its length", () => {
   assert.deepEqual(faults, ["marks: expected 4 items, the runner answered 3"]);
 });
 
+test("the texts of write-reasons are paired by their id, in whatever order they come", () => {
+  const schema = readStep("write-reasons").outputSchema;
+  const text = (id: string, level: number | null) => ({ id, level, add: "Invented.", why: "Invented.", from: ["a"] });
+  const expected = { texts: [text("lang", 2), text("tool", null)], added: [] };
+  assert.deepEqual(choiceFaults({ texts: [text("tool", null), text("lang", 3)], added: [] }, expected, schema), []);
+  assert.deepEqual(choiceFaults({ texts: [text("tool", 1), text("lang", 2)], added: [] }, expected, schema), [
+    "texts.1.level: expected null, the runner answered 1"
+  ]);
+  assert.deepEqual(choiceFaults({ texts: [text("tool", null), text("plan", 2)], added: [] }, expected, schema), [
+    'texts: expected an item with the id "lang", the runner answered none'
+  ]);
+  assert.deepEqual(choiceFaults({ texts: [text("tool", null), text("tool", null)], added: [] }, expected, schema), [
+    'texts: expected an item with the id "lang", the runner answered none'
+  ]);
+});
+
 test("an answer outside the format fails with its faults, not with its choices", () => {
   const faults = changed("judge-profile", "01-daily-duty-probable", a => {
     delete a.reasonLine;

@@ -6,7 +6,8 @@ import { AppStore } from "../../store.ts";
 import { flushed } from "../../store-flush.ts";
 import { askReal, awayFromReal } from "../real.ts";
 
-export type Answer = { holds: Hold[]; wait: string };
+/** `reading`: nothing has answered yet, so `wait` is for a screen reader only */
+export type Answer = { holds: Hold[]; wait: string; reading?: boolean };
 
 /** the holds a page can tell by itself: the companies not recruited from, and a contact by another sequence */
 export function holdsHere(
@@ -44,7 +45,11 @@ export function holdsHere(
 export function useHeld(body: HeldBody, here: () => Hold[]): Answer {
   const away = awayFromReal(AppStore),
     key = JSON.stringify(body),
-    [answer, setAnswer] = useState<Answer>({ holds: [], wait: "Checking who may be written to" });
+    [answer, setAnswer] = useState<Answer>({
+      holds: [],
+      wait: "Checking who may be written to",
+      reading: true
+    });
   useEffect(() => {
     if (away) return;
     let gone = false;

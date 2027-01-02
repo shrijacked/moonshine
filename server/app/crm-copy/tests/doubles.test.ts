@@ -699,7 +699,7 @@ test("the work made no table and no column, changed no line of the copy, and kee
   assert.deepEqual(
     names.filter(
       t =>
-        !/^(app_state|file_opt_out|crm_(company|contact|opportunity|person|positioning|action|sync_run|sync_error))$/.test(
+        !/^(app_state|file_opt_out|crm_person_skill|crm_skill_live|crm_(company|contact|opportunity|person|positioning|action|sync_run|sync_error))$/.test(
           t
         )
     ),

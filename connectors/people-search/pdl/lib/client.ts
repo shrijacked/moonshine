@@ -20,7 +20,7 @@ export type Ask = {
   body?: import("../../../../server/connectors/contracts/_shapes.ts").JsonObject;
 };
 /** Its answer; json: an outside body, read by the caller. */
-export type Answer = { status: number; json: unknown };
+export type Answer = { status: number; json: unknown; headers?: Headers };
 
 export const VENDOR_BASE = "https://api.peopledatalabs.com/v5";
 export const BASE_VAR = "APP_PDL_BASE";
@@ -42,7 +42,24 @@ export function baseOf(value: string | undefined) {
   return raw;
 }
 
-export function refusalOf(status: number, json: unknown) {
+const waitSeconds = (headers?: Headers) => {
+  const retry = headers?.get("retry-after") ?? "";
+  if (/^\d{1,5}$/.test(retry)) {
+    const n = Number(retry);
+    if (n >= 1 && n <= 86400) return n;
+  }
+  const reset = headers?.get("x-ratelimit-reset");
+  if (reset) {
+    const at = Date.parse(reset);
+    if (Number.isFinite(at)) {
+      const seconds = Math.ceil((at - Date.now()) / 1000);
+      return Math.min(86400, Math.max(1, seconds));
+    }
+  }
+  return 60;
+};
+
+export function refusalOf(status: number, json: unknown, headers?: Headers) {
   const error = isRecord(json) && isRecord(json.error) ? json.error : {};
   const type = typeof error.type === "string" ? error.type : "no error type";
   const words = `the people search answered ${status} (${type})`;
@@ -56,7 +73,8 @@ export function refusalOf(status: number, json: unknown) {
       ),
       { refusal: "key" as const }
     );
-  if (status === 429) return new ConnectorError("rate-limited", words);
+  if (status === 429)
+    return Object.assign(new ConnectorError("rate-limited", words), { retryAfter: waitSeconds(headers) });
   if (status >= 500) return new ConnectorError("unavailable", words);
   return new ConnectorError("refused", words);
 }
@@ -86,7 +104,7 @@ export function transportOf({ base, key }: { base: string; key: string }): (ask:
       } catch {
         json = null;
       }
-      return { status: res.status, json };
+      return { status: res.status, json, headers: res.headers };
     } catch (e) {
       const why = ctrl.signal.aborted
         ? `no answer within ${TIMEOUT_MS / 1000} seconds`

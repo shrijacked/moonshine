@@ -115,8 +115,14 @@ export async function runStep(
   {
     settings = loadSettings(),
     runner,
-    connector
-  }: { settings?: Settings | null; runner?: string; connector?: Pick<AiStepsConnector, "run"> } = {}
+    connector,
+    signal
+  }: {
+    settings?: Settings | null;
+    runner?: string;
+    connector?: Pick<AiStepsConnector, "run">;
+    signal?: AbortSignal;
+  } = {}
 ) {
   const step = readStep(name);
   const which = runnerOf(name, settings, runner);
@@ -137,7 +143,8 @@ export async function runStep(
     inputSchema: step.inputSchema,
     outputSchema: step.outputSchema,
     cases: step.cases,
-    ...(settings?.ai_steps?.[name]?.model ? { model: settings.ai_steps[name].model } : {})
+    ...(settings?.ai_steps?.[name]?.model ? { model: settings.ai_steps[name].model } : {}),
+    ...(signal instanceof AbortSignal ? { signal } : {})
   });
   const p = runOutput.safeParse(out);
   if (!p.success) throw new StepError(name, `the runner ${which} answered a wrong shape: ${p.error.issues[0].message}`);

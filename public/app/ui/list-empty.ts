@@ -6,11 +6,11 @@
 import type { CopyState } from "../../../src/contracts/setup.ts";
 import { O01COPY } from "./copy.ts";
 import {
-  copyFollower,
   type CopyRun,
-  copySaid,
   type CopySeen,
   type CopyView,
+  copyFollower,
+  copySaid,
   copyView,
   mayStop,
   percentOf,
@@ -43,7 +43,18 @@ const NOBODY: { [list in List]: Said } = {
     more: "The people of your searches, of a file you import or of your CRM stand here.",
     act: { says: "New search", icon: "search", go: "o01-search" }
   },
-  clients: { icon: "building-2", words: "No client yet", act: { says: "New need", icon: "plus", go: "o01-newneed" } }
+  clients: {
+    icon: "building-2",
+    words: "No client yet",
+    more: "The clients of your needs and of your CRM stand here.",
+    act: { says: "New need", icon: "plus", go: "o01-newneed" }
+  }
+};
+
+/** What the list will hold, under "No CRM connected": the CRM fills it. */
+const HOLDS: { [list in List]: string } = {
+  people: "The people of your CRM are copied here once it is connected, with those your searches find.",
+  clients: "The clients of your CRM are copied here once it is connected, each with its needs and contacts."
 };
 
 const NOT_STOPPED = "Not stopped. Try again.";
@@ -59,7 +70,8 @@ export function emptyList(list: List, given: EmptyGiven, does: Does): { where: "
   const { crm, copy, rows } = given;
   if (!crm || (given.filtered && !rows)) return null;
   if (crm.state !== "ready") {
-    const said = given.skipped ? (list === "people" ? BRING : NOBODY.clients) : nothingConnected("crm", { state: crm });
+    const none = nothingConnected("crm", { state: crm }),
+      said = given.skipped ? (list === "people" ? BRING : NOBODY.clients) : none && { ...none, more: HOLDS[list] };
     return rows || !said ? null : { where: "body", said };
   }
   if (!copy) return null;
@@ -182,7 +194,7 @@ export function listCopy(
      * How the CRM stands in a few words, and "Copy now" when that is the thing to do.
      * @param rows how many the list has, on the page of the list: what it says above its rows, or in their place, is not said twice
      */
-    head(rows?: number): { words: string; at?: string | null; copy?: () => void; busy?: boolean } {
+    head(rows?: number): { words: string; at?: string | null; copy?: () => void; busy?: boolean; reading?: boolean } {
       const g = given(),
         { crm, skipped, copy: c } = g;
       if (crm && crm.state !== "ready")
@@ -193,7 +205,10 @@ export function listCopy(
               ? "The CRM waits for its key"
               : "No CRM connected"
         };
-      if (!c) return { words: known ? "CRM connected" : page.live() ? "Reading the CRM" : "" };
+      if (!c)
+        return known || !page.live()
+          ? { words: known ? "CRM connected" : "" }
+          : { words: "Reading the CRM", reading: true };
       const now = c === "unread" ? null : c,
         v = viewOf(c),
         act = page.live() && v.act === "copy" ? { copy: does.start, busy: v.busy && g.mine } : {},

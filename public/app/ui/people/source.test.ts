@@ -165,3 +165,27 @@ test("a view a person saved shows no number until its list is read, then the lis
   await settled();
   assert.ok(Number(remote.viewCount("v12")) > 0, "a search inside the view leaves its count");
 });
+
+test("the first lines wait a moment for who is in the CRM too, so that nobody stands there twice; a slow answer does not hold them", async t => {
+  const was = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = was;
+    LINKS.of = new Map();
+  });
+  for (const [late, own] of [
+    [60, 0],
+    [1500, 1]
+  ]) {
+    Object.assign(LINKS, { key: "", of: new Map() });
+    Object.assign(CP, { ready: false, own: [] });
+    globalThis.fetch = async () => {
+      await new Promise(r => setTimeout(r, late));
+      return Response.json({ results: [{ ref: "typed-1", links: [{ id: "candidate:9" }] }] });
+    };
+    const from = performance.now();
+    await remote.ask(part(question([])));
+    assert.equal(CP.ready, true);
+    assert.equal(CP.own.length, own, `the CRM answers after ${late} ms`);
+    assert.ok(performance.now() - from < 1000);
+  }
+});

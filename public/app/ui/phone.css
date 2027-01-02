@@ -2,9 +2,10 @@
    The bottom bar and the two sheets are in shell/side.css, the top bar's own parts are drawn by shell/phone-top.ts.
    The phone rules of a screen are at the end of that screen's own style file. Tokens come from the kit. */
 @media (max-width: 760px) {
+  /* the text keeps the size it has on a wide window, the same as the words beside it that name their own size; only a text box
+     is 16 px, under which a phone zooms into it */
   :root {
     --o01bb-h: calc(56px + env(safe-area-inset-bottom));
-    --fs: 15px;
   }
   input,
   textarea,
@@ -17,8 +18,9 @@
     height: 100vh;
     height: 100dvh;
   }
+  /* the page ends where the bottom bar starts: whatever scrolls in it, its last line is never behind the bar */
   .app .main {
-    height: 100%;
+    height: calc(100% - var(--o01bb-h));
     margin: 0;
     border: 0;
     border-radius: 0;
@@ -124,10 +126,10 @@
     height: 44px;
     justify-content: center;
   }
-  /* the page: one column, never wider than the window, clear of the bottom bar */
+  /* the page: one column, never wider than the window */
   .view .o01 {
     flex-shrink: 0;
-    padding: 16px 16px calc(var(--o01bb-h) + 16px);
+    padding: 16px;
     gap: 12px;
   }
   .view .scr {

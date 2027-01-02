@@ -3,7 +3,6 @@
 
 import "../say/index.ts";
 import { Button } from "@astryxdesign/core/Button";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useState } from "react";
 import type { App } from "../../../../src/screen-types.ts";
@@ -19,6 +18,7 @@ import { MyAccount } from "../shell/account-window.tsx";
 import { who } from "../shell/who.ts";
 import { AppStore } from "../store.ts";
 import { Sample } from "../team/parts.tsx";
+import { WaitingWord } from "../waiting.tsx";
 import { APPSERVICE } from "../words.ts";
 import { Own } from "./own.tsx";
 
@@ -32,26 +32,20 @@ function Today({ K }: { K: App }) {
         Sent today
         <Sample />
       </h2>
-      {me ? (
-        CREW.LIMS.map(([key, , icon, label]) => {
-          const n = me.today[key] ?? 0,
-            max = lim[key];
-          return (
-            <div key={key} className={`st-lm ${key}`} data-tm-today={key}>
-              <span>
-                <Icon name={icon} size={14} />
-                <b data-say={`team:today-${key}`}>{label}</b>
-                <output>
-                  {n} of {max}
-                </output>
-              </span>
-              <i className="st-trk" style={{ "--v": `${max ? Math.min(100, (n / max) * 100) : 0}%` }} />
-            </div>
-          );
-        })
-      ) : (
-        <Skeleton height={160} />
-      )}
+      {CREW.LIMS.map(([key, , icon, label]) => {
+        const n = me?.today[key] ?? 0,
+          max = lim[key];
+        return (
+          <div key={key} className={`st-lm ${key}`} data-tm-today={key}>
+            <span>
+              <Icon name={icon} size={14} />
+              <b data-say={`team:today-${key}`}>{label}</b>
+              <output>{me ? `${n} of ${max}` : <WaitingWord label="Reading what was sent" width={56} />}</output>
+            </span>
+            <i className="st-trk" style={{ "--v": `${max ? Math.min(100, (n / max) * 100) : 0}%` }} />
+          </div>
+        );
+      })}
     </section>
   );
 }

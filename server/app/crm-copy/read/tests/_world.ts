@@ -10,6 +10,7 @@ import { createDatabase } from "../../../db/index.ts";
 import { createFakeCrm } from "../../tests/fake-crm.ts";
 import { engineOf, fullRun } from "../../tests/_helpers.ts";
 import { ensureCrmCopy } from "../../schema.ts";
+import { rebuildPeopleReads } from "../people-reads.ts";
 import { createSyncEngine } from "../../run.ts";
 import { TEST_HOST } from "../../../db/test-server.ts";
 
@@ -169,6 +170,7 @@ async function build(name: string) {
   await db.query("create table zz_world_users (pid integer primary key)");
   await db.query("create table zz_world_ready (at timestamptz not null default now())");
   await plant(db);
+  await rebuildPeopleReads(db);
   await db.query("insert into zz_world_ready default values");
   return db;
 }

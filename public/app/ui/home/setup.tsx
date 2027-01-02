@@ -90,7 +90,7 @@ function Part({ K, r, next, main }: { K: App; r: Row; next?: Row; main: boolean 
           {skip ? (
             <Button
               size="sm"
-              variant="ghost"
+              variant="secondary"
               label={skip.says}
               data-setup-skip={skip.part}
               onClick={() => without(skip.part)}

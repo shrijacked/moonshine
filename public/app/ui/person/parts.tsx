@@ -6,13 +6,13 @@ import "./parts.css";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Token } from "@astryxdesign/core/Token";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { App, Person } from "../../../../src/screen-types.ts";
 import { Html, Icon, Press } from "../../_kit/react/kit.tsx";
 import { plus, Title } from "../../_kit/react/page.tsx";
 import { O01CO } from "../data.ts";
+import { Waiting } from "../waiting.tsx";
 import { APPSERVICE } from "../words.ts";
 import { cvOf, goTo, partsOf } from "./cv.ts";
 import { busy, download, filesOf, KIND, kindOf, labels, openFile, readAgain } from "./files.ts";
@@ -214,7 +214,7 @@ export function Files({ person, first = 0, cvs = 0 }: { person: string; first?: 
     inCrm = cvs ? `${plus(cvs, "CV file")} in the CRM` : "";
   return (
     <Part title="Files" said={[slot.files.length || "", inCrm].filter(Boolean).join(" · ")}>
-      {slot.st === "wait" ? <Skeleton height={44} /> : null}
+      {slot.st === "wait" ? <Waiting label="Reading the files" of="company" lines={1} height={44} /> : null}
       {slot.st === "fail" ? <Failed title="Files could not be read" again={() => readAgain(person)} /> : null}
       {slot.st === "ok" && !slot.files.length ? <p className="z">No file for this person yet.</p> : null}
       <ul className="pe-files">
@@ -343,7 +343,11 @@ export function Cv({ person }: { person: string }) {
           ) : null
         }
       >
-        {slot.recs[i] ? <Record key={i} person={person} r={slot.recs[i]} /> : <Skeleton height={96} />}
+        {slot.recs[i] ? (
+          <Record key={i} person={person} r={slot.recs[i]} />
+        ) : (
+          <Waiting label="Reading the CV" lines={4} height={22} />
+        )}
       </Part>
     </div>
   );
@@ -353,7 +357,7 @@ export function CvShort({ person, open }: { person: string; open: () => void }) 
   useAnswers();
   const slot = cvOf(person);
   if (!slot) return null;
-  if (!slot.recs[0]) return <Skeleton height={60} />;
+  if (!slot.recs[0]) return <Waiting label="Reading the CV" height={22} />;
   const cv = partsOf(slot.recs[0]);
   return (
     <Part title="CV" said={slot.recs.length > 1 ? slot.recs.length : null}>
@@ -472,7 +476,7 @@ export function FullInfo({ K, p }: { K: App; p: Person }) {
             read for it.
           </p>
         ) : s.k === "ask" ? (
-          <Skeleton height={96} />
+          <Waiting label="Reading the full info" lines={4} height={22} />
         ) : s.person ? (
           <Read K={K} p={s.person} />
         ) : (

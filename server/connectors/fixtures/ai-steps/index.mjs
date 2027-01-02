@@ -10,13 +10,15 @@ export function createFixtureRunner({ chat = createChatStub() } = {}) {
   return {
     label: "Fixture AI runner",
     connect: { test: async () => ({ state: "connected" }) },
-    run: async ({ step, prompt, input, model }) => {
+    run: async ({ step, prompt, input, model, signal }) => {
+      if (signal?.aborted) throw Object.assign(new Error("the AI step was stopped"), { code: "unavailable" });
       const answer = await chat.complete({
         model: model ?? "fixture-model",
         messages: [
           { role: "system", content: prompt },
           { role: "user", content: JSON.stringify({ step, input }) }
-        ]
+        ],
+        signal
       });
       return { output: JSON.parse(answer.content), sample: false };
     }

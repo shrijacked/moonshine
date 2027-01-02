@@ -20,18 +20,15 @@
   font-weight: inherit;
 }
 .nc-line.good > .ic,
-.nc-line.good b,
-.nc-block.good .ic {
+.nc-line.good b {
   color: var(--good);
 }
 .nc-line.warn > .ic,
-.nc-line.warn b,
-.nc-block.warn .ic {
+.nc-line.warn b {
   color: var(--warn);
 }
 .nc-line.bad > .ic,
-.nc-line.bad b,
-.nc-block.bad .ic {
+.nc-line.bad b {
   color: var(--bad);
 }
 .nc-spin {

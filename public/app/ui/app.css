@@ -12,6 +12,9 @@
 @import "./lane-writer-wait.css" layer(legacy);
 @import "./phone.css" layer(legacy);
 @import "./connect-window.css";
+/* the menu and the grey shapes: index.html shows both before any code is here */
+@import "./shell/side.css";
+@import "./waiting.css";
 /* in no layer: it must hold over what the pages say */
 @import "./touch.css";
 @import "../_kit/rings.css";
@@ -33,4 +36,58 @@
   background: #fff;
   color: var(--ink);
   cursor: pointer;
+}
+/* the page while its code is read (index.html) */
+.op-page {
+  display: grid;
+  align-content: start;
+  height: 100%;
+  overflow: hidden;
+}
+.op-page .ms-head {
+  display: block;
+  height: 60px;
+  padding: 16px var(--pad) 0;
+  font: 19px / 26px var(--font);
+}
+.op-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  margin: 0 var(--pad);
+}
+.op-row > span {
+  flex: 1;
+}
+.op-side .me .t {
+  font: 12px / 15.5px var(--font);
+}
+/* the menu is folded below this width, before the app can say so (shell/frame.ts) */
+@media (max-width: 1199px) {
+  .opening {
+    grid-template-columns: var(--side-slim) minmax(0, 1fr);
+  }
+  .opening .side :is(.wt-bar, .t) {
+    visibility: hidden;
+  }
+  .opening .side .me {
+    padding-inline: 4px;
+  }
+}
+/* either the menu or the phone's bar */
+.op-bar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .op-side,
+  .op-page .ms-head .wt-bar {
+    display: none;
+  }
+  .op-row {
+    margin: 0 16px;
+  }
+  .op-bar {
+    display: grid;
+  }
 }

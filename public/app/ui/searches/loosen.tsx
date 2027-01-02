@@ -5,6 +5,7 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import type { App, SearchRec } from "../../../../src/screen-types.ts";
 import { Icon } from "../../_kit/react/kit.tsx";
 import { Title } from "../../_kit/react/page.tsx";
+import { Waiting } from "../waiting.tsx";
 import { APPSERVICE } from "../words.ts";
 import { R, again } from "./base.ts";
 import { lzTotal } from "./loosen.ts";
@@ -92,11 +93,11 @@ export function Loosen({ K, S }: { K: App; S: SearchRec }) {
             />
           </div>
         </>
+      ) : busy ? (
+        <Waiting label="Counting the people each change brings back" />
       ) : (
         <p className="z" role="status">
-          {busy
-            ? "Counting the people each change brings back"
-            : "No search criterion to loosen: change the criteria of the search"}
+          No search criterion to loosen: change the criteria of the search
         </p>
       )}
     </section>

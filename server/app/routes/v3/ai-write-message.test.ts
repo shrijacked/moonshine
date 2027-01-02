@@ -111,10 +111,43 @@ test("language absent: the task input is byte-equal to the saved copy of today's
 test('language "nl", "fr" and "en" reach the task input', async () => {
   for (const language of ["nl", "fr", "en"]) {
     fake.seen.length = 0;
+    fake.reply = () => ({ status: 200, body: envelope({ ...OUTPUT, language }) });
     const r = await call(routes, NAME, { ...BODY, language });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(fake.seen[0].body.input.language, language);
   }
+});
+
+test("a real answer in a language other than the one asked is 503", async () => {
+  fake.reply = () => ({
+    output: { language: "en", subject: "A data mission", text: "Hello Mira, invented." },
+    sample: false
+  });
+  const r = await call(routes, NAME, { ...BODY, language: "nl" });
+  assert.equal(r.status, 503, JSON.stringify(r.body));
+  assert.equal(r.body.error.code, "unavailable");
+  assert.equal(r.body.error.message, "the AI step write-message answered in a language other than the one asked");
+});
+
+test("language nl and answer language nl is 200", async () => {
+  fake.reply = () => ({ output: { ...OUTPUT, language: "nl" }, sample: false });
+  const r = await call(routes, NAME, { ...BODY, language: "nl" });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.language, "nl");
+});
+
+test("language absent and answer language en is 200", async () => {
+  const r = await call(routes, NAME, BODY);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.language, "en");
+});
+
+test("a sample answer in another language is still 200 with sample true", async () => {
+  fake.reply = () => ({ output: { ...OUTPUT, language: "en" }, sample: true });
+  const r = await call(routes, NAME, { ...BODY, language: "nl" });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.sample, true);
+  assert.equal(r.body.language, "en");
 });
 
 test('language "de" (or any other value) is a 400 naming the field, and no call', async () => {

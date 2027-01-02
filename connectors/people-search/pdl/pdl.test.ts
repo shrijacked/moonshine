@@ -244,6 +244,23 @@ test("run() takes the pages one after the other up to its maximum", async () => 
   assert.ok(r.pages >= 2);
 });
 
+test("429 carries retryAfter 60", async () => {
+  const { c } = await live({ force: 429 });
+  await assert.rejects(
+    c.search({ sections: {}, keywords: "planner" }),
+    e => e instanceof Error && "code" in e && e.code === "rate-limited" && "retryAfter" in e && e.retryAfter === 60
+  );
+});
+
+test("429 reads x-ratelimit-reset", async () => {
+  const reset = new Date(Date.now() + 8000).toISOString();
+  const { c } = await live({ force: 429, reset });
+  await assert.rejects(c.search({ sections: {}, keywords: "planner" }), e => {
+    if (!(e instanceof Error) || !("retryAfter" in e) || typeof e.retryAfter !== "number") return false;
+    return e.retryAfter >= 6 && e.retryAfter <= 9;
+  });
+});
+
 test("the vendor's refusals become the contract's error words, and no message holds the key", async () => {
   const cases = [
     [401, "refused"],

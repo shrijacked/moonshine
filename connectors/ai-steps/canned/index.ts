@@ -5,6 +5,7 @@
 
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
+import { ConnectorError } from "../../../server/connectors/errors.ts";
 
 export const CANNED_SENTENCE =
   "the canned runner replays the cases' own answers; set the Nexus or the direct runner to test a prompt";
@@ -37,5 +38,8 @@ export default {
   label: "Sample answers, no AI yet",
   sample: true,
   connect: { test: async () => ({ state: "connected" }) },
-  run: async (req: import("../../../server/connectors/contracts/ai-steps.ts").RunInput) => cannedAnswer(req)
+  run: async (req: import("../../../server/connectors/contracts/ai-steps.ts").RunInput) => {
+    if (req.signal?.aborted) throw new ConnectorError("unavailable", "the AI step was stopped");
+    return cannedAnswer(req);
+  }
 };

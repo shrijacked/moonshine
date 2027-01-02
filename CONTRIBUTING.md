@@ -18,6 +18,7 @@ node scripts/check-readme.ts
 - Changed an AI step: check its folder with `node scripts/cases.ts --check-folder <step>` and run its cases.
 - `pnpm run test:all` runs every test file. It needs a Postgres on this machine named by `DATABASE_URL`; the tests make and drop their own scratch databases there.
 - `pnpm run journeys` runs the click tests in a headless browser.
+- `pnpm exec playwright install chromium` installs the browser a journey run launches.
 - `scripts/scan-markers.ts` counts private markers by class: keys, outside e-mail addresses, phone numbers, pictures not on the allow list and more. Every class it can read must count 0. A few classes read a private list of the maintainers: on your machine they show n/a and the command exits 1.
 - Speed limits are reported, not enforced, unless `MOONSHINE_SPEED_STRICT=1`.
 

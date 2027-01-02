@@ -7,6 +7,7 @@ import { type Action, Menu, Popup } from "../../_kit/react/popup.tsx";
 import { Tabs } from "../../_kit/react/tabs.tsx";
 import { drag, dragged } from "../table/carry.ts";
 import type { Col, Model } from "../table/model.ts";
+import { WaitingCount } from "../waiting.tsx";
 
 type Look<R> = ReturnType<Model<R>["look"]>;
 
@@ -50,10 +51,23 @@ function carryTab(e: PointerEvent, box: HTMLElement, go: (from: number, to: numb
   });
 }
 
-/** `pill`: the views as one dropdown that says the chosen view and its count, for the head of a list page */
-export function ViewTabs<R>({ T, C, now, pill }: { T: Model<R>; C: Col<R>[]; now: Look<R>; pill?: boolean }) {
+/** `pill`: the views as one dropdown that says the chosen view and its count, for the head of a list page;
+    `wait`: the lines are still read, so no view has a count yet */
+export function ViewTabs<R>({
+  T,
+  C,
+  now,
+  pill,
+  wait
+}: {
+  T: Model<R>;
+  C: Col<R>[];
+  now: Look<R>;
+  pill?: boolean;
+  wait?: boolean;
+}) {
   const S = T.state,
-    all = T.views(C, now.all),
+    all = T.views(C, now.all).map(v => (wait ? { ...v, n: null } : v)),
     box = useRef<HTMLDivElement>(null),
     newest = useRef({ all, T }),
     [menu, setMenu] = useState<HTMLElement | null>(null),
@@ -178,7 +192,12 @@ export function ViewTabs<R>({ T, C, now, pill }: { T: Model<R>; C: Col<R>[]; now
       <div ref={box} className="lb-view">
         <Button
           kind="white"
-          endContent={<Icon name="chevron-down" size={13} />}
+          endContent={
+            <>
+              {wait ? <WaitingCount of={T.spec.id} /> : null}
+              <Icon name="chevron-down" size={13} />
+            </>
+          }
           label={`${chosen?.name ?? "View"}${chosen && chosen.n !== null ? ` ${chosen.n}` : ""}`}
           aria-haspopup="menu"
           aria-label={`View: ${chosen?.name ?? ""}${chosen && chosen.n !== null ? `, ${chosen.n}` : ""}`}

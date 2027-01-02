@@ -11,8 +11,10 @@ import { Icon } from "../../_kit/react/kit.tsx";
 import { Segment } from "../../_kit/react/tabs.tsx";
 import { fold } from "../fold.ts";
 import { ViewTabs } from "../views/tabs.tsx";
+import { keepShape, type Shape, shapeOf } from "../shape.ts";
+import { WaitingCount } from "../waiting.tsx";
 import { SearchBox } from "./barline.tsx";
-import { Body, type Lines } from "./body.tsx";
+import { Body, firstLines, type Lines } from "./body.tsx";
 import { calm } from "./carry.ts";
 import { type Editing, Editor } from "./editor.tsx";
 import { Find, tagSaid } from "./find.tsx";
@@ -123,14 +125,22 @@ export function Grid<R>(p: GridProps<R>) {
     S = T.state,
     carded = !!p.phone || T.layout() === "cards",
     box = useRef<HTMLDivElement>(null),
+    card = useRef<HTMLDivElement>(null),
     count = useRef<HTMLSpanElement>(null),
     [menu, setMenu] = useState<Open | null>(null),
     [edit, setEdit] = useState<Editing | null>(null),
     [said, setSaid] = useState<{ words: string; n: number } | null>(null),
     [wide, setWide] = useState(0),
     words = wordsOf(S.q),
-    cols = now.vis,
-    auto = useWidths(box, cols, S.wd, wide, now.rows.length, T.spec.name.w),
+    /* while it is read, the table stands as it did the last time: its lines, its columns and, in a window as wide, their widths */
+    was = p.waiting ? shapeOf(T.spec.id) : null,
+    first = p.waiting ? Math.max(1, Math.min(was?.lines ?? 8, firstLines(S.den ? 32 : 44))) : 0,
+    had = was?.cols ?? {},
+    cols = was?.cols ? now.vis.filter(c => had[c.id]) : now.vis,
+    auto = {
+      ...(was?.wide === wide ? had : null),
+      ...useWidths(box, cols, S.wd, wide, now.rows.length, T.spec.name.w)
+    },
     set = [S.wd.name ?? auto.name ?? T.spec.name.w, ...cols.map(c => S.wd[c.id] ?? auto[c.id] ?? c.w)],
     /* the column that grows takes the room that is left, until the person gives it a width */
     grows = cols.findIndex(c => c.grow && S.wd[c.id] === undefined),
@@ -165,14 +175,30 @@ export function Grid<R>(p: GridProps<R>) {
   const g = grip.current;
 
   useEffect(() => (box.current ? g.listen(box.current) : undefined), [g]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    /* less the place of the + at the end of the heads */
-    const seen = new ResizeObserver(() => setWide(Math.max(0, el.clientWidth - END)));
+    /* less the place of the + at the end of the heads. Once before the first picture, or the columns would move after it */
+    const measure = () => setWide(Math.max(0, el.clientWidth - END)),
+      seen = new ResizeObserver(measure);
+    measure();
     seen.observe(el);
     return () => seen.disconnect();
   }, []);
+  /* how it looks now, for the next time it is read; a search shows only a part of the list */
+  const heads = ["name", ...cols.map(c => c.id)],
+    looks: Shape | null =
+      p.waiting || p.coming || S.q
+        ? null
+        : {
+            lines: flat.length + (groups?.length ?? 0),
+            all: now.found,
+            ...(wide && flat.length ? { wide, cols: Object.fromEntries(heads.map((id, i) => [id, widths[i]])) } : null)
+          };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept again when one of its numbers changed
+  useEffect(() => {
+    if (looks) keepShape(T.spec.id, { ...looks, high: card.current?.querySelector("li")?.offsetHeight });
+  }, [JSON.stringify(looks), T]);
   useEffect(() => {
     if (!said) return;
     const t = setTimeout(() => setSaid(null), 4200);
@@ -180,12 +206,12 @@ export function Grid<R>(p: GridProps<R>) {
   }, [said]);
   useLayoutEffect(() => g.paint());
   /* a column that was added opens from nothing */
-  const had = useRef("");
+  const shown = useRef("");
   useLayoutEffect(() => {
     const now = cols.map(c => c.id),
-      before = had.current ? had.current.split("|") : null,
+      before = shown.current ? shown.current.split("|") : null,
       fresh = before && !calm() ? now.filter(id => !before.includes(id)) : [];
-    had.current = now.join("|");
+    shown.current = p.waiting ? "" : now.join("|");
     if (fresh.length === 1) g.open(fresh[0]);
   });
 
@@ -198,9 +224,8 @@ export function Grid<R>(p: GridProps<R>) {
   }
   css += `.mt tr>:nth-child(${Math.min(S.pin, cols.length) + 1}):after{content:""}`;
 
-  const heads = ["name", ...cols.map(c => c.id)],
-    /* a list read from the server sorts by the columns it names; another head offers no sort */
-    sorts = (id: string) => !T.spec.remote || T.spec.remote.sort.includes(id),
+  /* a list read from the server sorts by the columns it names; another head offers no sort */
+  const sorts = (id: string) => !T.spec.remote || T.spec.remote.sort.includes(id),
     head = (id: string, c?: Col<R>) => {
       const i = S.sort.findIndex(s => s.k === id),
         s = S.sort[i],
@@ -284,13 +309,19 @@ export function Grid<R>(p: GridProps<R>) {
         </SearchBox>
       ) : null}
       <div className="mt-head">
-        <ViewTabs T={T} C={T.cols()} now={now} pill={p.bar !== undefined} />
+        <ViewTabs T={T} C={T.cols()} now={now} pill={p.bar !== undefined} wait={p.waiting} />
         {p.bar === undefined ? null : p.pills}
         <small aria-live="polite">
-          <b data-t-count="">{now.found.toLocaleString("en-GB")}</b>
-          {now.found < now.total
-            ? ` of ${now.total.toLocaleString("en-GB")}`
-            : ` ${T.spec.noun[now.found === 1 ? 0 : 1]}`}
+          {p.waiting ? (
+            <WaitingCount of={T.spec.id} />
+          ) : (
+            <>
+              <b data-t-count="">{now.found.toLocaleString("en-GB")}</b>
+              {now.found < now.total
+                ? ` of ${now.total.toLocaleString("en-GB")}`
+                : ` ${T.spec.noun[now.found === 1 ? 0 : 1]}`}
+            </>
+          )}
         </small>
         {p.top}
       </div>
@@ -315,7 +346,7 @@ export function Grid<R>(p: GridProps<R>) {
           Sort
           <b>{sortedBy || (inHead ? null : "My order")}</b>
         </Hit>
-        {T.groupable(T.cols()).length ? (
+        {p.waiting || T.groupable(T.cols()).length ? (
           <Hit
             label={inHead && groupedBy ? `Group: ${groupedBy}` : "Group"}
             className="mt-tool"
@@ -362,15 +393,12 @@ export function Grid<R>(p: GridProps<R>) {
     <div className="mt-wrap">
       {p.bar === undefined ? controls : p.bar ? createPortal(<div className="lb">{controls}</div>, p.bar) : null}
       {inHead ? p.between : null}
-      <div className={`mt-card ${carded ? "bare" : ""}`}>
+      <div ref={card} className={`mt-card ${carded ? "bare" : ""}`} aria-busy={p.waiting}>
         {T.spec.note ? <p className="mt-note">{T.spec.note}</p> : null}
-        {carded && now.rows.length && !p.waiting ? p.cards : null}
-        {p.waiting ? (
-          <div className="mt-wait" role="status" aria-label="Reading the list" />
-        ) : now.rows.length || p.coming ? null : (
-          (p.none ?? <Empty T={T} now={now} />)
-        )}
-        <div hidden={carded || p.waiting || !(now.rows.length || p.coming)} className="mt-body">
+        {p.waiting ? <span role="status" aria-label="Reading the list" /> : null}
+        {carded && (now.rows.length || p.waiting) ? p.cards : null}
+        {now.rows.length || p.coming || p.waiting ? null : (p.none ?? <Empty T={T} now={now} />)}
+        <div hidden={carded || !(now.rows.length || p.coming || p.waiting)} className="mt-body">
           <div
             ref={box}
             className="mt-scroll"
@@ -381,7 +409,10 @@ export function Grid<R>(p: GridProps<R>) {
             aria-label={T.spec.title}
           >
             <style>{css}</style>
-            <table className={`mt ${S.den ? "den" : ""} ${S.sort.length ? "" : "free"}`} style={{ width: used + rest }}>
+            <table
+              className={`mt ${S.den ? "den" : ""} ${S.sort.length ? "" : "free"} ${first ? "first" : ""}`}
+              style={{ width: used + rest }}
+            >
               <colgroup>
                 {heads.map((id, i) => (
                   <col key={id} data-mt-width={id} style={{ width: widths[i] }} />
@@ -424,6 +455,7 @@ export function Grid<R>(p: GridProps<R>) {
                 box={box}
                 lines={lines}
                 coming={p.coming}
+                first={first}
                 drawn={g.paint}
               />
               <tfoot>

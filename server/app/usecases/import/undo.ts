@@ -14,6 +14,7 @@ import { z } from "zod";
 import type { ImportUndone, LastImport } from "../../../../src/contracts/import.ts";
 import { inUse } from "../../crm-copy/in-use.ts";
 import { forgetKept } from "../../crm-copy/read/kept.ts";
+import { rebuildPeopleReads } from "../../crm-copy/read/people-reads.ts";
 import { FILE_SOURCE } from "../../crm-copy/sources.ts";
 import type { Database, Queryable, Rows } from "../../db/database.ts";
 import { readPersonByIdentity } from "../../identity/person-query.ts";
@@ -87,7 +88,7 @@ async function leavePages(tx: Queryable, gone: Set<string>): Promise<Set<string>
 }
 
 export async function undoImport(
-  db: Pick<Database, "transaction">,
+  db: Pick<Database, "transaction" | "query">,
   { id, ...who }: Asks & { id: string }
 ): Promise<ImportUndone> {
   const said = await db.transaction(async (tx): Promise<ImportUndone> => {
@@ -133,6 +134,7 @@ export async function undoImport(
   });
   /* no run of a copy tells these that its lines changed */
   forgetKept(db);
+  await rebuildPeopleReads(db);
   forgetIndex();
   return said;
 }

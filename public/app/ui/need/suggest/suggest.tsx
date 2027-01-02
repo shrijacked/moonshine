@@ -13,6 +13,7 @@ import { Mark } from "../../criteria/assess-card.tsx";
 import { O01REASON } from "../../reason.ts";
 import { O01NEEDPAGE as P } from "../../screen-need.ts";
 import { AppStore } from "../../store.ts";
+import { Waiting } from "../../waiting.tsx";
 import { APPBRAND } from "../../words.ts";
 import { type Line, linesOf, waits } from "./lines.ts";
 import "./suggest.css";
@@ -172,7 +173,11 @@ export function Suggestions({ K, n }: { K: App; n: Need }) {
                     />
                   ))}
                 </ul>
-                {quiet ? <p className="nd-sg-quiet">{quiet}</p> : null}
+                {p.state === "asking" ? (
+                  <Waiting label={quiet} lines={1} height={20} />
+                ) : quiet ? (
+                  <p className="nd-sg-quiet">{quiet}</p>
+                ) : null}
                 {failed ? (
                   <p className="nd-sg-quiet" role="status">
                     {APPBRAND.name} could not apply that line. Nothing was changed by it.

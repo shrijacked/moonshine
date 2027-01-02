@@ -47,6 +47,7 @@ import { LISTS, LIST_BY_OBJECT, readPage, mapRows, pagesOf } from "./lists.ts";
 import { readDetails, parallelOf } from "./details.ts";
 import { createPace, paceSettings, PaceHalt, createCallGuard, budgetSettings } from "./pace.ts";
 import { upsertList, updateDetail, SPECS, DETAIL } from "./upsert.ts";
+import { rebuildPeopleReads } from "./read/people-reads.ts";
 import {
   DETAIL_OBJECTS,
   OBJECTS,
@@ -452,6 +453,7 @@ export function createSyncEngine({
   /* ---------------- end ---------------- */
   async function stepEnd(run: Run, progress: Progress) {
     for (const t of DATA_TABLES) await db.query(`analyze ${t}`);
+    await rebuildPeopleReads(db);
     const read = OBJECTS.reduce((n, o) => n + progress.objects[o].read, 0);
     const failedPages = OBJECTS.reduce((n, o) => n + progress.objects[o].pagesFailed, 0);
     if (read === 0 && failedPages > 0) {

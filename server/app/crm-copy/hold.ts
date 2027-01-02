@@ -11,6 +11,7 @@ import type { Rows } from "../db/database.ts";
 import { forgetIndex } from "../match/store.ts";
 import { type CopyObject, LISTS, OPEN_STATE } from "./contract-copy.ts";
 import { forgetKept } from "./read/kept.ts";
+import { rebuildPeopleReads } from "./read/people-reads.ts";
 import type { Database, Queryable } from "./schema.ts";
 import { ofACrm } from "./sources.ts";
 
@@ -87,7 +88,7 @@ export const heldNames = async (db: Queryable, name: string): Promise<Held> => q
 
 /** Removes the people and clients the token stands for, or nobody: `now` is then what is on hold instead. */
 export async function removeHeld(
-  db: Pick<Database, "transaction">,
+  db: Pick<Database, "transaction" | "query">,
   name: string,
   token: string
 ): Promise<{ removed: { people: number; clients: number } } | { now: Held }> {
@@ -107,6 +108,7 @@ export async function removeHeld(
   if ("removed" in done) {
     /* no run of a copy tells these two that its lines changed */
     forgetKept(db);
+    await rebuildPeopleReads(db);
     forgetIndex();
   }
   return done;

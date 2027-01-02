@@ -2,13 +2,14 @@
    person over both. screen-inbox.ts holds the state; every control calls it. */
 
 import { Banner } from "@astryxdesign/core/Banner";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useEffect, useState } from "react";
 import type { App, ScreenView } from "../../../../src/screen-types.ts";
 import { Button } from "../../_kit/react/button.tsx";
 import { Icon } from "../../_kit/react/kit.tsx";
-import { Blank, Head } from "../../_kit/react/page.tsx";
+import { Blank } from "../../_kit/react/page.tsx";
 import { PersonPanel } from "../person/panel.tsx";
+import { shapeOf, useLines } from "../shape.ts";
+import { Bar, Spot, useLight } from "../waiting.tsx";
 import { INBOX } from "../screen-inbox.ts";
 import { APPSERVICE } from "../words.ts";
 import { Threads } from "./list.tsx";
@@ -56,17 +57,49 @@ function First({ K }: { K: App }) {
     </Blank>
   );
 }
-/** the app's own conversations are being read: the shape of the list, never "nothing here" too early */
-const Reading = () => (
-  <div className="ms-screen">
-    <Head title="Reading your conversations" />
-    <div className="ib-wait" role="status" aria-label="Reading your conversations">
-      {["a", "b", "c", "d", "e", "f"].map(id => (
-        <Skeleton key={id} height={56} />
-      ))}
+/** the app's own conversations are being read: the page with as many grey ones as the last time, never "nothing here" too early */
+function Reading({ K, lines }: { K: App; lines: number }) {
+  const light = useLight();
+  return (
+    <div className="ms-screen ib-page">
+      <Threads K={K} soon={lines} />
+      <section className="ib-conv" aria-hidden="true" style={light}>
+        <header className="ib-h">
+          <span className="ib-p">
+            <span>
+              <Spot round size={56} />
+            </span>
+            <span className="ib-who">
+              <b>
+                <Bar width={130} />
+              </b>
+              <small>
+                <Bar width={190} />
+              </small>
+              <small>
+                <Bar width={280} />
+              </small>
+            </span>
+          </span>
+        </header>
+        <div className="ib-ms">
+          {["62%", "48%", "56%"].map((width, i) => (
+            <div key={width} className={`ib-mg ib-grey ${i === 1 ? "mine" : ""}`} style={{ width }}>
+              <p className="ib-bub">
+                <Bar width="92%" />
+                <Bar width="64%" />
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="ib-cp ib-grey">
+          <Bar width={110} />
+          <Bar width={240} />
+        </div>
+      </section>
     </div>
-  </div>
-);
+  );
+}
 
 /** the list is empty: why, and the way back when a filter did it */
 function Nothing({ K }: { K: App }) {
@@ -89,9 +122,17 @@ const Inbox: ScreenView = ({ K, state }) => {
     [shown, setShown] = useState(false);
   useEffect(INBOX.readAccounts, []);
   useEffect(() => setShown(true), []);
-  if (INBOX.isEmpty(K)) return INBOX.reading() === "wait" ? <Reading /> : <First K={K} />;
-  const ids = INBOX.listed(K).map(x => x.id),
-    at = t ? ids.indexOf(t.id) : -1;
+  const none = INBOX.isEmpty(K),
+    waits = none && INBOX.reading() === "wait",
+    ids = INBOX.listed(K).map(x => x.id),
+    /* a filter that leaves nothing is not an empty inbox */
+    lines = useLines("inbox", waits ? null : none ? 0 : Math.max(1, ids.length), 6);
+  /* an inbox that was empty waits as the empty page: only its title */
+  if (waits && shapeOf("inbox")?.lines === 0)
+    return <div className="ms-screen" role="status" aria-label="Reading your conversations" />;
+  if (waits) return <Reading K={K} lines={lines} />;
+  if (none) return <First K={K} />;
+  const at = t ? ids.indexOf(t.id) : -1;
   return (
     <div className={`ms-screen ib-page ${t && !Q.auto ? "one" : ""}`}>
       <Threads K={K} />

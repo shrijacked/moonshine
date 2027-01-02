@@ -4,6 +4,7 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Hit } from "../../_kit/react/button.tsx";
 import { Icon } from "../../_kit/react/kit.tsx";
 import { Popup } from "../../_kit/react/popup.tsx";
+import { Waiting } from "../waiting.tsx";
 import { optionsOfCol } from "./change.ts";
 import { Keys } from "./keys.tsx";
 import { numberOf } from "./kinds.ts";
@@ -113,13 +114,13 @@ function TagEditor<R>({ T, C, i }: { T: Model<R>; C: Col<R>[]; i: number }) {
           />
         ))}
       </div>
-      {remote && server === null ? <p role="status">Reading the values</p> : null}
       {all.length > 8 || remote ? (
         <label className="mt-name">
           <Icon name="search" />
           <input aria-label="Find a value" value={word} onChange={e => setWord(e.target.value)} />
         </label>
       ) : null}
+      {remote && server === null ? <Waiting label="Reading the values" height={24} /> : null}
       <div className="mt-scrollbox">
         {all
           .filter(v => remote || v.toLowerCase().includes(word.toLowerCase()))

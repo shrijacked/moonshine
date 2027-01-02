@@ -15,6 +15,7 @@ type Crew = {
   DOC: { invites: unknown[] };
   set(to: object): void;
   send(): Promise<void>;
+  limits(K: object, ms: object[]): { key: string; max: number; most: number; used: number }[];
 };
 function team(fetch, more: object = {}) {
   const matchMedia = () => ({ matches: false, addEventListener() {} });
@@ -170,4 +171,23 @@ test("a team document that holds only some rules takes the first values for the 
   const rules = JSON.parse(JSON.stringify(T.rules()));
   assert.deepEqual(rules.lim, { inv: 20, msg: 40, inm: 25, mail: 60 });
   assert.deepEqual([rules.wait, rules.who, rules.free, rules.clients], [30, 1, 2, ["Invented Labs"]]);
+});
+
+test("a daily limit's bar is what the busiest member sent today out of that limit, not the limit out of a hundred", () => {
+  const T = team(async () => ({ ok: true, json: async () => ({}) }), { O01: () => ({ needs: [] }) });
+  /* two invented members with a network account only */
+  const member = (id: string, inv: number) => ({
+    d: { id },
+    b: { i: "I", n: "Invented" },
+    acc: [
+      ["ok", ""],
+      ["none", ""],
+      ["none", ""]
+    ],
+    today: { inv, msg: 0, inm: 0, mail: 0 }
+  });
+  const bars = Array.from(T.crew.limits({}, [member("a", 6), member("b", 2)]), l =>
+    [l.key, l.most, l.max, l.used].join(" ")
+  );
+  assert.deepEqual(bars, ["inv 6 20 30", "msg 0 40 0", "inm 0 25 0", "mail 0 60 0"]);
 });

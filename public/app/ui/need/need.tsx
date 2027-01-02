@@ -1,11 +1,9 @@
 /* The page of one need as React draws it: its head and parts, which never move, and the part under them. The state and every rule are
    in screen-need.ts (O01NEEDPAGE); this page draws them and calls them. */
 
-import { Button } from "@astryxdesign/core/Button";
 import { useEffect, useReducer, useState } from "react";
 import type { ScreenView } from "../../../../src/screen-types.ts";
-import { Icon } from "../../_kit/react/kit.tsx";
-import { Blank } from "../../_kit/react/page.tsx";
+import { NoNeed } from "../needs/first.tsx";
 import { resumeFirstRun } from "../newneed/run.ts";
 import { PersonPanel } from "../person/panel.tsx";
 import { O01NEEDPAGE as P } from "../screen-need.ts";
@@ -24,15 +22,6 @@ import { stepPerson, walkOrder } from "./walk.ts";
 import "./need.css";
 import "./head.css";
 
-const NoNeed = () => (
-  <Blank
-    data-s-noneed=""
-    title="No need yet"
-    said="A need is a role a client asks you to fill."
-    does={<Button label="Create a need" icon={<Icon name="plus" />} data-go="o01-newneed" />}
-  />
-);
-
 const NeedPage: ScreenView = ({ K, state }) => {
   const [, bump] = useReducer((x: number) => x + 1, 0);
   useState(() => P.arrive());
@@ -49,7 +38,7 @@ const NeedPage: ScreenView = ({ K, state }) => {
     /* a page left while the first search of this need ran reads it on; nothing happens when there is none */
     if (n) resumeFirstRun(K, n);
   }, [K, n]);
-  if (!n) return <NoNeed />;
+  if (!n) return <NoNeed K={K} />;
   const count: { [tab: string]: number } = {
       /* the lines of the list, a skipped person with them: the number the table says */
       people: P.ranked().length + P.skippedCount() || P.peopleCount(n),

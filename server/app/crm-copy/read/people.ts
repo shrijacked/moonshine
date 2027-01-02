@@ -104,6 +104,12 @@ async function ownerFacet(db: Queryable, req: PeopleBody) {
 
 async function skillFacet(db: Queryable, req: PeopleBody) {
   /* one row per person and skill (the person's own list is deduplicated first, in a tiny sort, so the big grouping needs none) */
+  if (isStartAsk(req) && !req.facetQ) {
+    const { rows }: Rows<FacetLine> = await db.query(
+      `select name as v, n from crm_skill_live order by n desc, name limit ${TOP}`
+    );
+    return rows.map(r => ({ v: r.v, n: r.n }));
+  }
   const w = whereOf(req, { forceLive: true }),
     q = facetQ(req);
   const narrow = q ? ` and e.key like ${w.P.add(q)}` : "";

@@ -72,6 +72,7 @@ export type Hs = {
   lastName?: string;
   category?: string;
   errorType?: string;
+  policyName?: string;
 };
 /** The settings of the connector, by setting name. */
 export type Own = { [name: string]: string | number | undefined };
@@ -246,7 +247,8 @@ export function createHubspot({
   key = null,
   own = {},
   fetch = globalThis.fetch,
-  replies = null
+  replies = null,
+  sleep = (ms: number) => new Promise(ok => setTimeout(ok, ms))
 }: {
   key?: string | null;
   own?: Own;
@@ -255,6 +257,7 @@ export function createHubspot({
     init: RequestInit
   ) => Promise<Pick<Response, "status" | "json"> & Partial<Pick<Response, "headers">>>;
   replies?: { [key: string]: { status: number; body?: Hs } } | null;
+  sleep?: (ms: number) => Promise<unknown>;
 } = {}) {
   const N = namesOf(own);
   let typedKey: string | null = null;
@@ -276,7 +279,8 @@ export function createHubspot({
       mark?: Mark;
       scope?: string;
     } = {},
-    useKey: string | null = liveKey()
+    useKey: string | null = liveKey(),
+    retried = false
   ): Promise<Hs> {
     if (!useKey) {
       recorded ??= loadReplies();
@@ -313,7 +317,20 @@ export function createHubspot({
       } catch {
         /* a body that is not JSON: the status says it */
       }
-      throw refusalOf(code, { status: res.status, body: answer, scope, wait: res.headers?.get("retry-after") });
+      const refused = refusalOf(code, {
+        status: res.status,
+        body: answer,
+        scope,
+        wait: res.headers?.get("retry-after")
+      });
+      const search = method === "POST" && route.endsWith("/search");
+      const daily = answer?.policyName === "DAILY";
+      const wait = refused.retryAfter;
+      if (search && code === "rate-limited" && !retried && !daily && (wait == null || wait <= 2)) {
+        await sleep((wait ?? 1) * 1000);
+        return call(method, route, { query, body, mark, scope }, useKey, true);
+      }
+      throw refused;
     }
     try {
       return await res.json();

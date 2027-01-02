@@ -30,8 +30,17 @@ export async function startChatStandIn({
         req: StandInRequest
       ) => Promise<{ status: number; body: unknown } | null> | { status: number; body: unknown } | null)
     | null = null;
+  const aborted: { path: string }[] = [];
   const server = http.createServer((req, res) => {
     let raw = "";
+    let closed = false;
+    req.on("aborted", () => {
+      closed = true;
+    });
+    /* req close also fires when the body has been read; only a response that never finished is a dropped call */
+    res.on("close", () => {
+      if (!res.writableEnded) closed = true;
+    });
     req.on("data", (c: Buffer) => {
       raw += c;
     });
@@ -52,10 +61,15 @@ export async function startChatStandIn({
         body
       });
       const send = (code: number, obj: unknown) => {
+        if (closed || res.writableEnded) return;
         res.writeHead(code, { "content-type": "application/json" });
         res.end(JSON.stringify(obj));
       };
       const o = override ? await override({ method: req.method, path, body }) : null;
+      if (closed) {
+        aborted.push({ path });
+        return;
+      }
       if (o) return send(o.status, o.body);
       if (!auth) return send(401, { error: { message: "invented: no key" } });
       if (req.method === "GET" && path === "/models") return send(200, { data: [{ id: "invented-model" }] });
@@ -64,6 +78,10 @@ export async function startChatStandIn({
           model: typeof body === "object" ? body?.model : undefined,
           messages: typeof body === "object" ? (body?.messages ?? []) : []
         });
+        if (closed) {
+          aborted.push({ path });
+          return;
+        }
         return send(200, { choices: [{ index: 0, message: { role: "assistant", content: a.content } }] });
       }
       return send(404, { error: { message: "invented: no such path" } });
@@ -75,6 +93,7 @@ export async function startChatStandIn({
   return {
     url: `http://127.0.0.1:${address && typeof address === "object" ? address.port : 0}/v1`,
     calls,
+    aborted,
     chat,
     answerWith: (fn: NonNullable<typeof override>) => {
       override = fn;

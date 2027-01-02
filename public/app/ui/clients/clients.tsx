@@ -12,9 +12,10 @@ import { Level, Mark } from "../client/parts.tsx";
 import { copy } from "../client/sync.ts";
 import { CopyAge, CopyNotice } from "../copying.tsx";
 import { SaidBlock } from "../missing.tsx";
-import { Cover, NewTile } from "../needs/cover.tsx";
+import { Cover, GreyCover, NewTile } from "../needs/cover.tsx";
 import { notReady } from "../not-connected.ts";
 import { many } from "../people/said.ts";
+import { useLines } from "../shape.ts";
 import { FilterPill } from "../table/barline.tsx";
 import { exportActions, saveCsv } from "../table/files.ts";
 import type { Col } from "../table/model.ts";
@@ -24,6 +25,7 @@ import {
   beside,
   type ClientLine,
   enter,
+  firstRead,
   LIST,
   needsHere,
   newNeed,
@@ -43,6 +45,7 @@ import { OWN } from "./own.ts";
 import { ClientPanel } from "./panel.tsx";
 import "../say/index.ts";
 import "../needs/needs.css";
+import { WaitingCount, WaitingWord } from "../waiting.tsx";
 import "./clients.css";
 
 const about = (r: ClientLine) => [r.sector, r.town].filter(Boolean).join(", ");
@@ -151,9 +154,8 @@ function blank() {
         actions={<Button label="Try again" data-cls-retry="" onClick={reload} />}
       />
     );
-  if (S.phase !== "empty") return null;
-  const why = LIST.body(false);
-  return <SaidBlock said={why === "reading" || !why ? { icon: "loader", words: "Reading the CRM" } : why} />;
+  const why = S.phase === "empty" && LIST.body(false);
+  return why && why !== "reading" ? <SaidBlock said={why} /> : null;
 }
 
 const ClientsPage: ScreenView = ({ K, state }) => {
@@ -163,7 +165,7 @@ const ClientsPage: ScreenView = ({ K, state }) => {
   const own = ownOnly(),
     T = table(),
     logos = copy.st?.logos,
-    reading = !own && (S.phase === "reading" || S.phase === ""),
+    reading = firstRead(),
     gone = own ? null : blank(),
     company = useCompany(),
     [adding, setAdding] = useState(false),
@@ -172,30 +174,28 @@ const ClientsPage: ScreenView = ({ K, state }) => {
     total = own ? OWN.rows.length : S.total,
     side = beside(),
     add = company ? () => setAdding(true) : null;
+  /* a list that had nobody waits as one line the next time */
+  useLines("clients", gone ? 0 : null, 1);
   return (
     <div className="ms-screen o01nl cls">
       <Head
         className="lb-head"
-        title={
-          reading || gone ? (
-            "Clients"
-          ) : (
-            <>
-              Clients{" "}
-              <small className="o01nl-count" data-cls-total="">
-                {many(total)}
-              </small>
-            </>
+        title="Clients"
+        count={
+          gone ? null : (
+            <small className="o01nl-count" data-cls-total={reading ? undefined : ""}>
+              {reading ? <WaitingCount of="clients" /> : many(total)}
+            </small>
           )
         }
         said={
-          own
-            ? "From your needs"
-            : S.phase === "part"
-              ? "Reading the other clients"
-              : S.short
-                ? "Some clients could not be read; reload to try again"
-                : null
+          own ? (
+            "From your needs"
+          ) : S.phase === "part" ? (
+            <WaitingWord label="Reading the other clients" />
+          ) : S.short ? (
+            "Some clients could not be read; reload to try again"
+          ) : null
         }
       >
         <div className="lb-slot" ref={setSlot} />
@@ -231,11 +231,13 @@ const ClientsPage: ScreenView = ({ K, state }) => {
             T={T}
             bar={slot}
             open={S.open}
+            wait={reading}
             pilled={["owner"]}
             pills={<FilterPill T={T} col="owner" all="All owners" />}
             draw={{ name: r => <Name K={K} r={r} />, cell }}
             bulk={<Button small label="Export CSV" icon="download" onClick={() => saveCsv(K, T, "ticked")} />}
             card={r => <Card K={K} r={r} />}
+            soon={<GreyCover />}
             after={
               add ? (
                 <NewTile label="New client" onClick={add} />

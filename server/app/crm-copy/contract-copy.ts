@@ -55,6 +55,7 @@ import { connectTestFailed, id as idShape } from "../../connectors/contracts/_sh
 import { person as personShape, client as clientShape, need as needShape } from "../../connectors/contracts/crm.ts";
 import { ConnectorError } from "../../connectors/errors.ts";
 import { faultOf } from "../db/database.ts";
+import { rebuildPeopleReads, refreshPersonSkills } from "./read/people-reads.ts";
 import { loadRun } from "./run-state.ts";
 import { ensureCrmCopy, ensureState, countOf, countsOf } from "./schema.ts";
 import { IN_PLACE, lastNightly, nextTry } from "./due.ts";
@@ -573,6 +574,7 @@ export function createContractCopy({
               by: run.startedBy,
               wrote: { people: people.written, clients: clients.written, needs: needs.written }
             });
+          await rebuildPeopleReads(tx);
           if (!(await finish(id, "done", progress, tx))) throw new Superseded();
         })
       );
@@ -678,6 +680,8 @@ export function createContractCopy({
             if (name !== SAMPLE_CONNECTOR) await hideSample(tx, object);
           } else lg(object, "list-incomplete", { read: p.read });
         }
+        /* after the lines that left, so that the counts of the page are of those who stay */
+        if (object === "people") await refreshPersonSkills(tx, [...rows.map(r => String(r.id)), ...listed]);
         await save(
           tx,
           id,

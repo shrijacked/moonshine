@@ -12,6 +12,7 @@ import { dayFull } from "../../need-dates.ts";
 import { Logo } from "../../need-parts.tsx";
 import { teamsOf } from "../../newneed/state.ts";
 import { O01NEEDPAGE as P } from "../../screen-need.ts";
+import { WaitingWord } from "../../waiting.tsx";
 import { NewClient } from "../client.tsx";
 import { type Field, factOf, fromCrm, readCrm, saveFact, setClient } from "../facts.ts";
 import { noClient, type PartOf } from "../parts.tsx";
@@ -34,7 +35,7 @@ const Empty = () => <span className="nd-br-empty">Empty</span>;
 /** a fact as it reads, with the mark of a value typed over the CRM's */
 function Said({ n, id, tag }: { n: Need; id: Field; tag?: boolean }) {
   const fact = factOf(n, id);
-  if (fact.wait) return <span className="nd-br-empty">Reading the CRM</span>;
+  if (fact.wait) return <WaitingWord label="Reading the CRM" width={90} />;
   if (!fact.said) return <Empty />;
   return (
     <>
@@ -99,9 +100,11 @@ export function Facts({ K, n, bump, shut }: PartOf & { shut: boolean }) {
     </Row>
   );
   const none = noClient(n),
-    dayId = DAYS.find(d => d === at?.which);
+    dayId = DAYS.find(d => d === at?.which),
+    reference = fromCrm(n) && fact("reference").said;
+  /* column by column, the left one first: a phone's one column reads as the two columns do */
   return (
-    <div className="nn-ps" data-s-client="">
+    <div className="nn-ps" data-s-client="" style={{ "--rows": reference ? 8 : 7 }}>
       <Row id="client" icon="building-2" label="Client">
         <span className="nd-br-client">
           <Value id="client" label="Client" full={!none} off={shut} onPress={by => setAt({ which: "client", by })}>
@@ -126,7 +129,6 @@ export function Facts({ K, n, bump, shut }: PartOf & { shut: boolean }) {
           )}
         </span>
       </Row>
-      {typed("place", "map-pin", "Place")}
       <Row id="team" icon="network" label="Team">
         {none ? (
           <span className="nn-pv off">Pick a client first</span>
@@ -143,13 +145,9 @@ export function Facts({ K, n, bump, shut }: PartOf & { shut: boolean }) {
           </Value>
         )}
       </Row>
-      {picked("onsite", "building", "On site")}
       {typed("contact", "user", "Asked by", true)}
-      {dated("start", "calendar", "Start")}
       {picked("contract", "file-signature", "Contract")}
-      {dated("closes", "calendar-clock", "Closes")}
       {typed("salary", "wallet", fact("contract").said === "Freelance" ? "Day rate" : "Salary")}
-      {typed("hire", "users-round", "To hire")}
       <Row id="owner" icon="user-check" label="Recruiters">
         <span className="nn-pv full">
           {who.length ? (
@@ -162,14 +160,19 @@ export function Facts({ K, n, bump, shut }: PartOf & { shut: boolean }) {
           )}
         </span>
       </Row>
-      {dated("end", "calendar-check", "End")}
       {dated("due", "calendar-clock", "Answer due")}
-      {typed("expertise", "graduation-cap", "Expertise")}
-      {fromCrm(n) && fact("reference").said ? (
+      {reference ? (
         <Row id="reference" icon="hash" label="Reference">
           <span className="nn-pv full num">{fact("reference").said}</span>
         </Row>
       ) : null}
+      {typed("place", "map-pin", "Place")}
+      {picked("onsite", "building", "On site")}
+      {dated("start", "calendar", "Start")}
+      {dated("closes", "calendar-clock", "Closes")}
+      {typed("hire", "users-round", "To hire")}
+      {dated("end", "calendar-check", "End")}
+      {typed("expertise", "graduation-cap", "Expertise")}
       {at?.which === "client" ? (
         <Choose
           by={at.by}

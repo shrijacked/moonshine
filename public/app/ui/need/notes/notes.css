@@ -136,6 +136,10 @@
 .nt .nt-pill:hover {
   background: var(--soft);
 }
+/* the sign stands under the words of the note */
+.nt-pill[data-nt-mention] {
+  margin-left: -10px;
+}
 .nt .nt-pill.line {
   box-shadow: inset 0 0 0 1px var(--edge);
   color: var(--ink);
@@ -327,6 +331,11 @@
   color: var(--ink);
 }
 
+/* a figure is as large as its word */
+.nt .ms-seg b {
+  font-size: inherit;
+}
+
 /* the tasks */
 .nt-tasks {
   padding: 14px 14px 12px;
@@ -462,7 +471,7 @@
   color: var(--g2);
 }
 .nt-files .ms-btn.quiet {
-  margin-left: -8px;
+  margin-left: -10px;
 }
 
 .nt-lines {
@@ -681,21 +690,51 @@
   .nt-edit .nt-field > :is(pre, textarea) {
     font-size: 16px;
   }
+  /* one line: the words have the room, not the space round them; where it still does not fit, the button ends the next line */
   .nt-foot {
     flex-wrap: wrap;
+    gap: 8px 4px;
+  }
+  .nt-foot .nt-sp {
+    display: none;
+  }
+  .nt-foot .ms-btn.dark {
+    margin-left: auto;
+    padding-inline: 10px;
+  }
+  .nt .nt-pill {
+    height: 36px;
+  }
+  .nt .nt-foot .nt-pill {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .nt .nt-foot .nt-pill[data-nt-mention] {
+    margin-left: -8px;
+    padding-right: 2px;
   }
   .nt-foot kbd {
     display: none;
+  }
+  /* the day is said whole: what has no room beside it goes under the name, and the menu keeps its corner */
+  .nt-note header {
+    position: relative;
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding-right: 36px;
   }
   .nt-note header b {
     flex: none;
     max-width: 55%;
   }
-  .nt-note .nt-more {
-    opacity: 1;
+  .nt-note header .nt-sp {
+    display: none;
   }
-  .nt .nt-pill {
-    height: 36px;
+  .nt-note .nt-more {
+    position: absolute;
+    top: 0;
+    right: 0;
+    opacity: 1;
   }
   .nt-pop [role="option"] {
     height: 44px;

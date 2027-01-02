@@ -8,9 +8,11 @@ import { Button } from "./button.tsx";
 import { Html, Icon } from "./kit.tsx";
 
 /** The head of a screen: the title, a few short facts beside it, the controls at the right (children). `back` is the way up,
-    `connections` the button of the services the screen needs, with its warning while one is missing. */
+    `connections` the button of the services the screen needs, with its warning while one is missing. `count` is the figure
+    beside the title, grey, as the phone's bar shows it too (shell/phone-top.ts). */
 export const Head = (props: {
   title: ReactNode;
+  count?: ReactNode;
   said?: ReactNode;
   back?: { label: string; view: string; arg?: string };
   connections?: { warn?: string; onOpen: () => void };
@@ -30,7 +32,15 @@ export const Head = (props: {
           {props.back.label}
         </a>
       ) : null}
-      <Heading level={1}>{props.title}</Heading>
+      <Heading level={1}>
+        {props.title}
+        {props.count == null ? null : (
+          <>
+            {" "}
+            <span className="ms-n">{props.count}</span>
+          </>
+        )}
+      </Heading>
       {sampleTag() ? <Html html={sampleTag()} /> : null}
       {props.said ? <p>{props.said}</p> : null}
     </div>
@@ -54,18 +64,20 @@ export const Head = (props: {
   </header>
 );
 
-/** A page with nothing to show: why, in a few words, and what to do. `does` is a row of buttons. */
+/** A page with nothing to show: why, in a few words, and what to do. `does` is a row of buttons. Under the page's own head, in
+    the place of its list, it takes the rest of the page and its title is a heading of the second level. */
 export const Blank = ({
   title,
   said,
   does,
+  level = 1,
   children,
   className = "",
   ...rest
-}: Omit<ComponentProps<"div">, "title"> & { title: ReactNode; said?: ReactNode; does?: ReactNode }) => (
+}: Omit<ComponentProps<"div">, "title"> & { title: ReactNode; said?: ReactNode; does?: ReactNode; level?: 1 | 2 }) => (
   <div className={`ms-screen ${className}`} {...rest}>
     <header className="ms-first">
-      <Heading level={1}>{title}</Heading>
+      <Heading level={level}>{title}</Heading>
       {said ? <p>{said}</p> : null}
       {does ? <div className="ms-ways">{does}</div> : null}
       {children}

@@ -5,8 +5,8 @@
      node journeys/run.ts J7                           one journey: journeys/specs/J7.spec.ts
      node journeys/run.ts journeys/lib/self-test       every *.spec.ts of a folder
      node journeys/run.ts path/to/one.spec.ts         one file
-     node journeys/run.ts --passing                    exactly the journeys of journeys/passing.json (the public
-                                                        check): it fails when one of them fails
+     node journeys/run.ts --passing                    exactly the journeys and seams of journeys/passing.json (the
+                                                        public check): it fails when one of them fails
      node journeys/run.ts --survey [J<number>...]      every step of every journey runs, a failed one too; at the
                                                         end one line per journey ("J19: 4 of 9 steps hold; fail #5,
                                                         #7; did not run #8, #9") and "steps that hold N of M", also
@@ -72,6 +72,7 @@ import { readJourneySource } from "../scripts/journey-steps.ts";
 import { startControl } from "./lib/control.ts";
 import { slowLine } from "./lib/slow.ts";
 import { summarizeSqlErrors, sqlErrorLines } from "./lib/sql-errors.ts";
+import { journeysChromium, INSTALL_CHROMIUM, PINNED_CHROMIUM_REVISION } from "./lib/browser.ts";
 
 type StepLine = { journey: string; step: number; hold?: boolean; message?: string };
 
@@ -135,6 +136,10 @@ export function passingList(file = PASSING_FILE) {
     throw new Error('journeys/passing.json: "journeys" is a list of journey names like "J3"');
   return list;
 }
+
+/** The spec files of the seams journeys/passing.json names: the public check runs them beside the journeys. */
+export const passingSeams = (file = PASSING_FILE): string[] =>
+  JSON.parse(readFileSync(file, "utf8")).seams.map((s: string) => path.join(REPO, "journeys", "seams", `${s}.spec.ts`));
 
 /** The journeys that passed whole in a run's results.json and are not in the passing list, sorted by number. */
 export function passedOutsideList(results, list) {
@@ -312,7 +317,7 @@ async function main() {
       if (named.length) throw new Error("--passing runs the list of journeys/passing.json: name no journey beside it");
       const list = passingList();
       if (!list.length) throw new Error("journeys/passing.json lists no journey");
-      files = partOf(findSpecs(list), args);
+      files = partOf(findSpecs([...list, ...passingSeams()]), args);
     } else files = findSpecs(named);
   } catch (e) {
     say(`journeys: ${e.message}`);
@@ -327,6 +332,13 @@ async function main() {
     say("journeys: 0 spec files in journeys/specs and journeys/seams: nothing to run");
     return 0;
   }
+
+  const chromium = journeysChromium();
+  if (chromium === null) {
+    say(`journeys: Playwright Chromium ${PINNED_CHROMIUM_REVISION} is not installed. Run: ${INSTALL_CHROMIUM}`);
+    return 2;
+  }
+  process.env.JOURNEYS_CHROMIUM = chromium;
 
   // The browser queue: run this same command once more inside the queue's place.
   if (process.env.JOURNEYS_QUEUED !== "1") {

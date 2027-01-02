@@ -104,9 +104,10 @@ function Item({ K, line, on, go }: { K: App; line: Line; on: boolean; go: () => 
       className={`sx-it ${on ? "on" : ""}`}
       aria-current={on ? "true" : undefined}
       data-sx-item={S.at}
-      /* a press chooses at once; the keyboard's press comes as a click with no pointer */
-      onPointerDown={e => e.button === 0 && !on && go()}
-      onClick={e => e.detail === 0 && go()}
+      /* a mouse press chooses at once; a finger chooses on its click, so a swipe down the list opens nothing and the search that
+         opens in its place does not take the same tap; the keyboard's press comes as a click with no pointer */
+      onPointerDown={e => e.pointerType === "mouse" && e.button === 0 && !on && go()}
+      onClick={e => (e.detail === 0 || !on) && go()}
     >
       <span className="sx-ic">
         <Icon name={kindIcon(K, S)} size={14} />
@@ -318,7 +319,14 @@ export function NeedSearches({ K, need, bump }: NeedSearchesProps) {
             <span ref={ground.under} className="gl-under" aria-hidden="true" />
             <span ref={ground.mark} className="gl-mark" aria-hidden="true" />
             {lines.map(l => (
-              <Item key={l.S.at} K={K} line={l} on={l.i === cur.i} go={() => open(l)} />
+              <Item
+                key={l.S.at}
+                K={K}
+                line={l}
+                /* the list alone on a phone shows no search, so none stands chosen and a press on any opens it */
+                on={l.i === cur.i && (!!named || !matchMedia("(max-width: 760px)").matches)}
+                go={() => open(l)}
+              />
             ))}
           </nav>
           {gone.length ? (

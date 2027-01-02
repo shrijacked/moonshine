@@ -6,7 +6,6 @@ import { ExportButton } from "./export.tsx";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
   pixel,
   Table,
@@ -21,6 +20,8 @@ import {
 import { type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { App } from "../../../../src/screen-types.ts";
 import { Icon, Press } from "../../_kit/react/kit.tsx";
+import { shapeOf } from "../shape.ts";
+import { Bar, Spot, useLight, Waiting } from "../waiting.tsx";
 import { Tools, Top } from "./bar.tsx";
 import { BulkBar } from "./bulk.tsx";
 import { optionsOfCol } from "./change.ts";
@@ -54,6 +55,8 @@ type Props<R> = {
   roll?: (rows: R[]) => ReactNode;
   /** a line as a card: on a phone, and on a wide screen for a list with `layouts` */
   card: (r: R, rank: number) => ReactNode;
+  /** the grey shape of a card while the list is read; without it, a name over its small line */
+  soon?: ReactNode;
   /** what stands after the last card, such as a tile that adds one */
   after?: ReactNode;
   /** with cells: the place in the page's head where the controls stand, and the page's filter pills there */
@@ -89,6 +92,7 @@ const nearEnd = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientH
 export function BigTable<R>(p: Props<R>) {
   const { K, T } = p,
     now = T.look(),
+    wait = now.wait || !!p.wait,
     phone = usePhone(),
     box = useRef<HTMLElement>(null),
     { foc, tick } = T.state;
@@ -164,11 +168,13 @@ export function BigTable<R>(p: Props<R>) {
           {...p}
           now={now}
           phone={phone}
-          cards={<Cards {...p} now={now} wide={!phone} />}
-          waiting={now.wait || !!p.wait}
+          cards={
+            wait ? <Soon list={T.spec.id} soon={p.soon} wide={!phone} /> : <Cards {...p} now={now} wide={!phone} />
+          }
+          waiting={wait}
         />
-      ) : now.wait || p.wait ? (
-        <Waiting />
+      ) : wait ? (
+        <Waiting label="Reading the list" lines={8} height={44} of="person" />
       ) : !now.rows.length ? (
         (p.none ?? (
           <EmptyState
@@ -188,15 +194,31 @@ export function BigTable<R>(p: Props<R>) {
   );
 }
 
-/** the shape of the lines while the first ones are read */
-const Waiting = () => (
-  <div className="ms-twait" role="status" aria-label="Reading the list">
-    {Array.from({ length: 8 }, (_, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
-      <Skeleton key={i} index={i} height={20} />
-    ))}
-  </div>
-);
+/** the cards while they are read: as many as the last time, as high as they were */
+function Soon({ list, soon, wide }: { list: string; soon?: ReactNode; wide: boolean }) {
+  const was = shapeOf(list),
+    light = useLight();
+  return (
+    <ul className={wide ? "mt-grid" : "ms-tcards"} aria-hidden="true" style={light}>
+      {Array.from({ length: Math.max(1, Math.min(was?.lines ?? 6, 12)) }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: grey cards, all the same
+        <li key={i} className={soon ? "" : "mt-plain"} style={{ minHeight: was?.high }}>
+          {/* where the box to tick comes */}
+          {wide ? null : <Spot size={20} />}
+          {soon ?? (
+            <span className="wt-line">
+              <Spot round />
+              <span>
+                <Bar i={i} />
+                <Bar i={i * 3 + 1} />
+              </span>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** the card of a column's head */
 const word = (say: string | undefined, title: string, line?: string): Record<`data-${string}`, string> =>

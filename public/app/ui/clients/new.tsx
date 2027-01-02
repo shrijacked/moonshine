@@ -8,6 +8,7 @@ import { Button } from "../../_kit/react/button.tsx";
 import { useAskClose } from "../../_kit/react/lose.tsx";
 import { Window } from "../../_kit/react/window.tsx";
 import { match, read } from "./address.ts";
+import { keepShape, shapeOf } from "../shape.ts";
 import { open, reload, S } from "./list.ts";
 
 const URL = "/api/v3/crm/company";
@@ -21,9 +22,13 @@ const ask = () => {
   return can;
 };
 export function useCompany() {
-  const [yes, setYes] = useState(false);
+  /* the button stands at once where it stood the last time */
+  const [yes, setYes] = useState(() => !!shapeOf("client-new")?.lines);
   useEffect(() => {
-    ask().then(setYes);
+    ask().then(can => {
+      setYes(can);
+      keepShape("client-new", { lines: Number(can) });
+    });
   }, []);
   return yes;
 }

@@ -3,6 +3,7 @@
    the list of clients shares with it is in parts.css. */
 /* the page is the facts at the left and the parts at the right, under a bar of its own */
 .cl-page {
+  --px: 20px;
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -14,7 +15,8 @@
   gap: 8px;
   height: 52px;
   min-height: 52px;
-  padding: 0 24px 0 16px;
+  /* the arrow of the way back stands on the page's edge, over the name */
+  padding: 0 24px 0 calc(var(--px) - 13px);
   border-bottom: 1px solid var(--line);
 }
 .cl-end {
@@ -54,7 +56,7 @@
 .cl-who,
 .cl-acts,
 .cl-id dl {
-  padding-inline: 18px;
+  padding-inline: var(--px);
 }
 .cl-who {
   display: flex;
@@ -84,8 +86,8 @@
 .cl-acts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-  margin: 14px 0 12px;
+  gap: 8px;
+  margin: 12px 0;
 }
 .cl-acts button {
   justify-content: center;
@@ -150,13 +152,18 @@
   font-size: 14px;
   font-weight: 580;
 }
+/* the words of a quiet button end on the edge, the ground of its hover past it */
 .cl-h > span {
   margin-left: auto;
   align-self: center;
 }
+.cl-h > span:has(> .astryx-button:last-child:not(.white)) {
+  margin-right: -10px;
+}
 .cl-go {
   display: block;
   width: calc(100% + 16px);
+  max-width: none;
   height: auto;
   margin: 0 -8px;
   padding: 0 8px;
@@ -452,14 +459,17 @@
   font-weight: 520;
 }
 
-.cl-stack,
-.cl-wait {
+.cl-stack {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
 }
-.cl-wait {
-  gap: 12px;
+/* the page while its client is read */
+.cl-id.grey .cl-co {
+  background: var(--soft);
+}
+.cl-acts .wt-spot {
+  border-radius: 99px;
 }
 .cl-foot {
   display: flex;
@@ -682,10 +692,17 @@
   .cl-top.ms-head {
     flex-wrap: wrap;
     height: auto;
-    padding: 8px 12px;
+    padding-block: 8px;
+    padding-right: var(--px);
+  }
+  .cl-page {
+    --px: 16px;
+  }
+  .cl-tabs {
+    padding: 0 6px;
   }
   .cl-bd {
-    padding: 14px 14px 90px;
+    padding: 16px 16px 34px;
   }
 }
 

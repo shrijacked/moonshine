@@ -3,7 +3,7 @@
    checks the secret: the seed's people-search tick had none. Contract: server/connectors/contracts/scheduled-jobs.ts,
    guide docs/connectors/scheduled-jobs.md.
 
-   create({ env }) answers the connector:
+   create({ env, key }) answers the connector:
      start({ jobs, run })   keeps the jobs a call may start and the job function run(name) -> { running: [names] }
      stop()                 no job starts any more (a call answers 503) -> { stopped: true }
      connect.test({ key? }) { state: "connected" } when the secret (the key typed, else SCHEDULE_SECRET) has 16
@@ -61,8 +61,8 @@ function sameSecret(got: string, want: string) {
   return timingSafeEqual(a, b);
 }
 
-export default function create({ env = process.env }: Given = {}) {
-  let typed: string | null = null;
+export default function create({ env = process.env, key = null }: Given = {}) {
+  let typed: string | null = typeof key === "string" && key.trim() ? key.trim() : null;
   let jobs: Set<string> | null = null; /* null: not started or stopped */
   let run: JobFn | null = null;
   const running = new Set();

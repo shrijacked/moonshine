@@ -25,6 +25,8 @@ import { prepareTables } from "./app/crm-copy/schema.ts";
 import { loadSettings, settingsFile, SettingsError } from "./settings/load.ts";
 import { currentConnectors, connectWindowFile } from "./connectors/registry.ts";
 import { applyChoices } from "./app/usecases/connections/connector-choice.ts";
+import { ensureState } from "./app/crm-copy/schema.ts";
+import { migrateProviderKeys } from "./app/usecases/connections/migrate-provider-keys.ts";
 import { ConnectorLoadError } from "./connectors/errors.ts";
 import { up as applyDatabaseSteps, MigrationError } from "./app/migrations/runner.ts";
 import { useSignIn } from "./app/identity/signin.ts";
@@ -59,11 +61,20 @@ let connectors: import("./connectors/registry.ts").LoadedMap;
 const MAY_JOIN = invitationCheck(appDb, { announce: false });
 try {
   settings = loadSettings();
-  // The services picked on Connections win over the file's; --check speaks of the file alone.
-  if (!CHECK_ONLY) await applyChoices(settings, appDb.configured ? appDb : null);
-  // The invitation check of the local sign-in (server/app/identity/invitations.ts): a pending member row of the e-mail.
-  // The connectors share the app's pool (the timer keeps its lease in app_state through it).
-  connectors = await currentConnectors(settings, { mayJoin: MAY_JOIN, sendReset, db: appDb.configured ? appDb : null });
+  if (CHECK_ONLY) {
+    // --check speaks of the file alone, and does not copy keys.
+    connectors = await currentConnectors(settings, {
+      mayJoin: MAY_JOIN,
+      sendReset,
+      db: appDb.configured ? appDb : null
+    });
+    if (!LISTEN.wide) console.log(narrowLine(LISTEN));
+    for (const c of Object.values(connectors)) console.log(`connector ${c.kind}/${c.name} loaded: ${c.label}`);
+    console.log(
+      `${Object.keys(connectors).length} connectors loaded from ${path.relative(process.cwd(), settingsFile()) || settingsFile()}`
+    );
+    process.exit(0);
+  }
 } catch (e) {
   if (e instanceof SettingsError || e instanceof ConnectorLoadError) {
     console.log(e.message);
@@ -72,19 +83,10 @@ try {
   throw e;
 }
 /* One line per kind at every start, as --check prints them: the kind, the connector's name and its label (never a key, never an
-   address). With --check the listening line comes first, as before. */
+   address). */
 const connectorLines = () => {
   for (const c of Object.values(connectors)) console.log(`connector ${c.kind}/${c.name} loaded: ${c.label}`);
 };
-if (!CHECK_ONLY) connectorLines();
-if (CHECK_ONLY) {
-  if (!LISTEN.wide) console.log(narrowLine(LISTEN));
-  connectorLines();
-  console.log(
-    `${Object.keys(connectors).length} connectors loaded from ${path.relative(process.cwd(), settingsFile()) || settingsFile()}`
-  );
-  process.exit(0);
-}
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DIST = path.join(ROOT, "dist");
@@ -131,6 +133,28 @@ if (env.DATABASE_URL) {
     process.exit(1);
   }
 }
+if (appDb.configured) {
+  try {
+    await ensureState(appDb);
+    await migrateProviderKeys(appDb);
+  } catch (e) {
+    console.error(`migrate-provider-keys: ${String(e instanceof Error ? e.message : e).split("\n")[0]}`);
+  }
+}
+try {
+  // The services picked on Connections win over the file's.
+  await applyChoices(settings, appDb.configured ? appDb : null);
+  // The invitation check of the local sign-in (server/app/identity/invitations.ts): a pending member row of the e-mail.
+  // The connectors share the app's pool (the timer keeps its lease in app_state through it).
+  connectors = await currentConnectors(settings, { mayJoin: MAY_JOIN, sendReset, db: appDb.configured ? appDb : null });
+} catch (e) {
+  if (e instanceof SettingsError || e instanceof ConnectorLoadError) {
+    console.log(e.message);
+    process.exit(1);
+  }
+  throw e;
+}
+connectorLines();
 /* Hardening round 3: the setup code of a network start, now that the table of the accounts exists. */
 if (!CHECK_ONLY) await MAY_JOIN.announce();
 /* The identity of every request: a session of the sign-in connector of the settings (server/app/identity). The test

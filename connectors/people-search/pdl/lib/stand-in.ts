@@ -140,11 +140,13 @@ export function answer(
 export function serve({
   records,
   key,
-  force = null
+  force = null,
+  reset = null
 }: {
   records: JsonObject[];
   key: string;
   force?: number | null;
+  reset?: string | null;
 }): Promise<{ base: string; seen: Seen[]; close: () => Promise<void> }> {
   const seen: Seen[] = [];
   const server = http.createServer((req, res) => {
@@ -166,7 +168,9 @@ export function serve({
         : force
           ? { status: force, json: REFUSALS[force] ?? { status: force } }
           : answer(records, { method: req.method, path, query: Object.fromEntries(url.searchParams), body });
-      res.writeHead(out.status, { "content-type": "application/json" });
+      const headers: { [name: string]: string } = { "content-type": "application/json" };
+      if (force === 429 && reset) headers["x-ratelimit-reset"] = reset;
+      res.writeHead(out.status, headers);
       res.end(JSON.stringify(out.json));
     });
   });

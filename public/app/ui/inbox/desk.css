@@ -28,12 +28,18 @@
   flex: 1;
 }
 
+/* the two edges of the list: its title, turns, search, channels, days and people all start and end on them */
+.ib-list {
+  --x: 24px;
+  --xr: 16px;
+}
 /* head, turns */
 .ib-list .ms-head {
   flex: none;
   flex-wrap: nowrap;
   min-height: 50px;
-  padding: 8px 12px 0 20px;
+  /* the picture of the last button ends on the edge, not the button's empty side */
+  padding: 13px calc(var(--xr) - 8px) 6px var(--x);
 }
 .ib-list .ms-head h1 {
   font-size: 19px;
@@ -45,14 +51,14 @@
 }
 .ib-turns {
   flex: none;
-  padding: 0 12px;
+  padding: 0 8px 0 calc(var(--x) - 10px);
 }
 
 /* the search */
 .ib-s {
   position: relative;
   flex: none;
-  padding: 12px 18px 2px;
+  padding: 12px var(--xr) 0 var(--x);
 }
 .ib-box {
   display: flex;
@@ -166,7 +172,7 @@
   display: flex;
   flex: none;
   gap: 4px;
-  padding: 9px 18px 12px;
+  padding: 12px var(--xr) 12px var(--x);
   border-bottom: 1px solid var(--line);
 }
 .ib-ch {
@@ -276,7 +282,7 @@
   align-items: center;
   gap: 7px;
   height: 30px;
-  padding: 6px 12px 0;
+  padding: 6px calc(var(--xr) - 8px) 0 calc(var(--x) - 8px);
   background: #fff;
   color: var(--g1);
   font-size: 12.5px;
@@ -292,7 +298,7 @@
   width: 100%;
   height: auto;
   min-height: 0;
-  padding: 10px 11px 10px 12px;
+  padding: 10px calc(var(--xr) - 8px) 10px calc(var(--x) - 8px);
   border-radius: 13px;
   text-align: left;
   /* a long list draws what is in sight */
@@ -432,26 +438,25 @@
   }
   .ib-cb {
     gap: 3px;
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-  .ib-s {
-    padding-right: 12px;
-    padding-left: 12px;
+    padding-right: 0;
   }
 }
 @media (max-width: 760px) {
   /* the app's own strip says the title here: the control of the head stands at the end of the turns */
   .ib-list {
+    --x: 16px;
+    --xr: 16px;
     position: relative;
   }
   .ib-list .ms-head {
     position: absolute;
     z-index: 3;
-    top: 1px;
+    top: 0;
     right: 0;
-    min-height: 40px;
-    padding: 4px 8px 0;
+    height: 40px;
+    min-height: 0;
+    padding: 3px 8px 4px;
+    border-bottom: 1px solid var(--line);
   }
   .ib-list .ms-said {
     display: none;
@@ -465,8 +470,10 @@
     padding: 0;
     overflow: visible;
   }
-  .ib-turns {
-    padding-right: 44px;
+  /* the turns end before the pencil; a row too long for the rest fades out beside it */
+  .ib-list .ib-turns {
+    margin-right: 44px;
+    padding-right: 0;
   }
   .ib-page {
     display: flex;
@@ -483,20 +490,24 @@
   .ib-page:not(.one) .ib-conv {
     display: none;
   }
+  body:has(.ib-page.one) .app .main {
+    height: 100%;
+  }
 }
 
-/* the title and the turns start on the one left edge of the app's pages */
-@media (min-width: 761px) {
-  .ib-list .ms-head {
-    padding-left: 24px;
+/* on a narrow phone the five turns stand closer, so the last is whole beside the pencil */
+@media (max-width: 380px) {
+  .ib-list .ib-turns {
+    gap: 0;
   }
-  .ib-turns {
-    padding-left: 14px;
+  .ib-list .ib-turns {
+    padding-left: calc(var(--x) - 6px);
   }
-  .ib-s {
-    padding-inline: 24px 12px;
+  .ib-list .ib-turns button {
+    padding-inline: 6px;
   }
 }
+
 /* the narrower list keeps its five turns whole on one line: they stand closer, their words on the same left edge */
 @media (min-width: 761px) and (max-width: 1330px) {
   .ib-turns {

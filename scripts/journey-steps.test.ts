@@ -93,8 +93,11 @@ test("journeys/steps.json is up to date with docs/JOURNEYS.md", {
 });
 
 test("the passing list: each journey has its spec file, a range and step words", async () => {
-  const { passingList } = await import("../journeys/run.ts");
+  const { passingList, passingSeams } = await import("../journeys/run.ts");
   const list = passingList();
+  const seams = passingSeams();
+  assert.ok(seams.length > 0, "journeys/passing.json lists no seam");
+  for (const file of seams) assert.ok(existsSync(file), `no ${path.relative(ROOT, file)}`);
   assert.ok(list.length > 0, "journeys/passing.json lists no journey");
   const source = readJourneySource();
   assert.ok(source);

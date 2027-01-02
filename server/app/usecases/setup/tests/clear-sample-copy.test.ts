@@ -243,7 +243,8 @@ test("a failure half-way: every table is as it was, and the sample's services st
   /** the last statement is the one that fails, whichever it is */
   let asked = 0,
     failAt = Infinity;
-  const failing: Pick<Database, "transaction"> = {
+  const failing: Pick<Database, "transaction" | "query"> = {
+    query: (text, params) => db.query(text, params),
     transaction: fn =>
       db.transaction(tx =>
         fn({

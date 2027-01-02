@@ -1162,6 +1162,7 @@
   background: var(--soft);
 }
 .o01hm-all .lk i {
+  flex: none;
   width: 9px;
   height: 9px;
   border-radius: 3px;
@@ -1545,8 +1546,9 @@
   .o01hm-all .sc7 {
     padding: 4px 3px;
   }
+  /* six names in a phone's width: the longest, "Interviewed", keeps a space before the line of the next */
   .o01hm-all .sc7 span {
-    font-size: 10.5px;
+    font-size: 10px;
     letter-spacing: -0.03em;
   }
   .o01hm-all .sc7 .v small {
@@ -3686,4 +3688,15 @@
 }
 .o01hm-all .kd9 .on small {
   color: inherit;
+}
+/* the narrowest phones: the clients keep one line and the six names stand apart */
+@container (max-width: 340px) {
+  .o01hm-all .funnel .lk button {
+    padding: 0 4px;
+    gap: 4px;
+    font-size: 10.25px;
+  }
+  .o01hm-all .funnel .sc7 span {
+    font-size: 9px;
+  }
 }

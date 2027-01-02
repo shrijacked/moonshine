@@ -46,9 +46,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  /* the title stands 16 px down and what follows starts at 50, on every page */
-  min-height: 50px;
-  padding: 8px var(--pad) 0;
+  /* the title stands 16 px down, and what follows starts 16 px under the controls, on every page */
+  min-height: 60px;
+  padding: 13px var(--pad) 16px;
+}
+/* the head has made the room over the page */
+.ms-head + .ms-page {
+  padding-top: 0;
 }
 .ms-said {
   display: flex;
@@ -66,6 +70,16 @@
 :where(.ms-said) p {
   font-size: 12.5px;
   color: var(--g2);
+}
+/* the figure beside a page's title is grey, in the head and in the phone's bar (shell/phone.tsx) */
+.ms-n {
+  margin-left: 4px;
+  font-weight: 430;
+  color: var(--g2);
+}
+/* one size on every page */
+.ms-head .ms-n {
+  font-size: 14px;
 }
 .ms-up {
   display: inline-flex;
@@ -118,9 +132,20 @@
   padding: 44px var(--pad);
   text-align: center;
 }
-.ms-first h1 {
+.ms-first > :is(h1, h2) {
   font: 610 19px / 26px var(--font);
   letter-spacing: -0.031em;
+}
+/* in the place of a list under the page's own head: it takes the rest of the page, its words in the middle */
+.ms-screen:has(> .ms-page > .ms-screen > .ms-first) {
+  display: flex;
+  flex-direction: column;
+}
+.ms-page:has(> .ms-screen > .ms-first) {
+  flex: 1;
+}
+:where(.ms-page) .ms-first {
+  min-height: 100%;
 }
 :where(.ms-first) > p {
   max-width: 46ch;
@@ -138,13 +163,18 @@
   margin-top: 14px;
   text-align: left;
 }
+/* the heading of a card under it stays smaller than the page's own */
+.ms-first > .astryx-card .ms-h h2 {
+  font-size: 14px;
+  line-height: 20px;
+}
 
 /* a section: its heading, a few words beside it, what can be done at the end of the line */
 .ms-h {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
+  gap: 4px 8px;
   margin-bottom: 8px;
 }
 :where(.ms-h) > .ms-end {
@@ -333,13 +363,21 @@
 }
 
 @media (max-width: 760px) {
-  /* the end of the page stays clear of the bottom bar */
   .ms-page {
-    padding: 14px 16px calc(var(--o01bb-h) + 24px);
+    padding: 14px 16px 24px;
   }
   .ms-head {
+    row-gap: 12px;
     min-height: 0;
-    padding: 10px 16px 6px;
+    padding: 4px 16px 12px; /* the edge of a button is drawn outside it: the top of the page would cut it */
+  }
+  /* the bar says all of it: no line of its own */
+  .ms-head:has(> .ms-said):not(:has(> .ms-bar, .ms-said > p)) {
+    padding-block: 0;
+  }
+  /* what is not said takes no line */
+  .ms-said {
+    display: contents;
   }
   /* the title and the way back stand in the phone's bar (shell/phone-top.ts): read aloud here, not drawn twice */
   .ms-head h1:not(:has(button, a, input, select, textarea, [contenteditable])) {
@@ -380,7 +418,7 @@
     padding-block: 0;
   }
   .ms-first {
-    padding: 32px 16px 110px;
+    padding: 32px 16px 54px;
   }
   .ms-figs {
     grid-template-columns: repeat(2, minmax(0, 1fr));

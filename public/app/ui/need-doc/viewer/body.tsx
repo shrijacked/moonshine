@@ -89,7 +89,12 @@ export function Body({ id, item, note, onTick, place, ready, onSound }: Props) {
       on = false;
     };
   }, [id, file, tries]);
-  if (bytes === "wait") return <Loading />;
+  if (bytes === "wait")
+    return (
+      <div className="ned-pages">
+        <Loading />
+      </div>
+    );
   if (bytes === "fail")
     return (
       <div className="ned-vm ned-verr">

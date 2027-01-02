@@ -41,7 +41,7 @@ A function throws `ConnectorError(code)` (`server/connectors/errors.ts`) with on
 
 ## The outside caller
 
-With `scheduled-jobs: caller` the app keeps no timer: a scheduler of yours starts each job. Set `SCHEDULE_SECRET` on the server, 16 characters or more. The scheduler then sends, for each job, `POST /api/schedule/<job>` with that secret in the header `x-schedule-secret`. The jobs are the names of `JOB_NAMES` in `server/app/schedule/index.ts`, for example `sequences`. Without the secret every call is refused, and no job runs.
+With `scheduled-jobs: caller` the app keeps no timer: a scheduler of yours starts each job. Set `SCHEDULE_SECRET` on the server, 16 characters or more. The scheduler then sends, for each job, `POST /api/schedule/<job>` with that secret in the header `x-schedule-secret`. The jobs are the names of `JOB_NAMES` in `server/app/schedule/index.ts`, for example `sequences`. Without the secret every call is refused, and no job runs. The default timer has no outside job door.
 
 ## Prove it
 

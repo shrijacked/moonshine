@@ -1,9 +1,4 @@
 /* Searches of every need (every.tsx): the name cell and the two values drawn by hand */
-.sx-ev-total {
-  margin-left: 8px;
-  font-weight: 430;
-  color: var(--g2);
-}
 .sx-ev-mark {
   display: grid;
   flex: none;

@@ -24,6 +24,19 @@ test("the owner a person wrote is the one the list shows, and the CRM's stays wh
   );
 });
 
+test("the lines that are here stay while the list is read again; only the first read, with none, is grey", () => {
+  const was = { rows: list.S.rows, phase: list.S.phase };
+  for (const phase of ["reading", "part", "ready"] as const) {
+    list.S.phase = phase;
+    assert.equal(list.firstRead(), false, phase);
+  }
+  Object.assign(list.S, { rows: [], phase: "reading" });
+  assert.equal(list.firstRead(), true);
+  list.S.phase = "off";
+  assert.equal(list.firstRead(), false, "a list that did not answer says so");
+  Object.assign(list.S, was);
+});
+
 test("the size and the year a person wrote have their columns", () => {
   const of = (id: string) =>
     T.cols()

@@ -7,6 +7,7 @@ import { Window } from "../../../_kit/react/window.tsx";
 import { AiSampleLine } from "../../ai-sample-line.ts";
 import { isForCall } from "../../for-call.ts";
 import { O01NEEDPAGE as P } from "../../screen-need.ts";
+import { Waiting } from "../../waiting.tsx";
 import { APPBRAND } from "../../words.ts";
 import { keepMine, onRedraft, redraftNow, replace } from "./redraft.ts";
 import "./suggest.css";
@@ -45,12 +46,11 @@ export function Redrafting({ K, n }: { K: App; n: Need }) {
   useEffect(() => onRedraft(again), []);
   const s = redraftNow();
   if (s.is === "off" || s.of !== n) return null;
+  if (s.is === "reads") return <Waiting label={`${APPBRAND.name} reads the job text again`} data-s-draft="reads" />;
   if (s.is !== "asks")
     return (
       <p className="nd-sg-quiet" role="status" data-s-draft={s.is}>
-        {s.is === "reads"
-          ? `${APPBRAND.name} reads the job text again`
-          : `${APPBRAND.name} could not read the job text now. Your criteria are unchanged.`}
+        {`${APPBRAND.name} could not read the job text now. Your criteria are unchanged.`}
       </p>
     );
   const m = P.data(K).model;

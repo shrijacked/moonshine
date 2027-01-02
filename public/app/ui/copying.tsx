@@ -7,6 +7,7 @@ import { Icon } from "../_kit/react/kit.tsx";
 import type { listCopy } from "./list-empty.ts";
 import { SaidLine } from "./missing.tsx";
 import "./copying.css";
+import { WaitingWord } from "./waiting.tsx";
 
 export type CopyOf = ReturnType<typeof listCopy>;
 const dayHour = (iso: string) =>
@@ -18,7 +19,13 @@ const dayHour = (iso: string) =>
  * @param tip what else there is to know; without it, the day and the hour of the copy
  */
 export function CopyAge({ list, rows, tip }: { list: CopyOf; rows?: number; tip?: string }) {
-  const { words, at, copy, busy } = list.head(rows);
+  const { words, at, copy, busy, reading } = list.head(rows);
+  if (reading)
+    return (
+      <span className="copy-age">
+        <WaitingWord label={words} />
+      </span>
+    );
   if (!words && !copy) return null;
   return (
     <span className="copy-age" data-copy-age="">

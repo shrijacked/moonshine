@@ -6,6 +6,7 @@ import { hueOf } from "../../_kit/mark.ts";
 import { Button, Hit } from "../../_kit/react/button.tsx";
 import { Face, Icon } from "../../_kit/react/kit.tsx";
 import { Menu, Popup } from "../../_kit/react/popup.tsx";
+import { useLines } from "../shape.ts";
 import { LeftCrm } from "../table/cells.tsx";
 import { short } from "./days.ts";
 import { again, LIST, pickTab } from "./page.ts";
@@ -136,6 +137,7 @@ export function Rail({ v, team }: { v: Visit; team(): void }) {
       ],
       ["database", "CRM", <Crm key="c" number={c.crmNumber} />]
     ];
+  useLines("client-facts", facts.filter(f => f[2]).length, 6);
   return (
     <aside className="cl-id" data-hue={hueOf(c.name)} aria-label="About the client" data-cl2-card="about">
       <div className="cl-co" />

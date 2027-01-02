@@ -481,10 +481,24 @@
 .ib-beside .ib-mg {
   max-width: 92%;
 }
-.ib-wait {
-  display: grid;
-  gap: 8px;
-  padding: 16px 24px;
+/* the grey shape of the conversation (inbox.tsx) */
+.ib-mg.ib-grey:first-child {
+  margin-top: auto;
+}
+.ib-mg.ib-grey + .ib-grey {
+  margin-top: 18px;
+}
+.ib-cp.ib-grey {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 99px;
+  padding: 12px 15px;
+}
+.ib-mg.ib-grey .ib-bub {
+  width: 100%;
+  margin: 0;
+  background: var(--soft);
 }
 
 /* a narrow conversation: the need and the holder keep their sign, and the box its icons */

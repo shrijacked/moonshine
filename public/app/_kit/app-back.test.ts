@@ -13,7 +13,12 @@ document.body.innerHTML = '<div id="app"></div>';
 const Blank = () => null;
 shared.SCREENS = {
   "o01-home": { title: "Home", states: [["loaded", "Dashboard"]], view: async () => ({ default: Blank }) },
-  "o01-needs": { title: "Needs", states: [["loaded", "Cards"]], view: async () => ({ default: Blank }) }
+  "o01-needs": { title: "Needs", states: [["loaded", "Cards"]], view: async () => ({ default: Blank }) },
+  "o01-every-search": {
+    title: "Searches",
+    states: [["loaded", "Every search"]],
+    view: async () => ({ default: Blank })
+  }
 };
 startKit();
 const pop = () => window.dispatchEvent(new window.PopStateEvent("popstate"));
@@ -70,6 +75,19 @@ test("Back to an old page name goes to the page that stands there now, not to Ho
   APP.go("o01-home");
   Object.assign(shared, { O01: () => ({ needs: [], searches: [], open: null }) });
   history.replaceState(null, "", "/app/ui/index.html?view=o01-searches&nostore=1");
+  pop();
+  /* with no need, the old Searches of a need is the Searches page, which says how a search starts */
+  assert.equal(APP.S.view, "o01-every-search");
+});
+
+test("a panel that took another's place and closes at once takes one step back, not two", async t => {
+  APP.go("o01-needs");
+  const back = t.mock.method(history, "back", () => {});
+  cover(() => {})();
+  cover(() => {})();
+  await new Promise(done => setTimeout(done));
+  assert.equal(back.mock.callCount(), 1);
+  history.replaceState(null, "");
   pop();
   assert.equal(APP.S.view, "o01-needs");
 });

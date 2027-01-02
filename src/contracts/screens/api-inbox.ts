@@ -5,7 +5,6 @@ import {
   isoTimeSchema,
   filledTextSchema,
   sampleSchema,
-  stageSchema,
   sendModeSchema,
   roleSchema,
   SOURCE_KINDS,
@@ -95,8 +94,8 @@ export const inboxItemSchema = z.discriminatedUnion("kind", [
       meaning: z.string().nullable(),
       waiting: z.boolean(),
       contact: contactStateSchema,
-      /** The person has no open need with a stage row yet: the row reads "no match yet". */
-      noMatchYet: z.boolean(),
+      /** The person sits on no open need in the documents the screens save. Null when those documents cannot be read. */
+      noMatchYet: z.boolean().nullable(),
       noteCount: z.number().int().nonnegative(),
       sample: sampleSchema
     })
@@ -157,11 +156,14 @@ const draftRowSchema = z
   })
   .strict();
 
+/** The live stage name of a person in a need. A firm may rename the six stages in its settings. */
+export const liveStageSchema = filledTextSchema;
+
 const stageRowSchema = z
-  .object({ needId: idSchema, needTitle: z.string(), stage: stageSchema, memberId: idSchema })
+  .object({ needId: idSchema, needTitle: z.string(), stage: liveStageSchema, memberId: idSchema })
   .strict();
 
-/** The open thread: every message of it, the colleagues' messages to the same person, notes, stage, draft. */
+/** The open thread: every message of it, the colleagues' messages to the same person, notes, live stages, draft. */
 export const openThreadSchema = z
   .object({
     threadId: idSchema,
@@ -178,7 +180,8 @@ export const openThreadSchema = z
     colleagueMessages: z.array(messageRowSchema),
     contact: contactStateSchema,
     notes: z.array(noteRowSchema),
-    stages: z.array(stageRowSchema),
+    /** Null when the need or people documents cannot be read. */
+    stages: z.array(stageRowSchema).nullable(),
     draft: draftRowSchema.nullable(),
     sample: sampleSchema
   })

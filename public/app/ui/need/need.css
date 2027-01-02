@@ -101,6 +101,7 @@
   display: grid;
   gap: 4px;
   width: 56px;
+  text-align: right;
 }
 .nd-read i.bad {
   background: linear-gradient(90deg, var(--bad) calc(var(--v) * 100%), var(--s0) 0);

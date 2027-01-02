@@ -22,6 +22,7 @@ process.env.APP_RENIDLY_KEY_FILE = new URL("./no-such-renidly-key-file", import.
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const PDL = path.join(here, "../../../../connectors/people-search/pdl/lib");
 const { mapPerson, routes } = await import(pathToFileURL(path.join(here, "people-search.ts")).href);
 const { ApiError } = await import(pathToFileURL(path.join(here, "../../router.ts")).href);
 
@@ -391,7 +392,7 @@ async function driveRoute(answer, status = 200) {
 /* P7 changed: it was "still at most 5 people". */
 
 /* Invented values only. */
-const { buildQuery: bq5, FIELD_MAP } = await import(pathToFileURL(path.join(here, "people-search.ts")).href);
+const { buildQuery: bq5, FIELD_MAP } = await import(pathToFileURL(path.join(PDL, "query-api.ts")).href);
 const LEGACY_QUERY = {
   "bool": {
     "must": [
@@ -539,7 +540,7 @@ test("V3 a range sends both ends: years of experience and years in the current c
 
 const vm = (await import("node:vm")).default;
 const { readFileSync } = await import("node:fs");
-const R6 = await import(pathToFileURL(path.join(here, "people-search.ts")).href);
+const R6 = await import(pathToFileURL(path.join(PDL, "query-api.ts")).href);
 const LISTS = (() => {
   const ctx: { window: { O01LISTS?: { [id: string]: { values: { v: unknown }[] } } } } = { window: {} };
   vm.createContext(ctx);
@@ -975,9 +976,10 @@ const B9 = {
   yearsMin: null
 };
 const STUDY: { categories: { [name: string]: string[] } } = JSON.parse(
-  readFileSync(path.join(here, "study-categories.json"), "utf8")
+  readFileSync(path.join(PDL, "study-categories.json"), "utf8")
 );
-const DEGREE = JSON.parse(readFileSync(path.join(here, "degree-levels.json"), "utf8"));
+const DEGREE = JSON.parse(readFileSync(path.join(PDL, "degree-levels.json"), "utf8"));
+const src = ["build-query.ts", "query-fields.ts"].map(f => readFileSync(path.join(PDL, f), "utf8")).join("");
 test("Z1 with fields, each title form is a phrase on job_title.text, the forms as alternatives; a left-out title is the same in must_not; no title wildcard", () => {
   const q = R6.buildQuery({
     ...B9,
@@ -1059,8 +1061,7 @@ test("Z7 a request without fields builds exactly the old query (titles, companie
   });
 });
 test("Z4 the degree levels are read from degree-levels.json at run time; no degree value is copied into the route", () => {
-  assert.deepEqual(R6.degreeLevels(), JSON.parse(readFileSync(path.join(here, "degree-levels.json"), "utf8")).levels);
-  const src = readFileSync(path.join(here, "people-search.ts"), "utf8");
+  assert.deepEqual(R6.degreeLevels(), JSON.parse(readFileSync(path.join(PDL, "degree-levels.json"), "utf8")).levels);
   for (const v of Object.values(DEGREE.levels).flat().slice(0, 40))
     assert.ok(!src.includes(JSON.stringify(v)), "the route source holds no degree value: " + v);
 });
@@ -1145,7 +1146,6 @@ test("Z5 a company or past company is its exact name or the name followed by mor
 });
 test("Z3 the study categories are read from study-categories.json; no study value is copied into the route", () => {
   assert.deepEqual(R6.STUDY_CATEGORIES, STUDY.categories);
-  const src = readFileSync(path.join(here, "people-search.ts"), "utf8");
   /* a copy is a run of a category's values; a single word may also be a vendor industry (for example "telecommunications" in VENDOR_VALUES) */
   for (const [name, vals] of Object.entries(STUDY.categories))
     if (vals.length >= 2)

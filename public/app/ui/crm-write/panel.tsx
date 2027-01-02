@@ -14,6 +14,7 @@ import { APP } from "../../_kit/app.ts";
 import * as W from "../crm-write.ts";
 import type { Fld } from "../crm-write.ts";
 import { one } from "../dom.ts";
+import { Waiting, WaitingWord } from "../waiting.tsx";
 import { APPBRAND, APPSERVICE, plural } from "../words.ts";
 import "./panel.css";
 
@@ -364,7 +365,7 @@ function Fields() {
         ) : null}
       </>
     );
-  if (!S.server) return <p>Reading what the CRM takes</p>;
+  if (!S.server) return <Waiting label="Reading what the CRM takes" lines={6} />;
   const roles = S.F.filter(f => f.role),
     background = lines(["skills", "band", "training", "langs", "diplomas", "expert", "activity", "tools"]);
   return (
@@ -410,17 +411,19 @@ function Foot() {
       <Meta />
       <hr />
       <small data-bw-nothing="">
-        {writing
-          ? `Writing ${plural(n, "field")}. Keep this page open.`
-          : !S.server
-            ? "Reading the server"
-            : !W.enabled()
-              ? "Writing is switched off"
-              : W.missingNeed()
-                ? "Write the text of the note first"
-                : W.nameless()
-                  ? "Send the first or the last name: a record has a name."
-                  : "Nothing is written before you click."}
+        {writing ? (
+          `Writing ${plural(n, "field")}. Keep this page open.`
+        ) : !S.server ? (
+          <WaitingWord label="Reading the server" />
+        ) : !W.enabled() ? (
+          "Writing is switched off"
+        ) : W.missingNeed() ? (
+          "Write the text of the note first"
+        ) : W.nameless() ? (
+          "Send the first or the last name: a record has a name."
+        ) : (
+          "Nothing is written before you click."
+        )}
       </small>
       <span className="ms-end">
         <Button variant="secondary" label="Cancel" isDisabled={writing} data-bw-close="" onClick={W.close} />

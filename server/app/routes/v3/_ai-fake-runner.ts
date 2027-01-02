@@ -44,13 +44,26 @@ export const SEARCH_STEP = "write-keywords";
 export const CORE_CHECK_STEP = "check-keywords";
 
 // a held timer: the test waits on this answer, and askStep's own time limit is unref'd, so nothing else keeps node running
-const wait = (ms: number) => new Promise(ok => setTimeout(ok, ms));
+const stopped = () => Object.assign(new Error("the AI step was stopped"), { code: "unavailable" });
 
-async function answer(fake: Fake, step: string, input: Seen["input"]) {
+async function waitOrStop(ms: number, signal?: AbortSignal) {
+  if (signal?.aborted) throw stopped();
+  await new Promise<void>((ok, fail) => {
+    const timer = setTimeout(ok, ms);
+    const halt = () => {
+      clearTimeout(timer);
+      fail(stopped());
+    };
+    signal?.addEventListener("abort", halt, { once: true });
+  });
+}
+
+async function answer(fake: Fake, step: string, input: Seen["input"], signal?: AbortSignal) {
+  if (signal?.aborted) throw stopped();
   const seen: Seen = { step, input, body: { input } };
   fake.seen.push(seen);
   const r = (await fake.reply(seen)) ?? {};
-  if (r.delayMs) await wait(r.delayMs);
+  if (r.delayMs) await waitOrStop(r.delayMs, signal);
   if (r.throws) throw r.throws;
   if ("output" in r) return { output: r.output, sample: r.sample === true };
   const status = r.status ?? 200;
@@ -90,7 +103,7 @@ export async function startFake() {
 
 /** Put the fake in place of the step runner (again). */
 export function useFake(fake: Fake) {
-  useStepRunner((step, input) => answer(fake, step, input));
+  useStepRunner((step, input, signal) => answer(fake, step, input, signal));
 }
 
 /** The calls of one step. */

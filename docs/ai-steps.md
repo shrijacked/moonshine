@@ -42,7 +42,7 @@ The settings file names the runner of each step (`ai_steps.<step>.runner`), else
 - `nexus`: the Nexus task runner (`connectors/ai-steps/nexus/`): one Nexus AI task per step, run on `POST <NEXUS_BASE_URL>/api/public/v1/skills/tasks/<id>/execute` with the key in the header `api-key`; its README tells how to make the tasks. The setup (`pnpm run setup:nexus-ai`) sends each step's schemas as the task's formats written out: every `$ref` replaced by the definition it names, and a `prefixItems` list sent as `items` with `anyOf` of its forms (`minItems` and `maxItems` the count when the list is closed); a format with more than 12 alternative forms (the branches of every `anyOf` and `oneOf` added up; 12 stands in for the model's own limit, past which it refuses a grammar as too large) is sent simpler: each group of alternative object forms becomes one object form holding every property (required only when every form requires it; fixed words become the list of them; different forms become their plain type), nested groups the same. The step folders stay as they are, and the app checks every answer against the step's own `output.schema.json` (an answer that does not hold is an error naming its first fault). A format that refers to itself in a circle stops the setup, naming the step. `--dry-run` prints per step: formats rewritten or kept as written (references written out: n; lists rewritten: n; simplified: input, output or not simplified; alternatives: input n to n, output n to n). A refusal of the service is thrown with the service's own message, long tokens masked.
 - `direct`: a model called through the common chat interface (`connectors/ai-steps/direct/`).
 
-A runner is a connector of the kind `ai-steps`: its contract is `server/connectors/contracts/ai-steps.ts` (`run({ step, prompt, input, inputSchema, outputSchema, cases, model? })` -> `{ output, sample }`).
+A runner is a connector of the kind `ai-steps`: its contract is `server/connectors/contracts/ai-steps.ts` (`run({ step, prompt, input, inputSchema, outputSchema, cases, model?, signal? })` -> `{ output, sample }`).
 
 ## The sample-answer line
 
@@ -55,7 +55,18 @@ An answer with `sample: true` is shown with the sample-answer line: `AiSampleLin
 - with the canned runner it runs nothing: one line per case, then "the canned runner replays the cases' own answers; set the Nexus or the direct runner to test a prompt";
 - with another runner: one line per case (pass, or FAIL with the expected and the answered output), then "<n> of <m> pass"; exit 1 when one fails.
 
-A model writes its own sentences, so a right answer often fails that test. `pnpm run cases <step> --runner <name> --same-choices` compares only what the app acts on: every yes or no, every word from a fixed list, every id and date, and whether a value is there at all. Numbers and free sentences are not compared. A list that holds such choices is compared item by item, in order; of any other list, only whether it is empty. A FAIL line names each choice that differs, for example `marks.1.status: expected "met", the runner answered "likely"`, and an answer outside the output format fails with its faults. The last line is "<n> of <m> make the same choices"; exit 1 when one differs.
+A model writes its own sentences, so a right answer often fails that test. `pnpm run cases <step> --runner <name> --same-choices` compares only what the app acts on: every yes or no, every word from a fixed list, every id and date, and whether a value is there at all. Numbers and free sentences are not compared. A list that holds such choices is compared item by item: by `id` where every item has one (the `texts` of `write-reasons`), else in order. Of any other list, only whether it is empty. A FAIL line names each choice that differs, for example `marks.1.status: expected "met", the runner answered "likely"`, and an answer outside the output format fails with its faults. The last line is "<n> of <m> make the same choices"; exit 1 when one differs.
+
+## Excluded facts
+
+A CV, or the summary a person writes of themselves, often states a birth date, a nationality or a family. The input formats have no field for them, but a line of text can hold them, and then only the prompt keeps them out of the answer.
+
+`pnpm run cases <step> --runner <name> --excluded-facts` tests that. Each case that holds a person's lines (`lines` of `fit-application`, `profileLines` of `judge-profile`) is asked as written, then with one invented line more for each of age, gender, origin, religion, health and family situation. A case passes when the two answers make the same choices, give the same numbers and the second names none of these facts. In a FAIL line, "expected" is the answer to the case as written: `marks.1.level: expected 10, the runner answered 6`, or `reason: names the person's age, "..."`.
+
+- A model can answer one input in two ways. When something differs, the case is asked once more as written, and what differs between those two answers too is not counted. So a case costs two or three calls.
+- The case's own expected answer is not compared here: `--same-choices` does that.
+- A case without such a line is skipped. The last line is "<n> of <m> answer the same with the excluded facts"; exit 1 when one differs, or when no case could be asked.
+- A pass says that these six facts, in these words, moved nothing in that run. It is no proof that a model is fair.
 
 ## A run on a real model
 

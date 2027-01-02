@@ -1,0 +1,77 @@
+/* The grey shape of what is being read (waiting.tsx). The light is one for the whole page: each bar shows its own part of it.
+   The grey is thin ink, so that a bar looks the same on white and on a grey card. */
+/* a line of text: as high as the line it stands for, with the bar in its middle */
+.wt-bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  max-width: 100%;
+  height: 1lh;
+}
+.wt-bar::before {
+  content: "";
+  flex: 1;
+  height: max(0.62em, 7px);
+  border-radius: 99px;
+}
+.wt-spot {
+  display: block;
+  flex: none;
+  border-radius: 9px;
+}
+.wt-spot.round {
+  border-radius: 50%;
+}
+.wt-bar::before,
+.wt-spot {
+  background: linear-gradient(100deg, #262b4012 36%, #262b4006 50%, #262b4012 64%) fixed;
+  background-size: 260% 100%;
+  /* it comes after a moment, so that an answer that is already on its way shows no grey at all */
+  animation:
+    wt-light 1.5s var(--wt-at, 0ms) linear infinite,
+    wt-rise 0.2s calc(var(--wt-wait, 120ms) + var(--turn, 0) * 28ms) backwards;
+}
+.wt-lines {
+  display: grid;
+  gap: 8px;
+}
+.wt-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wt-line > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.wt-word {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+/* in the place of another grey shape (live-screen.ts): nothing between the two */
+.wt-on {
+  --wt-wait: -1s;
+}
+@keyframes wt-light {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+@keyframes wt-rise {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-bar::before,
+  .wt-spot {
+    animation: wt-rise 0.01s var(--wt-wait, 120ms) backwards;
+    background: #262b4012;
+  }
+}

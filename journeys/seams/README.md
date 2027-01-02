@@ -6,3 +6,4 @@ A seam test checks a place where two parts meet (the CRM connector door, an AI s
 - Give it a range of record numbers: add `"crm-door": { "from": 2000000, "to": 2009999 }` under `"seams"` in journeys/ids.json, above every earlier range (ranges never overlap), then run `node journeys/lib/ids-check.ts`: it must print `0 duplicates`.
 - Name each step `<seam>#<number>` with its own words: `await step("crm-door#1", "reads one person through the door", async () => {...})`.
 - Run: `node journeys/run.ts journeys/seams/crm-door.spec.ts`, in the browser queue as journeys/specs/README.md says.
+- Once it passes whole, add its name to `"seams"` in journeys/passing.json: the public check runs only what that file names.

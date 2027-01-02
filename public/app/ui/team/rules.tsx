@@ -151,7 +151,7 @@ function Limits({ K, ms }: Props) {
               style={{ "--v": `${l.max}%` }}
             />
           ) : (
-            <i className="st-trk" style={{ "--v": `${Math.min(100, l.max)}%` }} />
+            <i className="st-trk" style={{ "--v": `${l.used}%` }} />
           )}
           <small>{l.most} sent today by the busiest member</small>
         </div>
@@ -247,7 +247,8 @@ function Clients({ K, ms }: Props) {
             key={n}
             label={n}
             icon={<ClientLogo K={K} name={n} size="xs" />}
-            color={hit.some(x => x.c === n) ? "red" : "gray"}
+            /* read, a name is words in one ink; while the list is changed, a box, red where a person of the open needs works */
+            color={on && hit.some(x => x.c === n) ? "red" : "gray"}
             data-tip={hit.some(x => x.c === n) ? "A person of the open needs works here" : undefined}
             onRemove={on ? () => change(list.filter(x => x !== n)) : undefined}
           />
@@ -265,11 +266,7 @@ function Clients({ K, ms }: Props) {
           )
         ) : null}
         {agency && !on ? (
-          <Token
-            label={`${agency} (your agency)`}
-            icon={<ClientLogo K={K} name={agency} size="xs" />}
-            color={hit.some(x => x.c === agency) ? "red" : "gray"}
-          />
+          <Token label={`${agency} (your agency)`} icon={<ClientLogo K={K} name={agency} size="xs" />} color="gray" />
         ) : null}
         {!list.length && !agency ? <small>No company on the list.</small> : null}
       </div>

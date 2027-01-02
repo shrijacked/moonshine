@@ -161,8 +161,11 @@ export function start() {
       if (!(el instanceof HTMLElement || el instanceof SVGElement)) return null; /* a chart's bar is an SVG <g> */
       return el;
     };
+    /* where nothing can hover, a press that comes as a mouse's leaves the pointer where it was: it would open the hint of whatever
+       comes under it next, and nothing would move away to close it */
+    const TAPS = matchMedia("(any-hover: none)");
     const over: ((e: PointerEvent) => void) & { next?: TipEl | null } = e => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" || TAPS.matches) return;
       const el = find(e.target);
       if (el === quiet) return;
       quiet = null;

@@ -8,6 +8,7 @@ import { Head } from "../../_kit/react/page.tsx";
 import { CREW } from "../screen-team.ts";
 import { Settings } from "../settings/shell.tsx";
 import { teamCalled } from "../shell/who.ts";
+import { WaitingCount } from "../waiting.tsx";
 import { APPWORDS } from "../words.ts";
 import { Invite } from "./invite.tsx";
 import { MemberPanel, Question } from "./member.tsx";
@@ -24,6 +25,7 @@ const Team: ScreenView = ({ K, state }) => {
     m = ui.sel == null ? null : ms[ui.sel],
     { name, lead } = CREW.head(K, ms),
     rules = ui.tab === "rules",
+    wait = CREW.isComing(),
     canInvite = !CREW.signedIn() || CREW.leads(),
     /* the place in the head where the table's controls stand */
     [slot, setSlot] = useState<HTMLDivElement | null>(null);
@@ -53,7 +55,7 @@ const Team: ScreenView = ({ K, state }) => {
                     {!name ? "Your team" : teamCalled(name)}
                   </span>{" "}
                   <small className="st-count" data-tm-total="">
-                    {ms.length}
+                    {wait ? <WaitingCount of="members" /> : ms.length}
                   </small>
                 </>
               }
@@ -62,7 +64,10 @@ const Team: ScreenView = ({ K, state }) => {
                 <>
                   {CREW.leads() ? <Rename K={K} name={name} /> : null}
                   <span className="st-sr">
-                    {[` ${ms.length === 1 ? "person" : "people"}`, lead ? `${APPWORDS.role("lead")} ${lead}` : ""]
+                    {[
+                      wait ? "" : ` ${ms.length === 1 ? "person" : "people"}`,
+                      lead ? `${APPWORDS.role("lead")} ${lead}` : ""
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>

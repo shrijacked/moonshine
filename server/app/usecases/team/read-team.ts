@@ -1,5 +1,6 @@
 /* Screen read `team` (My team): the team head, its members in force with industries, this week's figures,
-   accounts, pending state, last reminder and planned move, and the totals. ONE statement.
+   accounts, pending state, last reminder and planned move, and the totals. The identity of each member is
+   one statement. Open needs and interviews this week then come from the documents the screens save.
    Each member line also carries who may come in, for the Team screen's one list:
      invited       true while the row is an invitation nobody has signed up with (identity_kind local-pending);
      email         the account's e-mail (the sign-in library's table "user"), or the invited e-mail;
@@ -12,6 +13,7 @@
 
 import type { Rows, Queryable } from "../../db/database.ts";
 import { WEEK_CTE, INFORCE_CTE, MOVES_CTE, memberRowsCte, nameRef, iso } from "./sql-parts.ts";
+import { withTeamFigures } from "./from-docs.ts";
 
 const OPEN_CODE = `v.identifier = 'moonshine-invite:' || b.identity and v."expiresAt" > now() and v.value like '%;u=0'
   and substring(v.value from ';t=([0-9]+);')::int < 10`;
@@ -46,5 +48,8 @@ select jsonb_build_object(
 
 export async function readTeam(db: Queryable, teamId: string) {
   const { rows }: Rows<{ data: object | null }> = await db.query(READ_TEAM_SQL, [teamId]);
-  return rows[0]?.data ?? null;
+  const data = rows[0]?.data ?? null;
+  if (!data) return null;
+  await withTeamFigures(db, data);
+  return data;
 }

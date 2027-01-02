@@ -257,7 +257,7 @@ test("J35: Start a need from a text or a CRM request", async ({ page, app, ids }
     await expect(rows.filter({ hasText: "Hand licence" }), msg + " (added while the drafting runs)").toHaveCount(1);
     hold = null;
     await held.splice(0)[0]();
-    await expect(page.locator("#view [data-s-card=search]"), msg).not.toContainText("Reading the text");
+    await expect(page.locator('#view [data-s-card=search] [aria-label="Reading the text"]'), msg).toHaveCount(0);
     await expect(rows.filter({ hasText: "Hand licence" }), msg + " (the draft ended with nothing)").toHaveCount(1);
     await back();
     await typeText(TEXT_A);

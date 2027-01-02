@@ -150,7 +150,7 @@ export async function readDoc(db: Queryable): Promise<Doc> {
   const { rows }: Rows<{ value: unknown }> = await db.query("select value from app_state where key = $1", [KEYS_DOC]);
   return docSchema.parse(rows[0]?.value);
 }
-async function writeEntry(db: Queryable, id: string, entry: Entry, by: string | null | undefined) {
+export async function writeConnectorEntry(db: Queryable, id: string, entry: Entry, by: string | null | undefined) {
   await db.query(
     `insert into app_state (key, value, updated_by) values ($1, $2::jsonb, $4)
      on conflict (key) do update set value = (app_state.value || excluded.value) - $3::text[], updated_at = now(), updated_by = excluded.updated_by`,
@@ -354,7 +354,7 @@ async function chooseGroup(db: Database, c: Connector, body: unknown, by: string
       asked.data.id === null
         ? undefined
         : { id: asked.data.id, label, account: entry?.test?.account, by, at: now.toISOString() };
-    await writeEntry(tx, id, { ...entry, group }, by);
+    await writeConnectorEntry(tx, id, { ...entry, group }, by);
     return { state: "connected", group: group ? { id: group.id, label } : null };
   });
 }
@@ -525,7 +525,7 @@ export async function windowCall({
     group = groupOf(entry);
     if (admin && passed) entry.paid = { by: by ?? null, at };
     const news = !hourly || (answer.state === "failed" && answer.code === "refused");
-    if ((!typed && !trial && !alone && news) || passed) await writeEntry(tx, id, entry, by);
+    if ((!typed && !trial && !alone && news) || passed) await writeConnectorEntry(tx, id, entry, by);
     return false;
   });
   /* the accepted key reaches every function of the connector now, with no restart: the registry makes it again with that key

@@ -26,6 +26,7 @@ export type Chat = {
   complete: (request: {
     model?: string;
     messages: { role: string; content: string }[];
+    signal?: AbortSignal;
   }) => Promise<{ content: string }>;
 };
 
@@ -46,7 +47,12 @@ function answerOf(step: string | undefined, input: { [key: string]: unknown } | 
 export function createChatStub(): Chat {
   const chat: Chat = {
     calls: 0,
-    async complete({ messages }) {
+    async complete({ messages, signal }) {
+      if (signal?.aborted) {
+        const stopped = new Error("the AI step was stopped");
+        stopped.name = "AbortError";
+        throw stopped;
+      }
       chat.calls++;
       const last = [...messages].reverse().find(m => m.role === "user");
       let asked: { step?: string; input?: { [key: string]: unknown } } = {};
@@ -88,8 +94,17 @@ export async function startChatStubServer({
       return send(res, 400, { error: { message: "not JSON" } });
     }
     if (!Array.isArray(body?.messages)) return send(res, 400, { error: { message: "no messages" } });
-    const { content } = await chat.complete({ model: body.model, messages: body.messages });
-    send(res, 200, { choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] });
+    const stop = new AbortController();
+    res.on("close", () => {
+      if (!res.writableEnded) stop.abort();
+    });
+    try {
+      const { content } = await chat.complete({ model: body.model, messages: body.messages, signal: stop.signal });
+      if (!res.writableEnded)
+        send(res, 200, { choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] });
+    } catch {
+      if (!res.writableEnded) send(res, 499, { error: { message: "stopped" } });
+    }
   });
   await new Promise((ok, fail) => {
     server.once("error", fail);

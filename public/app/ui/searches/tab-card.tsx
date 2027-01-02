@@ -6,6 +6,7 @@ import type { App, SearchRec } from "../../../../src/screen-types.ts";
 import { Button, Hit } from "../../_kit/react/button.tsx";
 import { Icon } from "../../_kit/react/kit.tsx";
 import { Menu } from "../../_kit/react/popup.tsx";
+import { useCut } from "../../_kit/react/tabs.tsx";
 import { SaidLine } from "../missing.tsx";
 import { keepSaid, madeWith } from "../search/made.ts";
 import { everySource } from "../search/state.ts";
@@ -245,6 +246,8 @@ function Runs({
   pick: string;
   setPick: (v: string) => void;
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  useCut(row, pick);
   const next = S.paused ? "None" : nextOf(K, S),
     running = isRunning() || !!S.o01skGo,
     tile = (id: string, top: string, hour: string, line: string, live: boolean, none: boolean) => (
@@ -270,7 +273,7 @@ function Runs({
   return (
     <div className="sx-sec">
       <h3 data-say="need:runs">Runs</h3>
-      <div className="sx-rs" role="radiogroup" aria-label="Runs">
+      <div ref={row} className="sx-rs" role="radiogroup" aria-label="Runs">
         {runs.length || found
           ? tile("all", "All runs", "", `${found} ${found === 1 ? "person" : "people"}`, true, false)
           : null}

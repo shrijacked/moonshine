@@ -9,6 +9,7 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import type { ReactNode } from "react";
 import type { App, SearchRec } from "../../../../src/screen-types.ts";
 import { Icon } from "../../_kit/react/kit.tsx";
+import { Waiting } from "../waiting.tsx";
 import { data, MY, nf, R } from "./base.ts";
 import { ASKING } from "./crm.ts";
 import { model } from "./model.ts";
@@ -185,7 +186,7 @@ function Database({ K, S }: { K: App; S: SearchRec }) {
     );
   if (!best(K, S)) {
     if (R.bErr) return fail(`The CRM did not answer: ${R.bErr}`, "data-sr-bretry");
-    if (ASKING.has(S.k)) return <Line hook={{ "data-crm-asking": "", role: "status" }}>Asking the CRM</Line>;
+    if (ASKING.has(S.k)) return <Waiting label="Asking the CRM" data-crm-asking="" />;
     if (S.blines && !n)
       return (
         <Line hook={{ "data-crm-none": "" }}>
@@ -200,7 +201,7 @@ function Database({ K, S }: { K: App; S: SearchRec }) {
     ) : null;
   }
   const at = ASKED.get(S.at);
-  if (at?.k === "ask") return <Line hook={{ "data-so-asking": "", role: "status" }}>Asking your database</Line>;
+  if (at?.k === "ask") return <Waiting label="Asking your database" data-so-asking="" />;
   if (at?.k === "building")
     return <Line hook={{ "data-so-building": "", role: "status" }}>Preparing your database for the first search</Line>;
   if (at?.k === "off") return fail(`The CRM did not answer: ${at.msg}`, "data-so-retry");

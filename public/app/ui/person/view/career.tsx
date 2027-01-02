@@ -2,7 +2,7 @@
    page); the side panel keeps its one narrow list (Career). */
 import "../../say/index.ts";
 import "./career.css";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Hit } from "../../../_kit/react/button.tsx";
 import { Html, Icon } from "../../../_kit/react/kit.tsx";
 import { O01CO } from "../../data.ts";
@@ -14,6 +14,22 @@ import { Section } from "./parts.tsx";
 import { filtersOf, found, pointsOfText } from "./proof.ts";
 import type { Part } from "./tabs.tsx";
 import { Years } from "./years.tsx";
+
+/** parts with dots between them: the line breaks after a dot, never inside a short part ("2 years") nor before a dot */
+function Dotted({ parts }: { parts: (string | undefined)[] }) {
+  const xs = parts.filter(Boolean).join(" · ").split(" · ");
+  return (
+    <small>
+      {xs.map((x, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the same words can come twice
+        <Fragment key={i}>
+          {i ? " " : null}
+          <span className="pr-dt">{i < xs.length - 1 ? `${x} ·` : x}</span>
+        </Fragment>
+      ))}
+    </small>
+  );
+}
 
 export function Career({ K, p, v }: Part) {
   const { jobs, schools, skills, training } = v.shown;
@@ -31,7 +47,7 @@ export function Career({ K, p, v }: Part) {
             <Html html={O01CO(K, j.company || j.at || j.title, j.site)} />
             <span>
               <b>{j.title}</b>
-              <small>{[j.at, j.when].filter(Boolean).join(" · ")}</small>
+              <Dotted parts={[j.at, j.when]} />
               {j.text ? <p>{j.text}</p> : null}
             </span>
           </div>
@@ -47,7 +63,7 @@ export function Career({ K, p, v }: Part) {
               </i>
               <span>
                 <b>{s.title}</b>
-                <small>{[s.at, s.when].filter(Boolean).join(" · ")}</small>
+                <Dotted parts={[s.at, s.when]} />
               </span>
             </div>
           ))}

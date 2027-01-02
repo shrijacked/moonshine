@@ -12,6 +12,7 @@ import type { ImportCheck, ImportDone, ImportField } from "../../../../src/contr
 import { plain } from "../../crm-copy/common.ts";
 import { referencesOf } from "../../crm-copy/contract-copy.ts";
 import { forgetKept } from "../../crm-copy/read/kept.ts";
+import { rebuildPeopleReads } from "../../crm-copy/read/people-reads.ts";
 import type { Database } from "../../crm-copy/schema.ts";
 import { FILE_SOURCE } from "../../crm-copy/sources.ts";
 import { searchSql } from "../../crm-copy/upsert.ts";
@@ -96,6 +97,7 @@ export async function addPeople(
   if ("done" in said) {
     /* the kept counts and the match index follow the runs of a copy, and an import is none */
     forgetKept(db);
+    await rebuildPeopleReads(db);
     forgetIndex();
   }
   return said;

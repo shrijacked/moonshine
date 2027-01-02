@@ -7,9 +7,10 @@ import type { App } from "../../../../src/screen-types.ts";
 import { Icon } from "../../_kit/react/kit.tsx";
 import { plus, Title } from "../../_kit/react/page.tsx";
 import { Calibration, isEmpty } from "../calib/calibration.tsx";
+import { Waiting } from "../waiting.tsx";
 import { calibration, later } from "./calibrate.ts";
 import { finding, findPeople, M } from "./matches.ts";
-import { Again, Loading } from "./parts.tsx";
+import { Again } from "./parts.tsx";
 import { S } from "./state.ts";
 import { source, total } from "./weights.ts";
 
@@ -59,10 +60,8 @@ export function Calibrate({ K, onByHand }: { K: App; onByHand: () => void }) {
     return (
       <div className="nn-two" data-cal-wait="">
         <div className="nn-col">
-          <Title said="Finding people in your database" end={<Later />}>
-            People to review
-          </Title>
-          <Loading label="Finding people in your database" />
+          <Title end={<Later />}>People to review</Title>
+          <Waiting label="Finding people in your database" />
         </div>
         <Weights />
       </div>

@@ -355,7 +355,9 @@ export function start() {
     /* ---------- boot ---------- */
     const app = must(document, "#app", HTMLElement);
     app.className = "app nav-side table-rows";
-    app.innerHTML = `<div id="side"></div><div class="main"><div class="top" id="top"></div><div class="view" id="view"></div></div><div class="toast" id="toast"></div>`;
+    /* the page comes with the frame, grey inside (ui/index.html): it stays, so that nothing blinks as the app takes it over */
+    if (!app.querySelector("#view"))
+      app.innerHTML = `<div id="side"></div><div class="main"><div class="top" id="top"></div><div class="view" id="view"></div></div><div class="toast" id="toast"></div>`;
     const old = moved(K, qs.get("view") ?? "", qs);
     if (old) {
       history.replaceState(history.state, "", address(...old));

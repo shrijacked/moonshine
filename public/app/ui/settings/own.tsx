@@ -1,8 +1,8 @@
 /* The signed-in person's own account at the messaging service: what it does now, and the sign-in when it is needed. It stands on
    the card of the messaging service and on the Account page. */
 import { Button } from "@astryxdesign/core/Button";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { CONN } from "../screen-connections.ts";
+import { Waiting } from "../waiting.tsx";
 
 const { N, ME, OFFLINE } = CONN;
 
@@ -17,7 +17,7 @@ export function Own() {
         <Button size="sm" variant="secondary" label="Try again" onClick={CONN.loadMe} data-cx-me-again="" />
       </p>
     ) : (
-      <Skeleton height={36} />
+      <Waiting label="Reading your own account" lines={1} />
     );
   else if ("waits" in own) body = <p className="st-why">{own.waits}</p>;
   else

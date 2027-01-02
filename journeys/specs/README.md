@@ -30,6 +30,7 @@ node journeys/run.ts J7                       one journey
 node journeys/run.ts                          every journey and seam
 node journeys/run.ts journeys/specs/J7.spec.ts
 node journeys/run.ts --list                   only lists the spec files it would run (no app, no database)
+pnpm exec playwright install chromium          the browser a journey run launches
 node journeys/run.ts journeys/lib/example     the worked example
 ```
 

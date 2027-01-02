@@ -228,6 +228,20 @@ describe("connect.test", () => {
     assert.match(short.reason, /16 characters/);
     assert.ok(!short.reason.includes("invented"));
   });
+  it("registry key wins over SCHEDULE_SECRET", async () => {
+    const ENV = randomBytes(24).toString("hex");
+    const TYPED = randomBytes(24).toString("hex");
+    const c = await create({ env: { [SECRET_VAR]: ENV }, key: TYPED });
+    await c.start({ jobs: [{ name: "crm-copy", everyMinutes: 5 }], run: async () => ({ ok: true }) });
+    const srv = await serve(c);
+    try {
+      assert.equal((await send(srv.port, "POST", PATH_PREFIX + "crm-copy", { [SECRET_HEADER]: TYPED })).status, 200);
+      assert.equal((await send(srv.port, "POST", PATH_PREFIX + "crm-copy", { [SECRET_HEADER]: ENV })).status, 401);
+    } finally {
+      await c.stop();
+      await srv.close();
+    }
+  });
   it("a key typed on Connections wins over the environment's (useKey)", async () => {
     const typed = randomBytes(24).toString("hex");
     const c = await create({ env: { [SECRET_VAR]: SECRET } });

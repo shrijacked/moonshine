@@ -48,6 +48,6 @@ export function requestsWait(root: string, copied: () => unknown, redraw: () => 
   f.follow();
   if (v.tone === "good") return null;
   /* a line of its own while the state is not known, so that nothing said here is wrong for a moment */
-  if (!f.now()) return { icon: "loader", words: "Reading the CRM's requests" };
+  if (!f.now()) return { icon: "loader", words: "Reading the CRM's requests", reading: true };
   return copySaid(v, crm.admin, { start: () => void f.start(), again: () => f.again() });
 }

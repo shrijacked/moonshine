@@ -5,8 +5,11 @@ import type { Job } from "../parts.tsx";
 export function Years({ jobs, onPick }: { jobs: Job[]; onPick?: () => void }) {
   const dated = jobs.flatMap(j => (j.from && j.to ? [{ ...j, from: j.from, to: j.to }] : []));
   if (!dated.length) return null;
-  const first = Math.min(...dated.map(j => j.from)),
-    last = Math.max(new Date().getFullYear() + 1, ...dated.map(j => j.to)),
+  const year = new Date().getFullYear(),
+    first = Math.min(...dated.map(j => j.from)),
+    last = Math.max(year + 1, ...dated.map(j => j.to)),
+    /* a job of this year runs to "Now", the end of the line */
+    end = (to: number) => (to >= year ? last : to),
     span = last - first || 1,
     newest = Math.max(...dated.map(j => j.from));
   return (
@@ -19,7 +22,7 @@ export function Years({ jobs, onPick }: { jobs: Job[]; onPick?: () => void }) {
             className={j.from === newest ? "now" : i % 2 ? "odd" : ""}
             style={{
               left: `${((j.from - first) / span) * 100}%`,
-              width: `max(8px, calc(${(Math.max(0.4, j.to - j.from) / span) * 100}% - 3px))`
+              width: `max(8px, calc(${(Math.max(0.4, end(j.to) - j.from) / span) * 100}% - 3px))`
             }}
             data-tip={[j.title, j.company || j.at, `${j.from} to ${j.to}`].filter(Boolean).join(", ")}
             label={[j.title, j.company || j.at].filter(Boolean).join(", ")}

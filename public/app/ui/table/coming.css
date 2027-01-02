@@ -1,29 +1,10 @@
-/* lines on their way (coming.tsx). The light is one for the whole table: every bar shows its own part of it */
-.mt-soon .mt-grey,
-.mt-soon .mt-round {
-  background: linear-gradient(100deg, #edf0f6 36%, #dfe7fd 47%, #f5f8ff 50%, #dfe7fd 53%, #edf0f6 64%) fixed;
-  background-size: 260% 100%;
-}
-.mt-soon .mt-grey,
-.mt-soon .mt-round {
-  display: block;
-  height: 9px;
-  border-radius: 5px;
-  animation:
-    mt-light 1.5s linear infinite,
-    mt-rise 0.32s calc(var(--turn) * 28ms) backwards;
-}
-.mt-soon .mt-round {
+/* lines on their way (coming.tsx); waiting.css has the look of their bars */
+.mt .mt-soon td.mt-nm > span > .wt-bar {
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
 }
-.mt-soon .mt-nm > span {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-left: 4px;
+/* the totals under a table that is still read */
+.mt.first tfoot td > * {
+  visibility: hidden;
 }
 /* a new line: each cell stands under a grey bar that is drawn away to the right, so the line reads itself out */
 .mt tr.mt-in > td:before {
@@ -67,19 +48,6 @@
 .mt tr.mt-in > :nth-child(n + 8) {
   --cell: 7;
 }
-@keyframes mt-light {
-  from {
-    background-position: 130% 0;
-  }
-  to {
-    background-position: -30% 0;
-  }
-}
-@keyframes mt-rise {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes mt-out {
   from {
     clip-path: inset(0);
@@ -91,8 +59,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mt-soon .mt-grey,
-  .mt-soon .mt-round,
   .mt tr.mt-in > td,
   .mt tr.mt-in > td:before {
     animation: none;

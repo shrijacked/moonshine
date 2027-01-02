@@ -30,10 +30,16 @@ export function liveScreen() {
   const box = (id: string) => {
     close();
     const v = must(document, "#view", HTMLElement),
-      el = document.createElement("div");
+      el = document.createElement("div"),
+      grey = !!v.querySelector(".op-page");
     v.className = "view";
     v.replaceChildren(el);
     el.className = `scr v-${id}`;
+    /* the first screen takes the place of the page's own grey shape: its grey shape is there at once */
+    if (grey) {
+      el.classList.add("wt-on");
+      setTimeout(() => el.classList.remove("wt-on"), 1000);
+    }
     return el;
   };
   /** Draws the screen the page is on. While its code is being read, the screen before stays and the answer is false. */

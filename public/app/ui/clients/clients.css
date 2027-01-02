@@ -41,8 +41,13 @@
 }
 
 /* the client beside the list */
+.cls-side .pr-who {
+  padding-bottom: 12px;
+}
+/* the line under the name: what scrolls goes behind it */
 .cls-body {
   padding: 14px 20px 20px;
+  border-top: 1px solid var(--line);
 }
 .cls-facts {
   margin: 0;
@@ -63,22 +68,26 @@
   margin: 4px 0 0;
 }
 .cls-part {
-  margin-top: 18px;
+  margin-top: 16px;
 }
+/* one column of pictures and one of words, as the lines of the activity under it */
 .cls-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-width: 0;
-  padding: 7px 0;
+  padding: 8px 0;
   text-align: left;
+}
+.cls-row > .ic:first-child {
+  margin-right: 13px;
 }
 .cls-ft {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 12px 20px;
   border-top: 1px solid var(--line);
 }
 .cls-side .pr-cover {
@@ -91,10 +100,4 @@
   box-shadow:
     0 0 0 3.5px #fff,
     0 8px 18px -10px #14204080;
-}
-
-/* while a client is read (panel.tsx) */
-.cls-wait {
-  display: grid;
-  gap: 10px;
 }

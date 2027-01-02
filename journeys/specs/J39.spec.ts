@@ -350,8 +350,17 @@ test("J39: Prism, from the key to the way out", async ({ page, app, repoCopy }: 
     const msg =
       "J39: expected: once messages are stopped, no campaign is left sending at Prism, and the search still works";
     await running();
+    /* the page tests Prism by itself as it opens: a press counts while that test still runs */
+    let answer = () => {};
+    const answered = new Promise<void>(r => (answer = r));
+    await page.route("**/messaging/prism/test", async r => {
+      await answered;
+      await r.continue();
+    });
     await page.goto(at("o01-connections"));
+    await expect(tile(page, "messaging"), msg).toContainText("Testing");
     await pickPrism("messaging");
+    answer();
     await win(page).getByRole("button", { name: "Stop using it" }).click();
     await expect(win(page), msg).toContainText("Running sequences are paused");
     await win(page).getByRole("button", { name: "Stop using it" }).click();

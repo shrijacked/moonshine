@@ -212,7 +212,7 @@ async function home(t: TestContext, first: SetupAnswer) {
   });
   const { document } = dom.window;
   const asked: string[] = [];
-  const at = { state: first, reloads: 0, draws: 0, ended: 0, ok: true, sync: ended("copying", 0) };
+  const at = { state: first, reloads: 0, draws: 0, ended: 0, outlive: 0, ok: true, sync: ended("copying", 0) };
   const part200 = { status: 200, body: {} };
   const [startAddress] = (() => {
     Object.defineProperty(globalThis, "location", { value: { search: "" }, configurable: true, writable: true });
@@ -226,10 +226,11 @@ async function home(t: TestContext, first: SetupAnswer) {
     sessionStorage: dom.window.sessionStorage,
     localStorage: dom.window.localStorage,
     location: { search: "", reload: () => at.reloads++ },
-    fetch: async (url: string, init?: { method?: string; body?: string }) => {
+    fetch: async (url: string, init?: { method?: string; body?: string; keepalive?: boolean }) => {
       if (url === startAddress)
         return Response.json({ status: 200, docs: {}, at: {}, app: {}, crm: part200, signin: part200 });
       asked.push([init?.method ?? "GET", url, init?.body].filter(Boolean).join(" "));
+      if (init?.keepalive) at.outlive++;
       if (url === SETUP_URL) return Response.json(at.state);
       if (!at.ok) return new Response("", { status: 503 });
       if (url.endsWith("/crm-sync")) return Response.json(at.sync);
@@ -346,6 +347,7 @@ test("done without: one call however often it is pressed, gone at once; not save
     true
   ]);
   assert.equal(h.asked.filter(a => a.startsWith("PUT")).length, 2);
+  assert.equal(h.at.outlive, 3, "each of the three calls is still sent when the page is left");
   assert.deepEqual([h.row("Your CRM"), h.row("AI")], [undefined, undefined]);
 });
 

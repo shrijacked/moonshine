@@ -4,13 +4,13 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import type { ReactNode } from "react";
 import type { App, Needs } from "../../../../src/screen-types.ts";
 import { Icon } from "../../_kit/react/kit.tsx";
 import { SaidLine } from "../missing.tsx";
 import { Logo } from "../need-parts.tsx";
+import { Waiting } from "../waiting.tsx";
 import { APPBRAND } from "../words.ts";
 import {
   crmClients,
@@ -56,13 +56,6 @@ export const Again = ({ onClick, ...rest }: { onClick: () => void }) => (
     onClick={onClick}
     {...rest}
   />
-);
-export const Loading = ({ label }: { label: string }) => (
-  <div className="nn-wait" role="status" aria-label={label}>
-    {[0, 1, 2].map(i => (
-      <Skeleton key={i} index={i} height={36} />
-    ))}
-  </div>
 );
 export const Sample = () => (
   <span data-tip="From the CRM: sample until the CRM is connected">
@@ -110,7 +103,7 @@ export function Requests({ K, X }: { K: App; X: Needs }) {
       </Line>
     );
   if (X.real && !list.length && (!requests.done || requests.busy))
-    return <Loading label="Reading the open requests of the copy" />;
+    return <Waiting label="Reading the open requests of the copy" />;
   if (!list.length)
     return (
       <Line icon="inbox">
@@ -181,7 +174,7 @@ export function Requests({ K, X }: { K: App; X: Needs }) {
 /** what came of reading the picked request */
 export function RequestText({ X }: { X: Needs }) {
   if (!X.real || !request(X)) return null;
-  if (reading.busy) return <Line icon="loader">Reading the request in the CRM copy</Line>;
+  if (reading.busy) return <Waiting label="Reading the request in the CRM copy" />;
   if (reading.err)
     return (
       <Line icon="cloud-off" act={<Again data-s-qtry="" onClick={() => readRequest(X)} />} data-nn-bfail="">

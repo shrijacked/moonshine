@@ -21,9 +21,20 @@ import { Accounts, MemberWeek, NeedsOf, Sample } from "./parts.tsx";
 const { ui, set } = CREW;
 
 const nameOf = (m: MemberRow) => `${m.b.n}${m.b.me ? " (you)" : ""}`;
+/** the role and when they were last here, then their industries: two short lines, so none breaks after a dot */
 const about = (m: MemberRow) => {
   const seen = m.d.server || !m.b.active ? m.last : `active ${m.last.toLowerCase()}`;
-  return [m.role, ...m.b.ind, seen].filter(Boolean).join(" · ");
+  return (
+    <>
+      <span>{[m.role, seen].filter(Boolean).join(" · ")}</span>
+      {m.b.ind.length ? (
+        <>
+          <br />
+          <span>{m.b.ind.join(" · ")}</span>
+        </>
+      ) : null}
+    </>
+  );
 };
 
 /** What can be changed of a member of the team document; each change is saved at once. */

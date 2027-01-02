@@ -24,7 +24,7 @@ export const accountsOf = (m: MemberRow) =>
               max: CREW.R.lim[k]
             }))
     }))
-    .filter(a => a.state !== "none" || a.name !== APPSERVICE.emailHead);
+    .filter(a => a.state !== "none" || a.name !== CREW.ACC[2][0]);
 /** What a team lead can do to a member of the server; null for the others. */
 export function rights(m: MemberRow) {
   const d = CREW.serverTeam(),

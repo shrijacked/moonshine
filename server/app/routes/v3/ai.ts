@@ -432,6 +432,12 @@ export const routes = [
       const input = writeMessageInput(b, today());
       if (!input.person.firstName) ctx.fail("invalid", "person needs a first name", "person");
       const { output, sample } = await run(ctx, "write-message", input, writeMessageOutputSchema);
+      if (!sample && output.language !== input.language) {
+        console.error(
+          `[app:v3-ai] req=${ctx.requestId} write-message: answered in a language other than the one asked`
+        );
+        ctx.fail("unavailable", "the AI step write-message answered in a language other than the one asked");
+      }
       return { ...mapWriteMessage(output), sample };
     }
   }

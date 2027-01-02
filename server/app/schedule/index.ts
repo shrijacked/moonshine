@@ -16,8 +16,8 @@
    startSchedule(deps) starts the scheduled-jobs connector of the settings with the six jobs, each every
      settings.timer.every_minutes (connections-hourly-check every 60 minutes), on the server's clock (test-hooks now: the real time unless a test clock is set), and under
      the test opening (MOONSHINE_TEST_HOOKS=1) registers each job so a test can run it at once; stopSchedule() stops it, once the send
-     it is at has its answer (STOP_MS at most). The outside caller's address is
-     routes/schedule/jobs.ts (POST /api/schedule/<job>). */
+     it is at has its answer (STOP_MS at most). The outside door is the caller handler
+     (POST /api/schedule/<job>). */
 
 import { setTimeout as sleep } from "node:timers/promises";
 import { runCrmCopy } from "./crm-copy.ts";

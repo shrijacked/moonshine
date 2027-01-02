@@ -4,6 +4,7 @@
   overflow: hidden;
 }
 .pg {
+  --px: 20px;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -16,7 +17,9 @@
   align-items: center;
   gap: 7px;
   height: 52px;
-  padding: 0 24px 0 16px;
+  min-height: 0;
+  /* the arrow of the way back stands on the page's edge, over the name */
+  padding: 0 24px 0 calc(var(--px) - 13px);
   border-bottom: 1px solid var(--line);
   flex: none;
 }
@@ -63,11 +66,13 @@
 }
 .pg-l .pr-ac {
   flex-wrap: wrap;
-  padding: 12px 18px 4px;
+  gap: 4px;
+  padding-block: 12px 4px;
 }
+.pg-l :is(.pr-id, .pr-who, .pr-ac),
 .pg-needs,
 .pg-fs {
-  padding: 0 18px;
+  padding-inline: var(--px);
 }
 .pg-needs h3 {
   display: flex;
@@ -144,6 +149,9 @@
   gap: 16px;
   min-width: 0;
 }
+.pg-c > section + section {
+  margin-top: 16px;
+}
 .pr-s.pg-c {
   border: 0;
   border-radius: 16px;
@@ -203,6 +211,9 @@
   .scr:has(.pg) {
     overflow: auto;
   }
+  .pg {
+    --px: 16px;
+  }
   .pg,
   .pg-g {
     display: block;
@@ -211,10 +222,12 @@
   .ms-head.pg-h {
     flex-wrap: wrap;
     height: auto;
-    padding: 8px 12px;
+    padding-block: 8px;
+    padding-right: var(--px);
   }
   .pg-d {
-    width: 100%;
+    width: calc(100% - 13px);
+    margin-left: 13px;
   }
   .pg-d small {
     display: none;
@@ -229,7 +242,7 @@
   }
   .pg-b {
     overflow: visible;
-    padding: 14px;
+    padding: 16px;
   }
   .pg-g2 {
     display: block;

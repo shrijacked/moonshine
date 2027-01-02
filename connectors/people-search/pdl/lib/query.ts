@@ -1,6 +1,5 @@
 /* The vendor's query for the contract's search input: the values of the seven sections of "Select manually"
-   (public/app/ui/lists.ts) and the keywords. From the seed's buildQuery, FIELD_MAP and LIST_MAP
-   (server/app/routes/v3/people-search.ts); the screen values and their vendor values are list-map.json.
+   (public/app/ui/lists.ts) and the keywords. buildQuery, FIELD_MAP and LIST_MAP live in this folder; the screen values and their vendor values are list-map.json.
 
    planOf({ sections, keywords }) -> { query, notSearched: [{ section, value }] }
      each section with values: one must clause, any of its values (bool should of terms)
@@ -22,7 +21,7 @@
 import { readFileSync } from "node:fs";
 import { ConnectorError } from "../../../../server/connectors/errors.ts";
 import { type Criteria, SECTIONS } from "../../../../server/connectors/contracts/people-search.ts";
-import { buildQuery, keyClauses, keyCondition, notSearchedOf } from "../../../../server/app/routes/v3/people-search.ts";
+import { buildQuery, keyClauses, keyCondition, notSearchedOf } from "./build-query.ts";
 import { listsOf } from "../../../_lib/screen-lists.ts";
 import { languagesOf, placeOf } from "./places.ts";
 

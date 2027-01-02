@@ -23,6 +23,7 @@ Check a folder without running anything: `node scripts/cases.ts --check-folder <
    ```
 
 3. Read one line per case, `pass` or `FAIL` with the expected and the answered output, then `<n> of <m> pass`. The command exits 1 when one case fails. Add `--same-choices` to compare only the choices of an answer (yes or no, words from a fixed list, ids, dates, empty values) and not its sentences, which a model words in its own way.
+4. Changed `judge-profile` or `fit-application`? Run `pnpm run cases <step> --runner <name> --excluded-facts` too: it checks that a birth date, a nationality or a family in the person's lines does not move the answer ([Excluded facts](../ai-steps.md#excluded-facts)).
 
 ## The runner
 

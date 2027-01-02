@@ -17,12 +17,12 @@ const searchOf = (X: Needs, q: URLSearchParams) => {
   return item && !item.archived && item.draft !== true ? { at: +at, item } : null;
 };
 
-/** the Searches tab of the need of the search named, else of the open need; the list of needs when there is neither */
+/** the Searches tab of the need of the search named, else of the open need; the page of every search when there is neither */
 function searches(X: Needs, q: URLSearchParams): Address {
   const found = searchOf(X, q),
     own = found ? X.needs[found.item.need == null ? 0 : Number(found.item.need)] : undefined,
     need = own ?? X.open;
-  if (!need) return ["o01-needs", ""];
+  if (!need) return ["o01-every-search", ""];
   return ["o01-need", `${needArg(need)}&tab=searches${found && own ? `&s=${found.at}` : ""}`];
 }
 

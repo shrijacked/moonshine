@@ -13,6 +13,7 @@ import { Html, Icon, Press, Score } from "../../_kit/react/kit.tsx";
 import { Title } from "../../_kit/react/page.tsx";
 import { O01RUNMAX } from "../screen-search-read.ts";
 import { PersonMarks } from "../table/cells.tsx";
+import { WaitingWord } from "../waiting.tsx";
 import { APPBRAND, APPSERVICE } from "../words.ts";
 import { nrm } from "./lists.ts";
 import { own } from "./manual.ts";
@@ -238,7 +239,7 @@ function Cost({ K, s }: { K: App; s: SimSet }) {
     cannot = miss
       ? ` ${miss === 1 ? "One profile" : `${fmt(miss)} profiles`} cannot start the search on the server (no ${APPSERVICE.networkName} address).`
       : "";
-  if (!c) return "Asking the server for the cost of this search";
+  if (!c) return <WaitingWord label="Asking the server for the cost of this search" width={180} />;
   if (c.none) return `The cost shows once a profile with a ${APPSERVICE.networkName} address is in the list.${cannot}`;
   if (c.over)
     return `The similar search of the server takes at most ${fmt(c.over)} profiles: lower the maximum to see its cost.`;

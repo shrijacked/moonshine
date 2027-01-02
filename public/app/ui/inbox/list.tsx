@@ -13,6 +13,7 @@ import { Tabs } from "../../_kit/react/tabs.tsx";
 import { refusedNow } from "../do-not-write.ts";
 import { Logo } from "../need-parts.tsx";
 import { INBOX } from "../screen-inbox.ts";
+import { Bar, Spot, useLight } from "../waiting.tsx";
 import { useLines } from "./move.ts";
 import { ChannelSign, Mate, Meaning } from "./parts.tsx";
 import { Search } from "./search.tsx";
@@ -205,7 +206,41 @@ function Ground({ box }: { box: RefObject<HTMLDivElement | null> }) {
   );
 }
 
-export function Threads({ K }: { K: App }) {
+/** the lines while they are read, in the boxes of a line */
+function Soon({ n }: { n: number }) {
+  const light = useLight();
+  return (
+    <section role="status" aria-label="Reading your conversations" style={light}>
+      <h2>
+        <Bar width={64} />
+      </h2>
+      {Array.from({ length: n }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
+        <div key={i} className="ib-rw" aria-hidden="true">
+          <span className="ib-av">
+            <Spot round size={32} />
+          </span>
+          <span className="ib-rb">
+            <span className="ib-l1">
+              <b>
+                <Bar width={90 + ((i * 37) % 60)} />
+              </b>
+            </span>
+            <em className="ib-prev">
+              <Bar i={i + 2} />
+            </em>
+            <span className="ib-l3">
+              <Bar i={i * 3 + 1} />
+            </span>
+          </span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** @param soon the conversations are read: how many grey ones stand in the list */
+export function Threads({ K, soon }: { K: App; soon?: number }) {
   const { Q } = INBOX,
     groups = INBOX.groups(K),
     box = useRef<HTMLDivElement>(null);
@@ -233,7 +268,7 @@ export function Threads({ K }: { K: App }) {
           value={Q.turn}
           items={TURNS.map(x => ({
             ...x,
-            count: INBOX.inTurn(x.id),
+            ...(soon ? {} : { count: INBOX.inTurn(x.id) }),
             hooks: { "data-s-turn": x.id, "data-say": `inbox:${x.word}` }
           }))}
           onChange={turn => INBOX.narrow(K, { turn })}
@@ -261,7 +296,7 @@ export function Threads({ K }: { K: App }) {
             ))}
           </section>
         ))}
-        {groups.length ? null : <p className="ib-none">No conversation</p>}
+        {soon ? <Soon n={soon} /> : groups.length ? null : <p className="ib-none">No conversation</p>}
       </div>
     </section>
   );

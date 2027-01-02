@@ -42,20 +42,11 @@
 .ned-hit.cur {
   background: rgba(255, 150, 0, 0.6);
 }
-.ned-ploading {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
+.ned-soon {
+  width: min(94%, 760px);
+  aspect-ratio: 210 / 297;
+  padding: 7% 8%;
   overflow: hidden;
-}
-.ned-ploading i {
-  display: block;
-  height: 100%;
-  width: 40%;
-  background: var(--blue);
-  animation: ned-slide 1s var(--e) infinite;
 }
 .ned-vimg {
   flex: 1;
@@ -345,14 +336,6 @@ iframe.ned-dxf {
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes ned-slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(260%);
   }
 }
 .ned-home {

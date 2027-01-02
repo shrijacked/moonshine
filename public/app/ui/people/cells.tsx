@@ -312,7 +312,6 @@ export function Average({ K, rows }: { K: App; rows: Row[] }) {
 /** a line on a phone: who, the score, where they stand */
 export const PersonCard = ({ K, r }: { K: App; r: Row }) => {
   const score = best(about.places(K, r)),
-    city = about.city(K, r),
     skills = about.skills(r);
   return (
     <div className="ms-tcard">
@@ -322,12 +321,9 @@ export const PersonCard = ({ K, r }: { K: App; r: Row }) => {
         {(r.line || mode.copy) && about.stated(K, r) ? <State K={K} r={r} /> : null}
         {about.places(K, r).length ? (
           <InNeeds K={K} r={r} />
-        ) : (
-          <>
-            {city ? <span>{city}</span> : null}
-            {skills.length ? <Tokens xs={skills} first={mode.copy ? CP.words : []} /> : null}
-          </>
-        )}
+        ) : skills.length ? (
+          <Tokens xs={skills} first={mode.copy ? CP.words : []} />
+        ) : null}
       </span>
     </div>
   );

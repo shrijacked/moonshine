@@ -15,11 +15,11 @@ export const actLabel = (b: HTMLElement) =>
 export const others = () =>
   [...qsa(top(), ".tacts > :is(button,a)")].filter(b => !b.matches("[data-act=help], .btn.pri") && actLabel(b));
 export const parent = () => [...qsa(top(), ".crumbs a[data-go]")].at(-1) ?? one(document, "#view .ms-head a.ms-up");
-/** the words of a title, without the initials of a face or the letter of a mark */
+/** the words of a title, without the initials of a face, the letter of a mark or the figure beside it */
 function said(title: Element) {
   const words = title.cloneNode(true);
   if (!(words instanceof Element)) return "";
-  for (const mark of qsa(words, ".av, .tile, .ms-cl, [aria-hidden=true]")) mark.remove();
+  for (const mark of qsa(words, ".av, .tile, .ms-cl, .ms-n, [aria-hidden=true]")) mark.remove();
   return words.textContent.trim();
 }
 /** The bar's name of the page. A screen with a Head says its title here alone (page.css hides it there); a title that holds a
@@ -33,6 +33,9 @@ export const pageName = () => {
     .filter(Boolean)
     .at(-1);
 };
+/** the figure beside the page's title (the Head's count), which the bar draws grey after the name as the head does */
+export const pageCount = () =>
+  pageName() ? (one(document, "#view .ms-head h1 > .ms-n")?.textContent.trim() ?? "") : "";
 /** the page's main action, when the top bar does not hold it already */
 export const mainOf = () => (one(top(), ".tacts .btn.pri") ? null : one(document, "#view [data-phone-main]"));
 

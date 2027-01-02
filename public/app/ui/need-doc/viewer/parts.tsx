@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { Hit } from "../../../_kit/react/button.tsx";
 import { Icon } from "../../../_kit/react/kit.tsx";
+import { Waiting } from "../../waiting.tsx";
 import { blobUrl } from "../bytes.ts";
 import { fmtSize, KIND, kindClass } from "../kinds.ts";
 import type { ViewItem } from "../types.ts";
@@ -57,9 +58,10 @@ export function download(id: string | number, item: ViewItem) {
   }
 }
 
+/** a page of the file while it is read */
 export const Loading = () => (
-  <div className="ned-ploading">
-    <i />
+  <div className="ned-page ned-soon">
+    <Waiting label="Reading the file" lines={16} height={22} />
   </div>
 );
 

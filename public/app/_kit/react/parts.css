@@ -621,6 +621,19 @@
   font-size: 12.5px;
   color: var(--g2);
 }
+/* the way through the list and the cross: one line of even buttons */
+.ms-panel-e,
+.ms-panel-e > .ms-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.ms-panel-e small {
+  margin-right: 4px;
+  white-space: nowrap;
+}
+/* the line on top: what scrolls goes behind it, as the one over the foot */
 .ms-panel-b {
   flex: 1;
   display: grid;
@@ -629,7 +642,15 @@
   gap: 16px;
   min-height: 0;
   overflow: auto;
-  padding: 2px 20px 20px;
+  padding: 14px 20px 20px;
+  border-top: 1px solid var(--line);
+}
+/* the words and pictures of a list start and end where its heading does: only the ground under the pointer reaches past them */
+:where(.ms-panel, .o01cw-rule) .astryx-list {
+  margin-inline: -8px;
+}
+:where(.ms-panel, .o01cw-rule) .astryx-list > li {
+  border-image: linear-gradient(90deg, #0000 8px, var(--line) 0 calc(100% - 8px), #0000 0) 1;
 }
 .ms-panel > footer {
   display: flex;
@@ -648,6 +669,36 @@
     width: auto;
     border-radius: 0;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* the name shares its line with the buttons; what is said under it stands beside the face too, as far as the panel's edge */
+  .ms-panel > header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0;
+  }
+  .ms-panel-t {
+    display: contents;
+  }
+  .ms-panel > header > :first-child:not(.ms-panel-t) {
+    grid-area: 1 / 1 / 3;
+    margin-right: 10px;
+  }
+  .ms-panel-t > :is(b, strong) {
+    grid-area: 1 / 2;
+    align-self: center;
+    overflow-wrap: anywhere;
+  }
+  .ms-panel-t small {
+    grid-area: 2 / 2 / 3 / 4;
+  }
+  /* as high as the name, though a finger has more */
+  .ms-panel-e {
+    grid-area: 1 / 3;
+    gap: 6px;
+    margin-block: -8px;
+  }
+  .ms-panel-e > .ms-end {
+    gap: 0;
   }
   .ms-mi {
     min-height: 44px;

@@ -1,7 +1,10 @@
 /* Who is in a need, by the identities it stores: "bo:" + the CRM's id of a person, else "id:" + their own id. A place in the list of people counts in the sample only, where that list never changes. */
 
 import type { Member, Need, NeedAdded, Person, Search } from "../../../src/screen-types.ts";
+import { nameIn, storedAs } from "../../../src/need-people.ts";
 import { dayWords, storedRun } from "./need-dates.ts";
+
+export { isPlace, isWho, memberPlaces, placesIn, whoOf } from "../../../src/need-people.ts";
 
 /** The recruiters of a need that can be shown: a stored entry may be a bare name, or hold no name at all (then there is no face). */
 export function namedOwners(own: unknown[] | undefined): Member[] {
@@ -26,17 +29,7 @@ export function namedOwners(own: unknown[] | undefined): Member[] {
 const isMember = (o: unknown): o is Member => typeof o === "object" && o !== null && "n" in o && !!o.n;
 
 type Known = Pick<Person, "id" | "bo">;
-type Stored = string | number;
 const has = (v: unknown) => v != null && v !== "";
-
-export const whoOf = (p: Known) => (!p ? null : has(p.bo?.id) ? `bo:${p.bo?.id}` : has(p.id) ? `id:${p.id}` : null);
-export const isWho = (v: Stored) => typeof v === "string" && /^(bo|id):./.test(v);
-export const isPlace = (v: Stored) =>
-  (typeof v === "number" && Number.isInteger(v) && v >= 0) || (typeof v === "string" && /^\d+$/.test(v));
-
-/** What a need may have stored for a person: one linked to the CRM after they were added still stands there under their own id. */
-const storedAs = (p: Known): Stored[] => [whoOf(p), has(p.id) ? `id:${p.id}` : null].filter(v => v !== null);
-const nameIn = (a: NonNullable<Need["added"]>[number]) => (a && typeof a === "object" ? a.who || a.id : a);
 
 /** the added entry of a person on a need (any stored shape), or null */
 export function addedOf(n: Pick<Need, "added">, p: Known) {
@@ -100,46 +93,6 @@ export function foundBy(n: Pick<Need, "added"> | null | undefined, p: Known, s: 
 export const byFit = (n: Pick<Need, "added">, a: Known, b: Known) =>
   (fitIn(n, b)?.score ?? -1) - (fitIn(n, a)?.score ?? -1);
 
-let PLACES: { all: Known[]; n: number; at: Map<Stored, number[]> } | null = null;
-/** The places in `all` of each identity a need may have stored: read once for every need of a drawing, and again in the next task. */
-export function placesIn(all: Known[]) {
-  if (PLACES?.all === all && PLACES.n === all.length) return PLACES.at;
-  const at = new Map<Stored, number[]>();
-  all.forEach((p, i) => {
-    if (p) for (const v of new Set(storedAs(p))) at.set(v, [...(at.get(v) ?? []), i]);
-  });
-  PLACES = { all, n: all.length, at };
-  queueMicrotask(() => {
-    PLACES = null;
-  });
-  return at;
-}
-/** The places in `all` of the people of a need, the ones taken out of it left out, and those removed from the app (`removed`: by their own id).
-    In the sample, its first need with no list holds everyone. */
-export function memberPlaces(
-  all: Known[],
-  n: Pick<Need, "people" | "added" | "gone" | "i">,
-  real: boolean,
-  removed: object = {}
-): number[] {
-  const list = Array.isArray(n.people) ? n.people : !real && n.i === 0 ? null : [],
-    gone = Array.isArray(n.gone) ? n.gone : [],
-    placed = (l: Stored[]) => (real ? [] : l.filter(isPlace).map(Number)),
-    goneAt = new Set(placed(gone)),
-    who = new Set<Stored>((list ?? []).filter(isWho)),
-    goneWho = new Set(gone.filter(isWho));
-  for (const a of Array.isArray(n.added) ? n.added : []) {
-    const v = nameIn(a);
-    if (v != null && v !== "") who.add(isWho(v) ? v : `id:${v}`);
-  }
-  const at = list ? new Set([...placed(list), ...[...who].flatMap(v => placesIn(all).get(v) ?? [])]) : all.keys();
-  return [...at]
-    .sort((a, b) => a - b)
-    .filter(i => {
-      const p = all[i];
-      return !!p && !Object.hasOwn(removed, String(p.id)) && !goneAt.has(i) && !storedAs(p).some(v => goneWho.has(v));
-    });
-}
 /** who a verdict in the panel moves on to: the next one of the list as it stood when the panel opened who has no verdict yet. Never an
     earlier one; nobody when the list is done */
 export function nextToJudge(walk: number[], me: number, judged: (i: number) => boolean): number | undefined {

@@ -26,6 +26,7 @@ import path from "node:path";
 import { ROOT } from "../../../settings/load.ts";
 import { dropSample } from "../../crm-copy/drop-sample.ts";
 import { forgetKept } from "../../crm-copy/read/kept.ts";
+import { rebuildPeopleReads } from "../../crm-copy/read/people-reads.ts";
 import { SAMPLE_CONNECTOR } from "../../crm-copy/sources.ts";
 import type { Database, Queryable, Rows } from "../../db/database.ts";
 import { forgetIndex } from "../../match/store.ts";
@@ -358,7 +359,10 @@ export async function clearSampleIn(tx: Queryable, by: string | null): Promise<n
   );
   const docs = docsOf(rows.filter(r => !isFound(r))),
     found = docsOf(rows.filter(isFound));
-  if (!runs.size && !holdsSample(docs, found, lines)) return noted;
+  if (!runs.size && !holdsSample(docs, found, lines)) {
+    await rebuildPeopleReads(tx);
+    return noted;
+  }
   const out = withoutSample(docs, found, { tasks: seededTasks(), lines, runs });
   const next = new Map(Object.entries({ ...out.docs, ...out.found }));
   let changed = noted;
@@ -372,11 +376,15 @@ export async function clearSampleIn(tx: Queryable, by: string | null): Promise<n
     ]);
     changed++;
   }
+  await rebuildPeopleReads(tx);
   return changed;
 }
 
 /** Clears the sample; answers how many documents changed. */
-export async function clearSample(db: Pick<Database, "transaction">, by: string): Promise<{ cleared: number }> {
+export async function clearSample(
+  db: Pick<Database, "transaction" | "query">,
+  by: string
+): Promise<{ cleared: number }> {
   const cleared = await db.transaction(tx => clearSampleIn(tx, by));
   /* no run of a copy tells these two that its lines changed */
   forgetKept(db);

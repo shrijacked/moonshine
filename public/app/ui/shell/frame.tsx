@@ -1,10 +1,10 @@
 /* The app's frame, drawn by React into #side beside the screens: the side bar or the phone's bar, the search box and the list
    of the keyboard shortcuts. It is drawn again after every move, click and key, as the screens change what it shows. */
 import "@astryxdesign/core/astryx.css";
-import "./side.css";
 import { lazy, Suspense } from "react";
 import type { App } from "../../../../src/screen-types.ts";
 import { APP } from "../../_kit/app.ts";
+import { Html } from "../../_kit/react/kit.tsx";
 import { openView } from "../../_kit/react/view.ts";
 import { must } from "../dom.ts";
 import { FRAME } from "./frame.ts";
@@ -14,12 +14,14 @@ import { Side } from "./side.tsx";
 
 /* the phone's bar and sheets load on a phone only */
 const Phone = lazy(() => import("./phone.tsx").then(m => ({ default: m.Phone })));
+/* until then the grey bar the page came with (index.html) stays */
+let grey = "";
 
 function Frame({ K }: { K: App }) {
   return (
     <>
       {PHONE.matches ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Html html={grey} className="wt-on" />}>
           <Phone K={K} />
         </Suspense>
       ) : (
@@ -32,6 +34,7 @@ function Frame({ K }: { K: App }) {
 }
 
 export function mount() {
+  grey = document.querySelector(".op-bar")?.outerHTML ?? "";
   const view = openView(must(document, "#side", HTMLElement), Frame);
   FRAME.draw = () => view.draw(APP, "");
   startTop();

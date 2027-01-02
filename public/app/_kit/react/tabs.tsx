@@ -24,7 +24,7 @@ export function useCut(box: RefObject<HTMLElement | null>, chosen: string) {
       row.toggleAttribute("data-cut-r", row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
     };
     const place = () => {
-      const on = row.querySelector<HTMLElement>('[aria-selected="true"],[aria-current="page"]');
+      const on = row.querySelector<HTMLElement>('[aria-selected="true"],[aria-current="page"],[aria-checked="true"]');
       if (on) {
         const at = on.getBoundingClientRect(),
           of = row.getBoundingClientRect();

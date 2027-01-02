@@ -2,8 +2,9 @@
    A model writes its own sentences, so a right answer is seldom equal in every field. What has to be equal is what the
    app acts on: every yes or no, every word from a fixed list, every id, every date, and whether a value is there at
    all. Numbers and free sentences are not compared.
-   A list whose items hold a yes or no, a fixed word, an id or a date is compared item by item, in order. Of any other
-   list, only whether it is empty: its items have nothing to pair them by.
+   A list whose items hold a yes or no, a fixed word, an id or a date is compared item by item: by id where every item
+   has an id of its own (the texts of write-reasons, whose order says nothing), else in order. Of any other list, only
+   whether it is empty: its items have nothing to pair them by.
 
    choiceFaults(answered, expected, schema) -> ["<path>: expected <value>, the runner answered <value>"]
    An answer that does not hold in the format makes no comparable choice: its faults against the format come back. */
@@ -19,6 +20,8 @@ const isId = (name: string) => name === "id" || name.endsWith("_id") || name.end
 const isEmpty = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
 const isObject = (v: unknown): v is { [name: string]: unknown } =>
   typeof v === "object" && v !== null && !Array.isArray(v);
+/** The id of an item that has one of its own, as the texts of write-reasons do. */
+const idOf = (v: unknown) => (isObject(v) && typeof v.id === "string" ? v.id : undefined);
 const said = (v: unknown) => (v === undefined ? "nothing" : JSON.stringify(v));
 
 /** The formats, with the ones they point at and their alternatives, as one flat list. */
@@ -72,7 +75,14 @@ function compare(answered: unknown, expected: unknown, forms: Form[], root: Sche
     if (!expected.some((_, i) => holdsChoice(itemOf(forms, i, root), root))) return [];
     if (answered.length !== expected.length)
       return [`${where(at)}: expected ${expected.length} items, the runner answered ${answered.length}`];
-    return expected.flatMap((e, i) => compare(answered[i], e, itemOf(forms, i, root), root, [...at, String(i)]));
+    const byId = expected.every(e => idOf(e) !== undefined);
+    const left = [...answered];
+    return expected.flatMap((e, i) => {
+      const found = byId ? left.findIndex(a => idOf(a) === idOf(e)) : 0;
+      if (found < 0) return [`${where(at)}: expected an item with the id ${said(idOf(e))}, the runner answered none`];
+      const [a] = left.splice(found, 1);
+      return compare(a, e, itemOf(forms, i, root), root, [...at, String(i)]);
+    });
   }
   if (isObject(answered) && isObject(expected))
     return [...new Set([...Object.keys(expected), ...Object.keys(answered)])].flatMap(k =>

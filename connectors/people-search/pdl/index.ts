@@ -100,7 +100,7 @@ export default function create({
   };
 
   /** One call: the vendor with the key, or the stand-in on the recorded replies. */
-  async function call(req: Ask, withKey?: string): Promise<{ status: number; json: unknown }> {
+  async function call(req: Ask, withKey?: string): Promise<{ status: number; json: unknown; headers?: Headers }> {
     if (recorded) return answer(RECORDS, req);
     refuseWhenOff(env, "APP_PDL_LIVE");
     const k = withKey ?? (await keyNow());
@@ -120,7 +120,7 @@ export default function create({
       body: { query, size, ...(token ? { scroll_token: token } : {}) }
     });
     if (r.status === 404) return { people: [], total: 0, next: null };
-    if (r.status < 200 || r.status > 299) throw refusalOf(r.status, r.json);
+    if (r.status < 200 || r.status > 299) throw refusalOf(r.status, r.json, r.headers);
     const json = isRecord(r.json) ? r.json : {};
     if (!Array.isArray(json.data))
       throw new ConnectorError("unavailable", "the people search answered without a list of people");
@@ -145,7 +145,7 @@ export default function create({
     if (held) return personOf(held);
     const r = await call({ method: "GET", path: "/person/enrich", query: { pdl_id: id } });
     if (r.status === 404) throw new ConnectorError("not-found");
-    if (r.status < 200 || r.status > 299) throw refusalOf(r.status, r.json);
+    if (r.status < 200 || r.status > 299) throw refusalOf(r.status, r.json, r.headers);
     const data = isRecord(r.json) ? r.json.data : null;
     if (!isRecord(data)) throw new ConnectorError("not-found");
     remember(data);
@@ -185,7 +185,7 @@ export default function create({
           k
         );
         if ((r.status >= 200 && r.status < 300) || r.status === 404 || r.status === 402) return { state: "connected" };
-        return failedTest(refusalOf(r.status, r.json));
+        return failedTest(refusalOf(r.status, r.json, r.headers));
       } catch (e) {
         return failedTest(e);
       }

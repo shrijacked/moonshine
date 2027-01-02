@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import type { Person } from "../../../../../src/screen-types.ts";
 import { Button, Hit } from "../../../_kit/react/button.tsx";
 import { Icon } from "../../../_kit/react/kit.tsx";
+import { Waiting } from "../../waiting.tsx";
 import { busy, download, filesOf, KIND, kindOf, labels, openFile, readAgain } from "../files.ts";
 import { answers, listen } from "../live.ts";
 import { shortDay, size } from "../text.ts";
@@ -22,7 +23,7 @@ export function Files({ p, name }: { p: Person; name: string }) {
         <h2>Files</h2>
         <small>{slot.files.length || ""}</small>
       </header>
-      {slot.st === "wait" ? <p>Reading the files</p> : null}
+      {slot.st === "wait" ? <Waiting label="Reading the files" lines={2} /> : null}
       {slot.st === "fail" ? (
         <p>
           Files could not be read <Button small label="Try again" data-pn-retry="" onClick={() => readAgain(person)} />

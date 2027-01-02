@@ -31,12 +31,13 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 2px;
-  padding: 9px 9px 0;
+  gap: 4px;
+  /* the cross ends where the words under it do */
+  padding: 8px 13px 0;
 }
 .pr-top small {
   color: #fff;
-  margin-right: 6px;
+  margin-right: 4px;
 }
 .pr-top .ms-btn {
   color: #fff;
@@ -396,6 +397,10 @@
 :is(.pr-over, .pg) :is(.pr-over, .pg):is(.pr-over, .pg) .pr-j small {
   display: block;
   color: var(--g2);
+}
+/* one part of the line moves to the next line whole; one longer than the line still breaks */
+.pr-dt {
+  display: inline-block;
 }
 .pr-j p {
   margin: 5px 0 2px;
@@ -763,6 +768,15 @@
   }
   .pr-over :is(.pg-y, .pg-yl) {
     display: none;
+  }
+}
+/* the four buttons keep their whole words on a narrow phone */
+@media (max-width: 380px) {
+  :is(.pg, .pr-over) .pr-ac {
+    gap: 4px;
+  }
+  :is(.pg, .pr-over) .pr-ac > * {
+    padding-inline: 4px;
   }
 }
 /* by touch there is no keyboard, so no key is shown */

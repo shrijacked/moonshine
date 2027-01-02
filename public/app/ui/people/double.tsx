@@ -1,10 +1,10 @@
 /* The same person twice, side by side: which value to keep on each line, then one person or two. */
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import type { App } from "../../../../src/screen-types.ts";
 import { Icon, Press } from "../../_kit/react/kit.tsx";
 import { Window } from "../../_kit/react/window.tsx";
+import { Waiting } from "../waiting.tsx";
 import { APPBRAND } from "../words.ts";
 import { DB, lookUp, pairs, settle, type Field } from "./doubles.ts";
 import { Q, again, isReal } from "./members.ts";
@@ -33,10 +33,7 @@ function Nothing({ K }: { K: App }) {
     >
       {DB.note ? <p>{DB.note}</p> : null}
       {wait ? (
-        <div role="status" aria-label="Asking the CRM" className="pp-form">
-          <Skeleton height={20} />
-          <Skeleton height={20} index={1} />
-        </div>
+        <Waiting label="Asking the CRM" of="person" lines={2} height={44} />
       ) : (
         <EmptyState
           icon={<Icon name={off ? "cloud-off" : "circle-check"} size={22} />}

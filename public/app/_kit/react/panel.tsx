@@ -89,8 +89,10 @@ export function Panel(props: {
             <b id={name}>{props.title}</b>
             {props.sub ? <small>{props.sub}</small> : null}
           </div>
-          {props.end}
-          <Button kind="icon" small icon="x" label="Close" data-tip="Close (Esc)" data-ms-close="" onClick={close} />
+          <span className="ms-panel-e">
+            {props.end}
+            <Button kind="icon" small icon="x" label="Close" data-tip="Close (Esc)" data-ms-close="" onClick={close} />
+          </span>
         </header>
         <div className="ms-panel-b">{props.children}</div>
         {props.footer ? <footer>{props.footer}</footer> : null}

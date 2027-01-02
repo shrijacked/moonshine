@@ -89,7 +89,7 @@
     min-height: 40px;
   }
   /* a search field has no box of its own to draw: the field itself is taller and takes back what it grew by */
-  .mt-tools .mt-find > input {
+  :is(.mt-tools, .lb-search) .mt-find > input {
     position: relative;
     z-index: 1;
     height: 40px;

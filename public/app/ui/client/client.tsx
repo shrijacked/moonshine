@@ -2,15 +2,15 @@
 
 import { Card } from "@astryxdesign/core/Card";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useEffect, useState } from "react";
 import type { App, ScreenView } from "../../../../src/screen-types.ts";
+import { hueOf } from "../../_kit/mark.ts";
 import { Button } from "../../_kit/react/button.tsx";
 import { Html, Icon } from "../../_kit/react/kit.tsx";
 import { Blank } from "../../_kit/react/page.tsx";
 import { Menu } from "../../_kit/react/popup.tsx";
 import { Tabs } from "../../_kit/react/tabs.tsx";
-import { order } from "../clients/list.ts";
+import { order, S as CLIENTS } from "../clients/list.ts";
 import { ownClient } from "../clients/own.ts";
 import { OwnClientPage } from "../clients/own.tsx";
 import { notReady } from "../not-connected.ts";
@@ -18,6 +18,7 @@ import { personOf } from "../people/actions.ts";
 import { beside } from "../people/state.ts";
 import { PersonPanel } from "../person/panel.tsx";
 import { sampleTag } from "../sample-tag.ts";
+import { useLines } from "../shape.ts";
 import { O01NEED } from "../screen-need.ts";
 import { Activity } from "./activity.tsx";
 import { submittedHere } from "./answers.ts";
@@ -45,6 +46,7 @@ import {
   tabNow,
   walk
 } from "./page.ts";
+import { Bar, Spot, useLight, Waiting } from "../waiting.tsx";
 import { LineState, Mark } from "./parts.tsx";
 import { Rail } from "./rail.tsx";
 import { data, docOf, needsOf, talksOf, visitOf } from "./record.ts";
@@ -97,13 +99,103 @@ function Person({ K, id }: { K: App; id: string }) {
     <PersonPanel K={K} person={person} onClose={() => openPerson(null)} nav={{ at, of: Q.ids.length, by: walk }} />
   );
 }
-const Wait = ({ lines }: { lines: number }) => (
-  <div className="cl-wait" role="status" aria-label="Reading the client">
-    {Array.from({ length: lines }, (_, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: lines without content, always in this order
-      <Skeleton key={i} index={i} height={i ? 40 : 64} />
-    ))}
-  </div>
+/** the page while its client is read: its own boxes and tabs, and the name and the logo when the list of clients holds them */
+function Reading({ K }: { K: App }) {
+  const light = useLight(),
+    known = CLIENTS.rows.find(r => r.id === Q.key || r.name === Q.key),
+    facts = useLines("client-facts", null, 6);
+  return (
+    <>
+      <header className="ms-head cl-top">
+        <Button kind="quiet" small icon="arrow-left" label="Clients" data-go="o01-clients" />
+      </header>
+      <div className="cl-grid" style={light}>
+        <aside
+          className={`cl-id ${known ? "" : "grey"}`}
+          data-hue={known ? hueOf(known.name) : undefined}
+          role="status"
+          aria-label="Reading the client"
+        >
+          <div className="cl-co" />
+          <div className="cl-who">
+            <span className="cl-mk">
+              {known ? (
+                <Mark K={K} name={known.name} id={known.id} domain={known.domain} size="lg" />
+              ) : (
+                <Spot size={74} />
+              )}
+            </span>
+            <h1>{known ? known.name : <Bar width={170} />}</h1>
+          </div>
+          <div className="cl-acts">
+            {["email", "note", "team"].map(id => (
+              <Spot key={id} wide size={31} />
+            ))}
+          </div>
+          <dl>
+            {Array.from({ length: facts }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: grey facts, all the same
+              <div key={i}>
+                <dt>
+                  <Bar width={`${44 + ((i * 17) % 26)}%`} />
+                </dt>
+                <dd>
+                  <Bar i={i} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+        <div className="cl-main">
+          <Parts />
+          <div className="cl-bd">
+            {tabNow() === "overview" ? (
+              <div className="cl-ov">
+                {[0, 1].map(side => (
+                  <div key={side}>
+                    {[0, 1].map(i => (
+                      <section key={i} className="ms-card">
+                        <div className="cl-h">
+                          <Bar width={110} />
+                        </div>
+                        <Waiting label="Reading this part" of="company" lines={2 - side} height={48} />
+                      </section>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Waiting label="Reading this part" of="company" lines={6} height={52} />
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+/** the tabs; without the client, they have no counts yet */
+const Parts = ({ counts }: { counts?: { [tab in TabId]: number | null } }) => (
+  <Tabs
+    label="Parts of the client"
+    className="cl-tabs"
+    value={tabNow()}
+    onChange={pickTab}
+    items={ORDER.map(id => {
+      const label = TABS.find(t => t.id === id)?.label ?? id,
+        n = counts?.[id];
+      return {
+        id,
+        label,
+        ...(n == null ? {} : { count: n }),
+        hooks: {
+          "data-cl2-tab": id,
+          "data-say": `clients:tab-${id}`,
+          "data-say-title": label,
+          ...(n == null ? {} : { "data-say-line": `${n} for this client` })
+        }
+      };
+    })}
+  />
 );
 
 /** what the copy says of a record it does not hold, or of no copy at all; any other reason is a read that failed */
@@ -233,7 +325,6 @@ function Top({ K, v }: { K: App; v: Visit }) {
 
 function Body({ K, v }: { K: App; v: Visit }) {
   const tab = tabNow(),
-    counts = countsOf(v),
     [team, setTeam] = useState(false),
     View = tab === "teams" ? null : VIEWS[tab];
   return (
@@ -242,23 +333,7 @@ function Body({ K, v }: { K: App; v: Visit }) {
       <div className="cl-grid">
         <Rail key={Q.key} v={v} team={() => setTeam(true)} />
         <div className="cl-main">
-          <Tabs
-            label="Parts of the client"
-            className="cl-tabs"
-            value={tab}
-            onChange={pickTab}
-            items={ORDER.map(id => ({
-              id,
-              label: TABS.find(t => t.id === id)?.label ?? id,
-              ...(counts[id] == null ? {} : { count: counts[id] ?? 0 }),
-              hooks: {
-                "data-cl2-tab": id,
-                "data-say": `clients:tab-${id}`,
-                "data-say-title": TABS.find(t => t.id === id)?.label ?? id,
-                ...(counts[id] == null ? {} : { "data-say-line": `${counts[id]} for this client` })
-              }
-            }))}
-          />
+          <Parts counts={countsOf(v)} />
           <div className="cl-bd" role="tabpanel" data-cl2-panel={tab} key={`${Q.key}:${tab}`}>
             {View ? <View v={v} /> : <Teams v={v} create={() => setTeam(true)} />}
           </div>
@@ -288,10 +363,14 @@ const ClientPage: ScreenView = ({ K }) => {
   }
   return (
     <div className="ms-screen cl-page">
-      {!v ? (
-        <div className="ms-page">{Q.gone ? <Gone K={K} a={Q.gone} /> : <Wait lines={7} />}</div>
-      ) : (
+      {v ? (
         <Body K={K} v={v} />
+      ) : Q.gone ? (
+        <div className="ms-page">
+          <Gone K={K} a={Q.gone} />
+        </div>
+      ) : (
+        <Reading K={K} />
       )}
       {Q.person && v ? <Person key={Q.person} K={K} id={Q.person} /> : null}
     </div>

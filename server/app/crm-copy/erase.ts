@@ -18,6 +18,7 @@ import { optedOutInFile } from "./file-opt-outs.ts";
 import { inUse } from "./in-use.ts";
 import { forgetStamps } from "./person-photos.ts";
 import { forgetKept } from "./read/kept.ts";
+import { rebuildPeopleReads } from "./read/people-reads.ts";
 import { emptied, overBefore } from "./removed.ts";
 import { LINES, NOT_OF_THE_SAMPLE, ofACrm } from "./sources.ts";
 
@@ -241,6 +242,7 @@ export async function eraseGone(db: Pick<Database, "query" | "transaction">, now
   /* no run of a copy tells these that its lines changed */
   forgetStamps(db);
   forgetKept(db);
+  await rebuildPeopleReads(db);
   forgetIndex();
   return { people: erased.people.length, clients: erased.clients.length };
 }

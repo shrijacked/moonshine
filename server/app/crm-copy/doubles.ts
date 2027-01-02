@@ -35,6 +35,7 @@ import { positionsOf } from "../../../src/contracts/crm-connector.ts";
 import { z } from "zod";
 import { Invalid, namesOf, parseWith } from "./read/common.ts";
 import { forgetKept } from "./read/kept.ts";
+import { rebuildPeopleReads } from "./read/people-reads.ts";
 import { forgetIndex } from "../match/store.ts";
 import { personLine, LINE_COLUMNS } from "./read/person-line.ts";
 import { crmNumberOf, FILE_SOURCE, NOT_OF_A_FILE } from "./sources.ts";
@@ -331,7 +332,7 @@ async function sameName(db: Queryable, wanted: { i: number; a: string; b: string
     await db.query(
       `select c.i, p.id, p.kind, p.crm_id, p.name_search, ${JOBS} as refs
     from unnest($1::int[], $2::text[], $3::text[]) as c(i, a, b)
-    cross join lateral (select * from crm_person p where p.removed_at is null and p.name_search like '%' || c.a || '%' and p.name_search like '%' || c.b || '%' limit ${MAX_CANDIDATES}) p`,
+    cross join lateral (select * from crm_person p where p.removed_at is null and p.name_search like '%' || c.a || '%' and p.name_search like '%' || c.b || '%' order by p.id limit ${MAX_CANDIDATES}) p`,
       [wanted.map(w => w.i), wanted.map(w => w.a), wanted.map(w => w.b)]
     );
   return rows;
@@ -628,6 +629,7 @@ export async function decidePair(db: Database, pair: string, decision: Decision,
   await db.transaction(tx => settle(tx, { hashes, copyId, decision, by, ref: row.value.ref }));
   /* the lists may hold one line less, and no run of a copy says so */
   forgetKept(db);
+  await rebuildPeopleReads(db);
   forgetIndex();
   doublesLog("decide", "ok", { ms: since(t0) });
   return { ok: true, pair, decision, ...(link ? { link } : {}) };

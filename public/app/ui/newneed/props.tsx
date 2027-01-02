@@ -64,24 +64,14 @@ export function Props({ K, X, onClient }: StepOf & { onClient: () => void }) {
         <span>{day ? dayWords(new Date(`${day}T12:00`)) : "Empty"}</span>
       </Hit>
     );
-  /* row by row, so the two columns and the one column of a phone read in the same order */
+  /* column by column, the left one first: a phone's one column reads as the two columns do */
   return (
-    <div className="nn-ps">
+    <div className="nn-ps" style={{ "--rows": 6 }}>
       <Row id="client" icon="building-2" label="Client">
         <Hit label="Client" className={`nn-pv ${client ? "full" : "need"}`} data-s-pick="client" onClick={onClient}>
           {client && !S.pool ? <ClientLogo K={K} X={X} name={client} size="xs" /> : null}
           <span className={client ? "" : "nn-need"}>{client || "Choose a client"}</span>
         </Hit>
-      </Row>
-      <Row id="place" icon="map-pin" label="Place">
-        <input
-          className="nn-pv"
-          aria-label="Place"
-          placeholder="Empty"
-          value={S.place ?? ""}
-          onChange={e => set({ place: e.target.value || null })}
-          data-s-place=""
-        />
       </Row>
       <Row id="team" icon="network" label="Team">
         {S.client && !S.pool ? (
@@ -97,32 +87,42 @@ export function Props({ K, X, onClient }: StepOf & { onClient: () => void }) {
           <span className="nn-pv off">{S.pool ? "No team" : "Pick a client first"}</span>
         )}
       </Row>
-      <Row id="onsite" icon="building" label="On site">
-        {picked("onsite", "On site")}
-      </Row>
       <Row id="contact" icon="user" label="Asked by">
         {typed("contact", "Asked by")}
-      </Row>
-      <Row id="start" icon="calendar" label="Start">
-        {dated("start", "Start", fact("start"))}
       </Row>
       <Row id="contract" icon="file-signature" label="Contract">
         {picked("contract", "Contract")}
       </Row>
-      <Row id="closes" icon="calendar-clock" label="Closes">
-        {dated("closes", "Closes", S.closes)}
-      </Row>
       <Row id="salary" icon="wallet" label={fact("contract") === "Freelance" ? "Day rate" : "Salary"}>
         {typed("salary", "Salary")}
-      </Row>
-      <Row id="hire" icon="users-round" label="To hire">
-        {typed("hire", "To hire")}
       </Row>
       <Row id="recruiters" icon="user-check" label="Recruiters">
         <span className="nn-pv full">
           <Faces who={who} size={20} />
           <span>{who.map(w => w.n.split(" ")[0]).join(", ")}</span>
         </span>
+      </Row>
+      <Row id="place" icon="map-pin" label="Place">
+        <input
+          className="nn-pv"
+          aria-label="Place"
+          placeholder="Empty"
+          value={S.place ?? ""}
+          onChange={e => set({ place: e.target.value || null })}
+          data-s-place=""
+        />
+      </Row>
+      <Row id="onsite" icon="building" label="On site">
+        {picked("onsite", "On site")}
+      </Row>
+      <Row id="start" icon="calendar" label="Start">
+        {dated("start", "Start", fact("start"))}
+      </Row>
+      <Row id="closes" icon="calendar-clock" label="Closes">
+        {dated("closes", "Closes", S.closes)}
+      </Row>
+      <Row id="hire" icon="users-round" label="To hire">
+        {typed("hire", "To hire")}
       </Row>
       {at?.which === "team" && S.client ? (
         <Choose

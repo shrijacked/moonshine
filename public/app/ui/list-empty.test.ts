@@ -45,6 +45,16 @@ test("no CRM: the block with Connect; a CRM that waits for its key is named; for
       "No CRM connected. An administrator connects it."
     ]);
   }
+  /* under the words, what the list will hold once the CRM is connected */
+  const holds = (list: "people" | "clients") => emptyList(list, { ...GIVEN, crm: none }, does)?.said.more;
+  assert.equal(
+    holds("people"),
+    "The people of your CRM are copied here once it is connected, with those your searches find."
+  );
+  assert.equal(
+    holds("clients"),
+    "The clients of your CRM are copied here once it is connected, each with its needs and contacts."
+  );
 });
 
 test("one row is enough for the block to leave, whether a CRM is connected or not", () => {

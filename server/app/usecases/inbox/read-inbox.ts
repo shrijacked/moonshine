@@ -1,6 +1,7 @@
-/* Use case: the Inbox feed (screen `inbox`) in ONE statement: every thread the caller may read and
+/* Use case: the Inbox feed (screen `inbox`): every thread the caller may read and
    every application (applications reach every member), newest activity first, the counts per source,
-   the caller's accounts, and the open thread or application. $3 open thread id, $4 open application id. */
+   the caller's accounts, and the open thread or application. $3 open thread id, $4 open application id.
+   noMatchYet and stages then follow the documents the screens save. */
 import type { z } from "zod";
 import type { contactStateSchema } from "../../../../src/contracts/screens/api-inbox.ts";
 import type { Rows, Queryable } from "../../db/database.ts";
@@ -18,6 +19,7 @@ import {
   meJson,
   limitsJson
 } from "./read-sql.ts";
+import { withInboxFigures } from "../team/from-docs.ts";
 
 const SOURCES_SQL = `array[${SOURCE_KINDS.map(s => `'${s.replace(/'/g, "''")}'`).join(", ")}]::text[]`;
 
@@ -89,5 +91,7 @@ export async function readInbox(
       [field: string]: unknown;
     };
   }> = await db.query(INBOX_SQL, [memberId, limits.silenceCount, threadId, applicationId]);
-  return rows[0].data;
+  const data = rows[0].data;
+  await withInboxFigures(db, data, memberId);
+  return data;
 }

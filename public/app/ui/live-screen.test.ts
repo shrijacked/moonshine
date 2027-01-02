@@ -32,3 +32,43 @@ test("draw answers false until the code of the screen is read, then true", async
   assert.equal(window.document.body.dataset.cur, "o01-need");
   live.close();
 });
+
+test("the page's grey shape stays until the code of the first screen is read, and a later move keeps the screen before", async () => {
+  const live = liveScreen(),
+    K = Object.create(null),
+    view = window.document.getElementById("view"),
+    moveTo = (id: string) => {
+      let arrives = (_: { default: () => string }) => {};
+      const code = new Promise<{ default: () => string }>(ok => {
+          arrives = ok;
+        }),
+        drawn = new Promise<boolean>(ok => {
+          K.redraw = () => ok(live.draw(K, () => code));
+        });
+      K.S = { view: id, state: "loaded" };
+      assert.equal(
+        live.draw(K, () => code),
+        false
+      );
+      return () => {
+        arrives({ default: () => id });
+        return drawn;
+      };
+    };
+  assert.ok(view);
+  view.innerHTML = '<div class="op-page"></div>';
+
+  const need = moveTo("o01-need");
+  assert.ok(view.querySelector(".op-page"));
+  assert.equal(view.getAttribute("aria-busy"), "true");
+  assert.equal(await need(), true);
+  assert.equal(view.querySelector(".op-page"), null);
+  assert.ok(view.querySelector(".scr.wt-on"), "its own grey shape follows at once");
+
+  const home = moveTo("o01-home");
+  assert.equal(window.document.body.dataset.cur, "o01-need");
+  assert.equal(await home(), true);
+  assert.equal(window.document.body.dataset.cur, "o01-home");
+  assert.equal(view.querySelector(".wt-on"), null);
+  live.close();
+});

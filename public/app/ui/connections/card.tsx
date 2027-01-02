@@ -143,7 +143,7 @@ function Act({ c, r, quiet }: { c: Card; r: ReturnType<typeof CONN.rowOf>; quiet
       size="sm"
       variant={r.main ? (quiet ? "secondary" : "primary") : "secondary"}
       label={r.label}
-      isDisabled={!!N.busy[k]}
+      isDisabled={r.tries && !!N.busy[k]} /* the page tests by itself as it opens: the window opens meanwhile */
       onClick={() => void press(c, r.tries)}
       data-cx-open={r.tries ? undefined : k}
       data-cx-try={r.tries ? k : undefined}
@@ -193,7 +193,7 @@ export function Service({ c, tag, quiet }: { c: Card; tag: string; quiet?: boole
       data-kind={c.kind}
       data-open={r.action ? "" : undefined}
       aria-label={`${r.name}: ${busy ? "Testing" : r.state}`}
-      onClick={e => open(e, () => r.action && !busy && void press(c, r.tries))}
+      onClick={e => open(e, () => r.action && void press(c, r.tries))}
     >
       <header>
         <Mark logo={r.by ? (c.logo ?? about?.logo) : undefined} icon={r.icon} />
@@ -285,11 +285,18 @@ export function Stand({ c, tag }: { c: Card; tag: string }) {
   return (
     <section className="st-stand" data-cx-tile={k} data-state={c.state} aria-label={`${r.name}: ${r.state}`}>
       <span className="st-tag">{tag}</span>
-      <span>{r.state === "Sample data" ? "Sample data until one is connected" : r.state}</span>
+      {/* a part switched off is as unconnected as the others beside it */}
+      <span>
+        {r.state === "Sample data"
+          ? "Sample data until one is connected"
+          : c.state === "switched off"
+            ? "Not connected"
+            : r.state}
+      </span>
       <Says c={c} r={r} />
       {c.kind === "messaging" ? <Own /> : null}
       {r.action ? (
-        <Button size="sm" variant="ghost" label={r.label} onClick={() => void press(c, r.tries)} data-cx-open={k}>
+        <Button size="sm" variant="secondary" label={r.label} onClick={() => void press(c, r.tries)} data-cx-open={k}>
           {r.action}
         </Button>
       ) : null}

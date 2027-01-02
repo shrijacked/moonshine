@@ -15,6 +15,7 @@ import { SaidLine } from "../missing.tsx";
 import { unread } from "../search-asked.ts";
 import { AppStore } from "../store.ts";
 import { Pill } from "../table/cells.tsx";
+import { WaitingWord } from "../waiting.tsx";
 import { APPBRAND, APPSERVICE } from "../words.ts";
 import { ADD, piecesOf, SIX, wordOf } from "./marks.ts";
 import { closeMenu, menuOf, openAdd, pick, pressWord, type Row, undo } from "./pieces.ts";
@@ -161,8 +162,7 @@ export function Words({ K }: { K: App }) {
         </Press>
         {M.svcWait ? (
           <span data-s-wait="">
-            <Icon name="hourglass" size={12} />
-            Reading
+            <WaitingWord label="Reading your words" width={56} />
           </span>
         ) : null}
       </div>

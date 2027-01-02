@@ -14,7 +14,7 @@ import { Html, Icon, Press } from "../../_kit/react/kit.tsx";
 import { APPBRAND } from "../words.ts";
 import { Account } from "./account.tsx";
 import { FRAME, show } from "./frame.ts";
-import { actLabel, fit, mainOf, others, pageName, parent, TOP } from "./phone-top.ts";
+import { actLabel, fit, mainOf, others, pageCount, pageName, parent, TOP } from "./phone-top.ts";
 import { chosen, current, menu, Pages, press, SearchButton } from "./side.tsx";
 
 const BAR = ["o01-home", "o01-needs", "o01-people", "o01-inbox"];
@@ -31,6 +31,7 @@ const drawing = (el: Element) => <Html html={el.querySelector("svg,.ic")?.outerH
 function Top() {
   const up = parent(),
     main = mainOf(),
+    count = pageCount(),
     { logo, name } = APPBRAND || {};
   useLayoutEffect(fit);
   if (!TOP.lead || !TOP.acts) return null;
@@ -51,7 +52,15 @@ function Top() {
               )}
             </span>
           )}
-          <b className="o01tb-name">{pageName()}</b>
+          <b className="o01tb-name">
+            {pageName()}
+            {count ? (
+              <>
+                {" "}
+                <span className="ms-n">{count}</span>
+              </>
+            ) : null}
+          </b>
         </>,
         TOP.lead
       )}

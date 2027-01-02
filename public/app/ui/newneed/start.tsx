@@ -12,6 +12,7 @@ import { Icon } from "../../_kit/react/kit.tsx";
 import { Title } from "../../_kit/react/page.tsx";
 import { Logo, NeedState } from "../need-parts.tsx";
 import { Pill } from "../table/cells.tsx";
+import { Waiting } from "../waiting.tsx";
 import { APPBRAND } from "../words.ts";
 import {
   crmClients,
@@ -26,7 +27,7 @@ import {
   requests
 } from "./copy.ts";
 import { type ClientRow, clientRows, waiting } from "./listed.ts";
-import { Again, ClientLogo, FindRequest, Line, Loading, Requests, RequestText } from "./parts.tsx";
+import { Again, ClientLogo, FindRequest, Line, Requests, RequestText } from "./parts.tsx";
 import { clientOf, request, S, teamsOf } from "./state.ts";
 import type { StepOf } from "./types.ts";
 import { source, sourceOf, weightsSaid } from "./weights.ts";
@@ -76,7 +77,7 @@ export function Clients({ K, X }: StepOf) {
         </Line>
       ) : null}
       {X.real && !list.length && !crmClients.err && (!crmClients.done || crmClients.busy) ? (
-        <Loading label="Reading the companies in the CRM" />
+        <Waiting label="Reading the companies in the CRM" />
       ) : null}
       {/* the empty value is "No client" */}
       <SelectableCardGroup

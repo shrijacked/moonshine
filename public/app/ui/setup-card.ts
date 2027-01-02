@@ -256,7 +256,9 @@ export async function doWithout(K: Page, part: Skippable): Promise<boolean> {
   const saved = await fetch(`${SETUP_URL}/skip`, {
     method: "PUT",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ part })
+    body: JSON.stringify({ part }),
+    /* the row is gone at once, so the person may leave before the answer: the browser still sends it */
+    keepalive: true
   }).then(
     r => r.ok,
     () => false

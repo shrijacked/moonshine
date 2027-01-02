@@ -2,15 +2,12 @@
 /* Needs, Clients and their cards. Every class starts with o01nl; the rules are in no layer, so they win over the table's
    and the app's older CSS. */
 .o01nl .ms-page {
-  padding-top: 0;
   gap: 0;
 }
 .o01nl.has-late [data-t-view="late"] b {
   color: var(--or-ink);
 }
 .o01nl-count {
-  margin-left: 6px;
-  font-weight: 430;
   font-size: 14px;
   color: var(--faint);
 }
@@ -106,6 +103,15 @@
     0 0 0 1px var(--blue-line),
     0 18px 36px -20px #14204050;
   transform: translateY(-2px);
+}
+.o01nl-cv.grey {
+  pointer-events: none;
+}
+.o01nl-cv.grey .o01nl-bd {
+  background: var(--soft);
+}
+.o01nl-cv.grey > footer {
+  min-height: 43px;
 }
 .o01nl-cv .o01nl-hit {
   position: absolute;
@@ -204,12 +210,16 @@
 }
 .o01nl-n3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, auto);
   padding: 13px 16px 12px;
 }
 .o01nl-n3 > span + span {
   padding-left: 14px;
   border-left: 1px solid var(--line-2);
+}
+/* a figure's words keep one line, so the cards stay level */
+.o01nl-n3 small {
+  white-space: nowrap;
 }
 .o01nl-n3 b {
   display: block;
@@ -388,6 +398,11 @@
   flex: 1;
   min-width: 0;
 }
+.o01nl-rq.grey > div {
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--frame);
+}
 .o01nl-rq b,
 .o01nl-rq small {
   display: block;
@@ -429,12 +444,6 @@
 /* the table lays what stands after the tick as a grid: here it is one row */
 .o01nl .mt td.mt-nm > span > .o01nl-who {
   display: flex;
-}
-/* on a phone the main button stands at the right, as on the other lists */
-@media (max-width: 760px) {
-  .o01nl:not(.cls) .ms-head .ms-bar {
-    justify-content: flex-end;
-  }
 }
 
 /* an explained part of a card stands over the card's own press, so the pointer and a finger reach it (cover.tsx passes a press on) */

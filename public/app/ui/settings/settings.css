@@ -5,7 +5,9 @@
   display: grid;
   grid-template-columns: 218px minmax(0, 1fr);
   align-items: stretch;
-  /* the line between the list and the page goes to the foot of the window */
+  /* the line between the list and the page goes to the foot of the window; a long page is not squeezed into it, so the list of
+     tabs stays in place to the end */
+  flex: none;
   min-height: 100cqh;
   color: var(--ink);
 }
@@ -21,8 +23,8 @@
   font-size: 19px;
   font-weight: 610;
   letter-spacing: -0.031em;
-  height: 58px;
-  line-height: 58px;
+  height: 57px;
+  line-height: 57px;
   padding-left: 9px;
 }
 .st-group {
@@ -85,11 +87,7 @@
   padding: 0 28px 50px;
 }
 .st-col .st-h {
-  min-height: 50px;
-  padding: 8px 0 0;
-  margin-bottom: 0;
-  align-items: center;
-  flex-wrap: wrap;
+  padding-inline: 0;
 }
 .st-col .st-h h1 {
   font-size: 17px;
@@ -270,22 +268,39 @@
   font-weight: 600;
   margin: 0;
 }
+/* a part that runs on nothing yet: one line each, its name, its state and its button in the same columns as the next */
 .st-stand {
-  display: flex;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 4px 12px;
+  min-height: 44px;
+  border-top: 1px solid #eff2f7;
   color: #647085;
   font-size: 12.5px;
 }
+.st-stand > .st-tag {
+  justify-self: start;
+}
+.st-stand > button {
+  grid-area: 1 / 3;
+}
 .st-stand .st-why,
 .st-stand .st-mine {
+  grid-column: 2;
   margin: 0;
 }
 .st-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+/* the grey cards of the services (connections.tsx) */
+.st-grid.grey > div {
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px #e7ebf2;
 }
 .st-tag {
   margin-right: auto;
@@ -626,7 +641,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .st-part {
-    grid-template-columns: 18px minmax(0, 1fr) auto;
+    grid-template-columns: 18px minmax(0, 1fr) auto auto;
+    row-gap: 0;
+    padding: 6px 0 10px;
   }
   .st-part > .st-part-says {
     grid-column: 2 / -1;
@@ -640,19 +657,29 @@
   .st-pg {
     display: block;
   }
+  /* the marker of the chosen tab is drawn in the strip, so it scrolls with it */
   .st-nav {
-    position: static;
+    position: relative;
     min-height: 0;
     height: auto;
     flex-direction: row;
     align-items: center;
     overflow-x: auto;
     border: 0;
-    padding: 0 16px 6px;
+    padding: 0 16px 12px;
     gap: 4px;
   }
   .st-title {
-    padding: 0 6px 0 0;
+    height: 40px;
+    padding: 0 8px 0 0;
+    line-height: 40px;
+  }
+  /* the strip fades past its own margin, so a cut word at either end reads as more to come */
+  .st-nav[data-cut-l] {
+    --cut-l: 48px;
+  }
+  .st-nav[data-cut-r] {
+    --cut-r: 48px;
   }
   .st-group {
     flex-direction: row;
@@ -672,10 +699,9 @@
     border: 0;
   }
   .st-col {
-    padding: 0 16px calc(var(--o01bb-h, 0px) + 24px);
+    padding: 0 16px 24px;
   }
-  .st-grid,
-  .st-two {
+  .st-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .st-jobs {

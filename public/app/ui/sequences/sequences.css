@@ -445,6 +445,14 @@
 .sq-card small {
   color: #5f6a7e;
 }
+/* a card of the list: its mark and name on the line of the box to tick, as a person's card has them */
+.sq .ms-tcards .sq-card {
+  align-items: flex-start;
+  padding: 0;
+}
+.sq .ms-tcards .sq-card .sq-path {
+  margin-top: 6px;
+}
 .sq-fail {
   display: flex;
   gap: 12px;
@@ -613,9 +621,25 @@
   gap: 8px;
 }
 @media (max-width: 760px) {
+  /* the figures scroll in a row; the ones the card's edge cuts fade out under a veil that keeps to that edge, the sign that
+     they scroll */
   .sq-strip {
+    display: flex;
     overflow-x: auto;
-    grid-template-columns: repeat(var(--n), minmax(108px, 1fr));
+  }
+  .sq-strip > .sq-stage {
+    flex: 1 0 108px;
+  }
+  .sq-strip::after {
+    content: "";
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    flex: none;
+    width: 28px;
+    margin-left: -28px;
+    background: linear-gradient(to right, #fff0, #fff);
+    pointer-events: none;
   }
   .sq-lim {
     grid-template-columns: 1fr;

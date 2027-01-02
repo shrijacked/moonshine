@@ -10,7 +10,8 @@ import { CREW, type MemberRow } from "../screen-team.ts";
 import { type Col, type Model, tableModel } from "../table/model.ts";
 import { BigTable } from "../table/table.tsx";
 import { accountsOf } from "./edits.ts";
-import { Invited, Member } from "./members.tsx";
+import { GreyMember, Invited, Member } from "./members.tsx";
+import { WaitingWord } from "../waiting.tsx";
 import { AccountMark, Sample } from "./parts.tsx";
 
 /** the members of the drawing at hand: the table reads them at each look */
@@ -177,7 +178,7 @@ function cell(c: Col<MemberRow>, m: MemberRow) {
 }
 
 /** what the team did this week, over the lines */
-function Totals({ K, ms }: { K: App; ms: MemberRow[] }) {
+function Totals({ K, ms, wait }: { K: App; ms: MemberRow[]; wait?: boolean }) {
   const f = CREW.figures(K, ms),
     all: [string, string, string][] = [
       ["Sends this week", String(f.sends), "fig-sends"],
@@ -191,7 +192,7 @@ function Totals({ K, ms }: { K: App; ms: MemberRow[] }) {
       {all.map(([term, n, word]) => (
         <div key={term}>
           <dt data-say={`team:${word}`}>{term}</dt>
-          <dd className="num">{n}</dd>
+          <dd className="num">{wait ? <WaitingWord label={`Counting: ${term}`} width={32} /> : n}</dd>
         </div>
       ))}
       <span className="st-tot-s">
@@ -201,18 +202,21 @@ function Totals({ K, ms }: { K: App; ms: MemberRow[] }) {
   );
 }
 
-export function MembersTable({ K, ms, bar }: { K: App; ms: MemberRow[]; bar: HTMLElement | null }) {
+export function MembersTable(p: { K: App; ms: MemberRow[]; bar: HTMLElement | null; wait?: boolean }) {
+  const { K, ms, bar, wait } = p;
   rows = ms;
   const T = table();
   return (
     <div data-tm-members="">
-      <Totals K={K} ms={ms} />
+      <Totals K={K} ms={ms} wait={wait} />
       <BigTable
         K={K}
         T={T}
         bar={bar}
         draw={{ name: m => <Name m={m} />, cell }}
         bulk={null}
+        wait={wait}
+        soon={<GreyMember />}
         card={m => <Member K={K} m={m} />}
       />
       {CREW.signedIn() ? null : (

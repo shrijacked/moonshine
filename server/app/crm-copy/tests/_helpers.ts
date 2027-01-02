@@ -40,6 +40,8 @@ export const ALL_TABLES = [
   "crm_contact",
   "crm_opportunity",
   "crm_person",
+  "crm_person_skill",
+  "crm_skill_live",
   "crm_positioning",
   "crm_action",
   "crm_sync_run",

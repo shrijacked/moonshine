@@ -24,6 +24,9 @@ process.env.APP_RENIDLY_KEY_FILE = new URL("./no-such-renidly-key-file", import.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FILE = process.env.PEOPLE_SEARCH_FILE || path.join(HERE, "people-search.ts");
 const PS = await import(pathToFileURL(FILE).href);
+const Q = await import(
+  pathToFileURL(path.join(HERE, "../../../../connectors/people-search/pdl/lib/query-api.ts")).href
+);
 const { createAppRouter } = await import(pathToFileURL(path.join(HERE, "../../router.ts")).href);
 
 /* The fields of point 2 of the contract, written out here (not read from the module): a keyword is looked for in these and no other. */
@@ -50,7 +53,7 @@ const body = (fields, keys = {}) => ({
 /** The vendor query of a body, built as people-run.ts builds it. */
 const runQuery = b => {
   const { c } = PS.criteriaOf(b);
-  return PS.widenQuery(c, null, []);
+  return Q.widenQuery(c, null, []);
 };
 const isKey = clause => JSON.stringify(clause).includes('"experience.summary"');
 const keyMust = q => q.bool.must.filter(isKey);
@@ -87,7 +90,7 @@ test("G2 each keyword condition looks in the five fields of point 2 and in no ot
   assert.deepEqual(leafFields(keyMust(inc)[0].bool.should), [...FIELDS].sort());
   assert.deepEqual(leafFields(q.bool.must_not), [...FIELDS].sort());
   assert.deepEqual(
-    PS.FIELD_MAP.key.vendor.map(v => v.split(" ")[0]),
+    Q.FIELD_MAP.key.vendor.map(v => v.split(" ")[0]),
     ["job_title", "summary", "skills", "experience.title.name", "experience.summary"],
     "the field map names the same five"
   );

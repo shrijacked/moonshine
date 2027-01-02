@@ -294,7 +294,7 @@ test("J38: the first day of an agency with its own data", async ({
     }
     /* and those the menu does not hold */
     for (const [view, words] of Object.entries({
-      "o01-searches": "No need yet",
+      "o01-searches": "No search yet",
       "o01-search": "No need yet"
     })) {
       await page.goto(at(view));

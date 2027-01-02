@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import type { App, SearchField } from "../../../../src/screen-types.ts";
 import { Hit } from "../../_kit/react/button.tsx";
 import { Icon } from "../../_kit/react/kit.tsx";
+import { WaitingWord } from "../waiting.tsx";
 import { APPSERVICE } from "../words.ts";
 import { type Count, useCount, useCrmCount } from "./count.ts";
 import { data, fmt } from "./state.ts";
@@ -55,7 +56,9 @@ export function Who(props: { K: App; count: Count; sources: Set<string>; crm?: n
       <h3 data-say="search:who">Who this finds</h3>
       {props.place}
       {n == null ? (
-        <p className="sw-none">{count.said || "Set a field to see how many people fit"}</p>
+        <p className="sw-none">
+          {count.reading ? <WaitingWord label="Counting" /> : count.said || "Set a field to see how many people fit"}
+        </p>
       ) : (
         <p className="sw-n">
           <b className="num" data-s-count="">

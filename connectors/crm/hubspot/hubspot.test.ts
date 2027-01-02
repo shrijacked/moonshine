@@ -772,14 +772,14 @@ test("correction 5: only the first page of a contact's note associations is read
   assert.match(readme, /first page of the contact's note associations/);
 });
 
-test("correction 6: a 429 on the search route is rate-limited like any 429, and nothing retries", async () => {
+test("correction 6: a 429 on the search route is rate-limited like any 429, and a second 429 stops", async () => {
   const f = fakeFetch(429, RATE_LIMIT_BODY("TEN_SECONDLY_ROLLING"));
-  const e = await createHubspot({ key: INVENTED_KEY, fetch: f })
+  const e = await createHubspot({ key: INVENTED_KEY, fetch: f, sleep: async () => {} })
     .listPeople({ query: "ounsley" })
     .catch(x => x);
   assert.equal(e.code, "rate-limited");
   assert.match(e.message, /RATE_LIMIT/);
-  assert.equal(f.seen.length, 1);
+  assert.equal(f.seen.length, 2);
   assert.equal(new URL(f.seen[0].url).pathname, "/crm/objects/2026-09/contacts/search");
   assert.equal(f.seen[0].init.method, "POST");
 });

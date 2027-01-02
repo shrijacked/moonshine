@@ -1,4 +1,4 @@
-/* The guard of the scheduled run route (server/app/routes/schedule/jobs.ts, v3/crm-sync.ts).
+/* The guard of the CRM copy tick (v3/crm-sync.ts).
    It answers ONLY when both hold:
      - the edge says the caller came with the app token: `x-vibe-auth-via: app-token`;
      - the header `x-app-tick-secret` equals the setting APP_TICK_SECRET.

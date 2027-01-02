@@ -24,6 +24,7 @@ import { handleOfValue } from "../found/identity.ts";
 import { inTime, personRow, REASON, upsertSql } from "./contract-copy.ts";
 import { answersOf, checkPeople, type Decision, sayTheSame } from "./doubles.ts";
 import { forgetKept, SAVED_KEY } from "./read/kept.ts";
+import { refreshPersonSkills } from "./read/people-reads.ts";
 import { PERSON } from "./record-ids.ts";
 import { type Database, ensureCrmCopy } from "./schema.ts";
 import { prefixOf } from "./sources.ts";
@@ -251,6 +252,7 @@ async function keep(db: Database, crm: SavingCrm, searched: Searched, given: Per
   if (!same) await checkPeople(db, [searched], by);
   /* no run of a copy tells these two that a line changed */
   forgetKept(db);
+  await refreshPersonSkills(db, [key]);
   forgetIndex();
   return key;
 }

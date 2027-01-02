@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { hueOf } from "../../_kit/mark.ts";
 import { Hit } from "../../_kit/react/button.tsx";
+import { Bar, Spot } from "../waiting.tsx";
 
 /** eight weeks as bars, the newest one in the accent */
 export const Weeks = ({ by, height = 26 }: { by: number[]; height?: number }) => {
@@ -76,6 +77,44 @@ export function Cover(props: {
     </article>
   );
 }
+
+/** the grey shape of the card while the list is read: the card's own boxes, so what comes stands where it stood */
+export const GreyCover = () => (
+  <article className="o01nl-cv grey">
+    <div className="o01nl-bd">
+      <span className="o01nl-mk">
+        <Spot size={44} />
+      </span>
+    </div>
+    <header>
+      <span>
+        <b>
+          <Bar width="58%" />
+        </b>
+        <small>
+          <Bar width="40%" />
+        </small>
+      </span>
+    </header>
+    <div className="o01nl-n3">
+      {["70%", "84%", "52%"].map(width => (
+        <span key={width}>
+          <b>
+            <Bar width={20} />
+          </b>
+          <small>
+            <Bar width={width} />
+          </small>
+        </span>
+      ))}
+    </div>
+    <footer>
+      <small>
+        <Bar width="45%" />
+      </small>
+    </footer>
+  </article>
+);
 
 /** the dashed tile after the last card */
 export const NewTile = ({ label, onClick, hooks }: { label: string; onClick(): void; hooks?: object }) => (

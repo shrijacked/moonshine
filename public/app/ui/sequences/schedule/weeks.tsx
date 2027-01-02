@@ -7,6 +7,7 @@ import { dayIn, runsOn, type SendWindow } from "../../../../../src/contracts/sen
 import { Button, Hit } from "../../../_kit/react/button.tsx";
 import { Popup } from "../../../_kit/react/popup.tsx";
 import "../../say/index.ts";
+import { WaitingWord } from "../../waiting.tsx";
 
 const WEEKS = 5;
 const after = (day: string, n: number) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
@@ -17,6 +18,7 @@ const short = (day: string) => say(day, { weekday: "short", day: "numeric", mont
 export function Weeks({
   ahead,
   quiet,
+  reading,
   held,
   window: w,
   now,
@@ -28,6 +30,8 @@ export function Weeks({
   ahead: Forecast;
   /** why no day is shown at all; "" when they are */
   quiet: string;
+  /** the days are not known yet: `quiet` is for a screen reader only */
+  reading?: boolean;
   /** the people whose next step the job holds now */
   held: Hold[];
   window: SendWindow;
@@ -61,7 +65,7 @@ export function Weeks({
       <header>
         <h3 data-say="sequences:weeks">Coming weeks</h3>
         <span data-sq-ahead="" data-say="sequences:nothing">
-          {said}
+          {reading ? <WaitingWord label={said} width={180} /> : said}
         </span>
         {held.length ? (
           <Hit

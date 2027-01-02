@@ -3,6 +3,7 @@
    (crm-copy/erase.ts), unless the agency still works with them. A line of a CRM is never touched: the CRM says who is in it. */
 
 import { forgetKept } from "../../crm-copy/read/kept.ts";
+import { rebuildPeopleReads } from "../../crm-copy/read/people-reads.ts";
 import { emptied } from "../../crm-copy/removed.ts";
 import { FILE_SOURCE } from "../../crm-copy/sources.ts";
 import type { Queryable } from "../../db/database.ts";
@@ -17,6 +18,7 @@ export async function removePeople(db: Queryable, { ids, back = false }: { ids: 
   if (rowCount) {
     /* no run of a copy tells these that its lines changed */
     forgetKept(db);
+    await rebuildPeopleReads(db);
     forgetIndex();
   }
   return { changed: rowCount };

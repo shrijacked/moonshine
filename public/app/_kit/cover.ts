@@ -20,7 +20,8 @@ export function cover(close: () => void) {
     if (at > -1) open.splice(at, 1);
     /* a panel that takes another's place keeps its step */
     setTimeout(() => {
-      if (open.length || !covered()) return;
+      /* one Back for all that closed at once: the page stays covered until the browser has gone back */
+      if (open.length || back != null || !covered()) return;
       back = location.href;
       history.back();
     });

@@ -113,7 +113,7 @@ export default function create({ settings, own = {}, env = process.env, key = nu
           `run(): ${p.error.issues[0].path.join(".") || "the input"}: ${p.error.issues[0].message}`
         );
       if (recorded) return recordedAnswer(p.data);
-      const { step, input, model } = p.data;
+      const { step, input, model, signal } = p.data;
       const using = keyFor({ typed: key }).key ?? need(KEY_VAR);
       const base = need(BASE_VAR);
       const id = settingOf(env, taskVar(step));
@@ -129,7 +129,8 @@ export default function create({ settings, own = {}, env = process.env, key = nu
         `/skills/tasks/${encodeURIComponent(id)}/execute`,
         sent,
         {
-          what: `the step ${step}`
+          what: `the step ${step}`,
+          signal
         }
       );
       return { output: outputOf(body), sample: false };

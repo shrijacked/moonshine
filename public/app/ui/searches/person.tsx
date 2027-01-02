@@ -11,6 +11,7 @@ import { DoNotWrite } from "../do-not-write.tsx";
 import { Jobs } from "../person/parts.tsx";
 import { PersonMarks, Pill, StepPill } from "../table/cells.tsx";
 import { saidOf } from "../verdicts.ts";
+import { Waiting } from "../waiting.tsx";
 import { APPSERVICE, APPWORDS } from "../words.ts";
 import { EV, R, again, data, nameOf, pid, pst, sc, str } from "./base.ts";
 import { canAsk, isWhole, reachOf } from "./contact.ts";
@@ -72,12 +73,7 @@ export function Record({ K, S, p }: Of) {
   const whole = isWhole(p),
     at = whole ? RNF.get(p.id) || "wait" : S.fullState;
   if (!p.lite && !(whole && at === "fail")) return null;
-  if (at !== "fail")
-    return (
-      <p className="z" data-full-state="wait" role="status">
-        Loading the full record of this person.
-      </p>
-    );
+  if (at !== "fail") return <Waiting label="Loading the full record of this person" data-full-state="wait" />;
   return (
     <Banner
       status="warning"

@@ -13,6 +13,7 @@ import { critOf, critSet, editRead, O01RUNMAX } from "../screen-search-read.ts";
 import { missing, sourceHead, unread } from "../search-asked.ts";
 import { upTo } from "../searches/cost.ts";
 import { PSV } from "../searches/why.ts";
+import { WaitingWord } from "../waiting.tsx";
 import { O01WW } from "../writer-wait.ts";
 import { CritRows } from "./rows.tsx";
 import { askCount, go, outLine } from "./run.ts";
@@ -107,10 +108,16 @@ function Cost({ R, max }: { R: Read; max: number }) {
         {c.line ? <small data-run-place="">{c.line}</small> : null}
       </p>
     );
+  if (c?.wait)
+    return (
+      <p data-count-state="stale">
+        <WaitingWord label="Counting the people" width={180} />
+      </p>
+    );
   return (
-    <p data-count-state={c?.wait ? "stale" : "none"}>
-      <b>{c?.wait ? "Counting the people" : "Ready to run"}</b>
-      <small>{c?.wait ? "The people search answers in a moment" : "The people are counted when the search runs"}</small>
+    <p data-count-state="none">
+      <b>Ready to run</b>
+      <small>The people are counted when the search runs</small>
     </p>
   );
 }

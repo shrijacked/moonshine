@@ -5,6 +5,7 @@ import type { App, SearchField } from "../../../../src/screen-types.ts";
 import { Hit } from "../../_kit/react/button.tsx";
 import { Html, Icon } from "../../_kit/react/kit.tsx";
 import { AiSampleLine } from "../ai-sample-line.ts";
+import { Waiting, WaitingWord } from "../waiting.tsx";
 import { type Change, changesOf, merged } from "./change.ts";
 import { type Count, useCount } from "./count.ts";
 import { readFields } from "./read-fields.ts";
@@ -52,8 +53,8 @@ export function Tweak({ K, groups, apply }: { K: App; groups: SearchField[]; app
             send();
           }}
         />
-        {state.busy ? <small>Reading</small> : null}
       </label>
+      {state.busy ? <Waiting label="Reading your words" lines={1} height={20} /> : null}
       {state.said ? <small data-s-twe="">{state.said}</small> : null}
       {state.sample ? <Html html={AiSampleLine.html(true)} /> : null}
     </div>
@@ -82,7 +83,13 @@ function Diff(props: {
         ))}
       </ul>
       <span data-s-twn="">
-        {count.n == null ? "No new count" : `${fmt(count.n)} ${count.n === 1 ? "person" : "people"} after the change`}
+        {count.n == null && count.reading ? (
+          <WaitingWord label="Counting" />
+        ) : count.n == null ? (
+          "No new count"
+        ) : (
+          `${fmt(count.n)} ${count.n === 1 ? "person" : "people"} after the change`
+        )}
       </span>
       <span className="sp" />
       <Hit

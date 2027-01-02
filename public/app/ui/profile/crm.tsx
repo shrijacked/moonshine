@@ -11,6 +11,7 @@ import { Record } from "../person/tabs.tsx";
 import { APPBRAND, APPSERVICE } from "../words.ts";
 import { addToCrm, crmFields, crmWriter, inCrm } from "./actions.ts";
 import "../person/person.css";
+import { Waiting } from "../waiting.tsx";
 import { type Did, sampleHistory } from "./talk.ts";
 
 type Of = { K: App; p: Person };
@@ -93,15 +94,11 @@ export function Crm({ K, p }: Of) {
       <Record K={K} p={p} />
       <Part title="History in the CRM" said={past.length || null}>
         {past.length ? <Events xs={past} /> : null}
-        {!past.length && read?.st !== "off" ? (
-          <p className="z">
-            {read?.past === "loading"
-              ? "Reading the history in the CRM"
-              : read?.past === "off"
-                ? read.why
-                : "No history in the CRM for this person"}
-          </p>
-        ) : null}
+        {past.length || read?.st === "off" ? null : read?.past === "loading" ? (
+          <Waiting label="Reading the history in the CRM" />
+        ) : (
+          <p className="z">{read?.past === "off" ? read.why : "No history in the CRM for this person"}</p>
+        )}
       </Part>
     </>
   );

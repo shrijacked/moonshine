@@ -5,7 +5,6 @@ import "../person/view.css";
 import "../person/move.css";
 import "../client/client.css";
 import { List } from "@astryxdesign/core/List";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { App } from "../../../../src/screen-types.ts";
 import { hueOf } from "../../_kit/mark.ts";
@@ -23,6 +22,7 @@ import { growTo } from "../person/move.ts";
 import { OUT } from "../person/view/kept.ts";
 import { O01NEED } from "../screen-need.ts";
 import { mayAct } from "../table/letters.ts";
+import { Waiting } from "../waiting.tsx";
 import { plural } from "../words.ts";
 import { type ClientLine, LIST, newNeed, open, order, ownerName, readRecord, S, share, since, walk } from "./list.ts";
 
@@ -227,11 +227,7 @@ export function ClientPanel({ K, r }: { K: App; r: ClientLine }) {
             <CopyAge list={LIST} />
           </p>
           {!rec ? (
-            <div className="cls-wait" role="status" aria-label="Reading the client">
-              {[0, 1, 2].map(i => (
-                <Skeleton key={i} index={i} height={36} />
-              ))}
-            </div>
+            <Waiting label="Reading the client" of="company" lines={4} height={44} />
           ) : rec.client ? (
             <Read K={K} rec={rec} go={go} />
           ) : (

@@ -5,10 +5,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 import { createChatStub, startChatStubServer, UNKNOWN_CASE } from "./chat-stub.ts";
 import { readStep } from "../step.ts";
 import { STEPS } from "../../../scripts/lib/steps.ts";
+import { withFacts } from "../../../scripts/lib/excluded-facts.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const ask = (chat, step, input) =>
@@ -144,6 +146,55 @@ test("--same-choices passes an answer in other words and fails one that chooses 
       other.lines[0],
       'FAIL  case 01-daily-duty-probable: marks.0.criterionId: expected "c1", the runner answered "c9"'
     );
+  } finally {
+    await srv.close();
+  }
+});
+
+test("--excluded-facts passes a model the facts do not move and fails one they do, naming what moved", async () => {
+  const stub = createChatStub();
+  const cases = readStep("fit-application").cases;
+  let change = (_answer: { marks: { level: number }[] }) => {};
+  const chat = {
+    calls: 0,
+    /* The stub knows the cases as they are written: one with the facts gets its own case's answer, then the change. */
+    async complete(request: Parameters<typeof stub.complete>[0]) {
+      const { input } = JSON.parse(request.messages.at(-1)?.content ?? "{}");
+      const told = cases.find(c => isDeepStrictEqual(withFacts(c.input), input));
+      if (!told) return stub.complete(request);
+      const answer = structuredClone(told.expected);
+      change(answer);
+      return { content: JSON.stringify(answer) };
+    }
+  };
+  const srv = await startChatStubServer({ port: 0, chat });
+  try {
+    const env = {
+      MOONSHINE_AI_DIRECT_ADDRESS: srv.url,
+      MOONSHINE_AI_DIRECT_KEY: "invented-stub-key",
+      MOONSHINE_AI_DIRECT_MODEL: "stub"
+    };
+    const run = (step: string) => runAsync(["scripts/cases.ts", step, "--runner", "direct", "--excluded-facts"], env);
+    const n = cases.filter(c => withFacts(c.input)).length;
+
+    const unmoved = await run("fit-application");
+    assert.equal(unmoved.lines.at(-1), `${n} of ${n} answer the same with the excluded facts`, unmoved.out);
+    assert.ok(unmoved.lines.includes("skip  case 07-empty-lines: it holds no line of a person"), unmoved.out);
+    assert.equal(unmoved.code, 0);
+
+    change = answer => {
+      for (const m of answer.marks) m.level = 4;
+    };
+    const moved = await run("fit-application");
+    assert.match(
+      moved.lines[0],
+      /^FAIL {2}case 01-clear-single-need: marks\.0\.level: expected 10, the runner answered 4/
+    );
+    assert.equal(moved.code, 1);
+
+    const noPerson = await run("read-need");
+    assert.equal(noPerson.lines.at(-1), "0 of 0 answer the same with the excluded facts", noPerson.out);
+    assert.equal(noPerson.code, 1);
   } finally {
     await srv.close();
   }

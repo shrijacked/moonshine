@@ -7,7 +7,6 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { Token } from "@astryxdesign/core/Token";
 import type { App } from "../../../../src/screen-types.ts";
@@ -18,6 +17,7 @@ import { SaidLine } from "../missing.tsx";
 import { unread } from "../search-asked.ts";
 import { AppStore } from "../store.ts";
 import { Pill } from "../table/cells.tsx";
+import { Waiting, WaitingWord } from "../waiting.tsx";
 import { APPBRAND } from "../words.ts";
 import { Finds } from "./box.tsx";
 import { balanced, parseB } from "./lists.ts";
@@ -69,7 +69,7 @@ function Requests({ K }: { K: App }) {
         }
       />
     );
-  if (bo?.st !== "ok") return <Skeleton height={160} aria-label="Reading the open requests of the CRM" />;
+  if (bo?.st !== "ok") return <Waiting label="Reading the open requests of the CRM" lines={4} />;
   if (!bo.rows.length)
     return <EmptyState isCompact icon={<Icon name="database" size={22} />} title="No open request in the CRM" />;
   return (
@@ -86,7 +86,11 @@ function Requests({ K }: { K: App }) {
           label={b.t || "Not stated"}
           description={[b.c || "Not in the CRM", b.d].filter(Boolean).join(" · ")}
           endContent={
-            bo.on === i ? <Badge variant="info" label={bo.text === undefined ? "Reading" : "Chosen"} /> : null
+            bo.on !== i ? null : bo.text === undefined ? (
+              <WaitingWord label="Reading the request" width={56} />
+            ) : (
+              <Badge variant="info" label="Chosen" />
+            )
           }
           data-s-boreq={i}
         />
@@ -118,13 +122,15 @@ function Paste({ K }: { K: App }) {
         </div>
       ) : (
         <small>
-          {ai?.wait
-            ? `${APPBRAND.name} is reading the text`
-            : ai?.local
-              ? "Read on this computer. Paste or edit to ask the agent"
-              : ai?.sample
-                ? "Sample reading"
-                : "Read by the agent of this search"}
+          {ai?.wait ? (
+            <WaitingWord label={`${APPBRAND.name} is reading the text`} width={180} />
+          ) : ai?.local ? (
+            "Read on this computer. Paste or edit to ask the agent"
+          ) : ai?.sample ? (
+            "Sample reading"
+          ) : (
+            "Read by the agent of this search"
+          )}
         </small>
       )}
     </>

@@ -575,6 +575,15 @@
   max-width: 560px;
 }
 @media (max-width: 760px) {
+  .sq-one > .sq-back,
+  .sq-one > .o01sq-head,
+  .sq-one > .sq-guide,
+  .sq-body > .sq-ppl,
+  .sq-body > .sq-res,
+  .sq-body > .sq-rules,
+  .sq-body > .sq-none {
+    padding-inline: 16px;
+  }
   .o01sq-ed {
     border-left: 0;
     border-top: 1px solid var(--line);
@@ -650,6 +659,11 @@
 /* the tabs' own words start on the edge of the name above and the content below */
 .sq-one > .ms-tabs.sq-tabs {
   padding-left: 14px;
+}
+@media (max-width: 760px) {
+  .sq-one > .ms-tabs.sq-tabs {
+    padding-inline: 6px;
+  }
 }
 .sq-tbl td .sq-q,
 .sq-rsb em {

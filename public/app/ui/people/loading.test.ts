@@ -29,7 +29,7 @@ function head(status: object | null) {
 }
 
 test("until the copy has answered, People gives no figure and does not say that nobody is there", () => {
-  assert.equal(head(null), "People");
+  assert.equal(head(null).trim(), "People");
 });
 
 test("then it says how many there are and where they come from", () => {

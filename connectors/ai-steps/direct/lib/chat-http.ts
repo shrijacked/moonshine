@@ -14,7 +14,11 @@ import { ConnectorError } from "../../../../server/connectors/errors.ts";
 export type Message = { role: string; content: string };
 /** The chat object a runner is made over. */
 export type Chat = {
-  complete: (given: { model: string | undefined; messages: Message[] }) => Promise<{ content: string }>;
+  complete: (given: {
+    model: string | undefined;
+    messages: Message[];
+    signal?: AbortSignal;
+  }) => Promise<{ content: string }>;
 };
 
 export const TIMEOUT_MS = 60000;
@@ -54,7 +58,8 @@ export function httpChat({
   timeoutMs?: number;
 }) {
   const base = String(address).replace(/\/+$/, "");
-  async function call(method: string, p: string, body: unknown, what: string) {
+  async function call(method: string, p: string, body: unknown, what: string, signal?: AbortSignal) {
+    if (signal?.aborted) throw new ConnectorError("unavailable", "the AI step was stopped");
     let r;
     try {
       r = await fetch(base + p, {
@@ -65,9 +70,10 @@ export function httpChat({
           ...(body ? { "content-type": "application/json" } : {})
         },
         body: body ? JSON.stringify(body) : undefined,
-        signal: AbortSignal.timeout(timeoutMs)
+        signal: signal ? AbortSignal.any([AbortSignal.timeout(timeoutMs), signal]) : AbortSignal.timeout(timeoutMs)
       });
     } catch (e) {
+      if (signal?.aborted) throw new ConnectorError("unavailable", "the AI step was stopped");
       const late = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
       throw new ConnectorError(
         "unavailable",
@@ -87,8 +93,17 @@ export function httpChat({
     }
   }
   return {
-    async complete({ model, messages }: { model: string | undefined; messages: Message[] }) {
-      const ask = (more = {}) => call("POST", "/chat/completions", { model, messages, ...more }, "chat"),
+    async complete({
+      model,
+      messages,
+      signal
+    }: {
+      model: string | undefined;
+      messages: Message[];
+      signal?: AbortSignal;
+    }) {
+      if (signal?.aborted) throw new ConnectorError("unavailable", "the AI step was stopped");
+      const ask = (more = {}) => call("POST", "/chat/completions", { model, messages, ...more }, "chat", signal),
         which = `${base} ${model}`;
       const b =
         effort && !noEffort.has(which)

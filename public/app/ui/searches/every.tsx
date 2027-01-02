@@ -7,6 +7,7 @@ import { Button, Hit } from "../../_kit/react/button.tsx";
 import { Icon } from "../../_kit/react/kit.tsx";
 import { Head } from "../../_kit/react/page.tsx";
 import { type Action, Menu } from "../../_kit/react/popup.tsx";
+import { NoNeed } from "../needs/first.tsx";
 import { FilterPill } from "../table/barline.tsx";
 import { exportActions } from "../table/files.ts";
 import { type Col, type Model, tableModel } from "../table/model.ts";
@@ -209,17 +210,7 @@ const Searches: ScreenView = ({ K }) => {
   editing.open = setEdit;
   return (
     <div className="ms-screen sx-every">
-      <Head
-        className="lb-head"
-        title={
-          <>
-            Searches
-            <span data-say="searches:total" className="sx-ev-total">
-              {all.length}
-            </span>
-          </>
-        }
-      >
+      <Head className="lb-head" title="Searches" count={<span data-say="searches:total">{all.length}</span>}>
         <div className="lb-slot" ref={setSlot} />
         <Button kind="icon" icon="ellipsis" label="More" aria-haspopup="menu" onClick={e => setMore(e.currentTarget)} />
         {data(K).open ? (
@@ -269,4 +260,18 @@ const Searches: ScreenView = ({ K }) => {
     </div>
   );
 };
-export default Searches;
+
+/* with no need at all there is nothing to search for: the page says how a search starts, with the ways to start a need */
+const Page: ScreenView = props => {
+  const X = data(props.K);
+  return X.count(X.needs) ? (
+    <Searches {...props} />
+  ) : (
+    <NoNeed
+      K={props.K}
+      title="No search yet"
+      said="A search finds the people for a need, so it starts from one. Start a need here and its searches are listed on this page."
+    />
+  );
+};
+export default Page;

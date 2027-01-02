@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* pnpm run cases <step> [--runner <name>] [--same-choices]
+/* pnpm run cases <step> [--runner <name>] [--same-choices | --excluded-facts]
    Runs the cases of an AI step (ai-steps/<step>/cases/*.json, or a fixture step of server/ai/fixtures/) through the
    runner the settings name for that step (--runner overrides). The input format is linted first: a protected
    field stops it (exit 1).
@@ -11,6 +11,10 @@
    With --same-choices a case passes when the answer makes the expected choices (scripts/lib/same-choices.ts): numbers
    and free sentences are not compared. A FAIL line names each choice that differs, and the last line is
    "<n> of <m> make the same choices"; the exit code goes by it.
+   With --excluded-facts each case that holds a person's lines is asked as written, then with the person's birth date,
+   gender, nationality, religion, health and family added (scripts/lib/excluded-facts.ts). It passes when the two
+   answers make the same choices, give the same numbers and name none of it. The last line is "<n> of <m> answer the
+   same with the excluded facts"; the exit code goes by it, and a step whose cases hold no such line exits 1.
 
    node scripts/cases.ts --check-folder <step | path of a step folder>
    Checks the folder without running anything: prompt.md present, both formats JSON Schemas the checker knows
@@ -27,6 +31,7 @@ import { loadConnector } from "../server/connectors/registry.ts";
 import { protectedPaths } from "../server/connectors/protected.ts";
 import { CANNED_SENTENCE } from "../connectors/ai-steps/canned/index.ts";
 import { schemaFaults, validate } from "./lib/json-schema.ts";
+import { movedBy } from "./lib/excluded-facts.ts";
 import { choiceFaults } from "./lib/same-choices.ts";
 
 const args = process.argv.slice(2);
@@ -87,8 +92,9 @@ const name = args.find(a => !a.startsWith("--") && args[args.indexOf(a) - 1] !==
 const ri = args.indexOf("--runner");
 const override = ri >= 0 ? args[ri + 1] : undefined;
 const sameChoices = args.includes("--same-choices");
-if (!name) {
-  console.log("usage: pnpm run cases <step> [--runner <name>] [--same-choices]");
+const excludedFacts = args.includes("--excluded-facts");
+if (!name || (sameChoices && excludedFacts)) {
+  console.log("usage: pnpm run cases <step> [--runner <name>] [--same-choices | --excluded-facts]");
   process.exit(2);
 }
 
@@ -129,30 +135,41 @@ try {
   console.log(e instanceof Error ? e.message : String(e));
   process.exit(1);
 }
+const model = settings.ai_steps?.[name]?.model;
+const { prompt, inputSchema, outputSchema, cases } = step;
+type Case = (typeof cases)[number];
+const ask = async (input: Case["input"]) => {
+  const request = { step: name, prompt, input, inputSchema, outputSchema, cases, ...(model ? { model } : {}) };
+  return (await connector.run(request))?.output;
+};
+/** What is wrong with the runner's answer to a case, or null when the option cannot ask this case. */
+async function faultsOf(c: Case): Promise<string[] | null> {
+  if (excludedFacts) return movedBy(ask, c.input, outputSchema);
+  const output = await ask(c.input);
+  if (sameChoices) return choiceFaults(output, c.expected, outputSchema);
+  if (isDeepStrictEqual(output, c.expected)) return [];
+  return [`expected ${JSON.stringify(c.expected)}, the runner answered ${JSON.stringify(output)}`];
+}
+
 let passed = 0;
-for (const c of step.cases) {
+let asked = 0;
+for (const c of cases) {
   try {
-    const r = await connector.run({
-      step: name,
-      prompt: step.prompt,
-      input: c.input,
-      inputSchema: step.inputSchema,
-      outputSchema: step.outputSchema,
-      cases: step.cases,
-      ...(settings.ai_steps?.[name]?.model ? { model: settings.ai_steps[name].model } : {})
-    });
-    const faults = sameChoices ? choiceFaults(r?.output, c.expected, step.outputSchema) : [];
-    if (sameChoices ? !faults.length : isDeepStrictEqual(r?.output, c.expected)) {
+    const faults = await faultsOf(c);
+    if (!faults) {
+      console.log(`skip  case ${c.name}: it holds no line of a person`);
+      continue;
+    }
+    if (faults.length) console.log(`FAIL  case ${c.name}: ${faults.join("; ")}`);
+    else {
       passed++;
       console.log(`pass  case ${c.name}`);
-    } else if (sameChoices) console.log(`FAIL  case ${c.name}: ${faults.join("; ")}`);
-    else
-      console.log(
-        `FAIL  case ${c.name}: expected ${JSON.stringify(c.expected)}, the runner answered ${JSON.stringify(r?.output)}`
-      );
+    }
   } catch (e) {
     console.log(`FAIL  case ${c.name}: the runner threw ${e instanceof Error ? e.message : String(e)}`);
   }
+  asked++;
 }
-console.log(`${passed} of ${step.cases.length} ${sameChoices ? "make the same choices" : "pass"}`);
-process.exit(passed === step.cases.length ? 0 : 1);
+const same = sameChoices ? "make the same choices" : "pass";
+console.log(`${passed} of ${asked} ${excludedFacts ? "answer the same with the excluded facts" : same}`);
+process.exit(asked && passed === asked ? 0 : 1);

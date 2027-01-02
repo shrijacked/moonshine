@@ -38,7 +38,11 @@ test("a pull request from a copy runs the checks with read-only rights and no st
     assert.deepEqual(y.permissions, { contents: "read" }, `${f}: permissions`);
     for (const s of steps(y)) {
       if (!s.uses) continue;
-      assert.match(s.uses, /^actions\/(checkout|setup-node)@v\d+$/, `${f}: only the two official actions (${s.uses})`);
+      assert.ok(
+        s.uses === "actions/checkout@11d5960a326750d5838078e36cf38b85af677262" ||
+          s.uses === "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        `${f}: only the two official actions, pinned to a commit (${s.uses})`
+      );
       if (s.uses.startsWith("actions/checkout"))
         assert.equal(s.with?.["persist-credentials"], false, `${f}: checkout keeps no credential`);
     }
@@ -118,6 +122,16 @@ test("list-checks refuses an unknown kind", () => {
   const r = helper(["contracts", "no-such-kind"]);
   assert.equal(r.status, 2);
   assert.match(r.stdout + r.stderr, /unknown kind no-such-kind/);
+});
+
+test("each cases job checks the folder, then runs the canned cases", () => {
+  const y = docs.find(d => d.f === "checks.yml")?.y;
+  assert.ok(y, "checks.yml");
+  const runs = (y.jobs.cases.steps || []).map(s => s.run);
+  const folder = runs.indexOf('node scripts/cases.ts --check-folder "$STEP"');
+  const canned = runs.indexOf('pnpm run cases "$STEP"');
+  assert.ok(folder >= 0, "cases job checks the folder");
+  assert.ok(canned > folder, "cases job runs the canned cases after the folder check");
 });
 
 test("every test file runs in a check: pnpm run test:all or the build job reach each one", () => {

@@ -10,6 +10,7 @@ import { AiSampleLine } from "../ai-sample-line.ts";
 import { useStop } from "../contact-marks.ts";
 import { Logo } from "../need-parts.tsx";
 import { INBOX } from "../screen-inbox.ts";
+import { WaitingWord } from "../waiting.tsx";
 import { APPBRAND } from "../words.ts";
 import { ChannelSign, type Of } from "./parts.tsx";
 import { byMail } from "./said.ts";
@@ -105,7 +106,9 @@ function Fit({ K, t }: Of) {
   }, [K, t]);
   return (
     <>
-      <small role="status">{INBOX.fitLine(t)}</small>
+      <small role="status">
+        {INBOX.fitLine(t) ?? <WaitingWord label={`${APPBRAND.name} reads the application`} width={240} />}
+      </small>
       {INBOX.fitOf(t)?.sample ? <Html html={AiSampleLine.html(true)} /> : null}
     </>
   );

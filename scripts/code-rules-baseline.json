@@ -16,7 +16,6 @@
     "server/app/routes/v3/ai-reasons.test.ts": 792,
     "server/app/routes/v3/crm-copy.test.ts": 94,
     "server/app/routes/v3/people-search.test.ts": 1056,
-    "server/app/routes/v3/people-search.ts": 834,
     "server/app/schedule/sequences.test.ts": 955
   },
   "hand-made-controls": {

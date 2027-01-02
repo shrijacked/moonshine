@@ -75,18 +75,20 @@ export async function callTasks(
   method: string,
   p: string,
   body: unknown,
-  { timeoutMs = 120000, what = "the call" } = {}
+  { timeoutMs = 120000, what = "the call", signal }: { timeoutMs?: number; what?: string; signal?: AbortSignal } = {}
 ) {
+  if (signal?.aborted) throw new ConnectorError("unavailable", "the AI step was stopped");
   let res;
   try {
     res = await fetch(urlOf(base, p), {
       method,
       headers: { "api-key": key, ...(body === undefined ? {} : { "content-type": "application/json" }) },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: signal ? AbortSignal.any([AbortSignal.timeout(timeoutMs), signal]) : AbortSignal.timeout(timeoutMs),
       redirect: "error" // a redirect would carry the key to another address
     });
   } catch {
+    if (signal?.aborted) throw new ConnectorError("unavailable", "the AI step was stopped");
     throw new ConnectorError("unavailable", `the task API did not answer ${what}`);
   }
   const text = await res.text().catch(() => "");

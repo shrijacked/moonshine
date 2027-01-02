@@ -1,5 +1,5 @@
 {
-  "note": "The journeys that pass whole on a fresh installation. The public check runs exactly these: pnpm run journeys --passing. A run of all journeys (pnpm run journeys) names, at its end, each journey outside this list that passed whole.",
+  "note": "The journeys, and the seams of journeys/seams, that pass whole on a fresh installation. The public check runs exactly these: pnpm run journeys --passing. A run of all journeys (pnpm run journeys) names, at its end, each journey outside this list that passed whole.",
   "journeys": [
     "J1",
     "J2",
@@ -45,5 +45,6 @@
     "J43",
     "J44",
     "J45"
-  ]
+  ],
+  "seams": ["phone", "sideways"]
 }

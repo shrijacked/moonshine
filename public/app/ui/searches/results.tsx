@@ -4,7 +4,6 @@ import { useState } from "react";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Token } from "@astryxdesign/core/Token";
 import type { App, Person, SearchRec } from "../../../../src/screen-types.ts";
 import { Html, Icon, Press } from "../../_kit/react/kit.tsx";
@@ -15,6 +14,7 @@ import { blocked, closed, missing } from "../search-asked.ts";
 import { None, PersonMarks, Pill, PlaceYears, Profile, Text, Tokens, Two } from "../table/cells.tsx";
 import type { Col } from "../table/model.ts";
 import { BigTable, type Draw } from "../table/table.tsx";
+import { Waiting } from "../waiting.tsx";
 import { APPSERVICE } from "../words.ts";
 import { R, again, data, nf, per, pid, pl, pos, str } from "./base.ts";
 import { askBulk, bulkOf } from "./contact-bulk.ts";
@@ -471,14 +471,7 @@ export function Results({ K, S }: { K: App; S: SearchRec }) {
           )
         }
       />
-      {wait ? (
-        <div className="ms-twait">
-          {Array.from({ length: wait }, (_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
-            <Skeleton key={i} index={i} height={20} />
-          ))}
-        </div>
-      ) : null}
+      {wait ? <Waiting label="People are on their way" of="person" lines={Math.min(wait, 14)} height={44} /> : null}
       {running ? null : <Foot K={K} S={S} />}
     </section>
   );

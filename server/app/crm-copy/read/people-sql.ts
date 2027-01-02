@@ -94,7 +94,7 @@ export function orderOf(req: PeopleBody, P: Params) {
     case "town":
       return `p.town ${d} nulls last, p.id`;
     case "owner":
-      return `(select m.name_search from crm_person m where m.id = 'resource:' || p.main_manager_id) ${d} nulls last, p.id`;
+      return `p.owner_name_search ${d} nulls last, p.id`;
     case "availability":
       return `${AVAIL} ${d} nulls last, p.id`;
     default:

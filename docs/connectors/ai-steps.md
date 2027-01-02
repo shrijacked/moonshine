@@ -16,7 +16,7 @@ An AI runner answers one step for one input. The core reads the step folder (doc
 
 the output of one step for one input; sample true when the answer is not the model's own.
 
-- input: `{ step: text, prompt: text, input: map of text to anything, inputSchema: map of text to anything, outputSchema: map of text to anything, cases: array of { name: text, input: map of text to anything, expected: map of text to anything }, model: text (optional) }`
+- input: `{ step: text, prompt: text, input: map of text to anything, inputSchema: map of text to anything, outputSchema: map of text to anything, cases: array of { name: text, input: map of text to anything, expected: map of text to anything }, model: text (optional), signal: AbortSignal (optional) }`
 - answer: `{ output: map of text to anything, sample: true or false }`
 
 ## Errors

@@ -33,6 +33,7 @@ import { Ci } from "./signs.tsx";
 import type { Seq } from "./types.ts";
 import "./schedule/schedule.css";
 import "../say/index.ts";
+import { WaitingWord } from "../waiting.tsx";
 
 const teamHours = () => ({ start: APPSENDING.start, end: APPSENDING.end, time_zone: APPSENDING.zone });
 const LIMIT_WORDS: { [key: string]: [string, string] } = {
@@ -128,6 +129,7 @@ function Schedule({ K, s }: { K: App; s: Seq }) {
     stopped =
       s.state !== "active" ? (s.state === "paused" ? "Paused: nothing leaves" : "Not started: nothing leaves") : "",
     quiet = stopped || held.wait,
+    reading = !stopped && !neverSends(w) && held.reading,
     ahead = aheadHere(s, quiet ? [] : people, { window: w, perDay: d.perDay, newPerDay: d.newPerDay }, held.holds);
   const first = Object.keys(ahead.days)[0],
     holding = quiet ? [] : due.flatMap(p => held.holds.filter(h => h.person === p.id && h.step === p.step && !h.skip));
@@ -160,7 +162,7 @@ function Schedule({ K, s }: { K: App; s: Seq }) {
         <header>
           <h3 data-say="sequences:hours">Sending hours</h3>
           <span className="sqr-said" data-sq-said="" data-say="sequences:nothing">
-            {said}
+            {reading ? <WaitingWord label={said} width={180} /> : said}
           </span>
           {edit ? (
             <>
@@ -190,6 +192,7 @@ function Schedule({ K, s }: { K: App; s: Seq }) {
         <Weeks
           ahead={ahead}
           quiet={quiet}
+          reading={reading}
           held={holding}
           window={w}
           now={now}

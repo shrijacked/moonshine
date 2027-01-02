@@ -259,6 +259,18 @@
   grid-column: 1 / -1;
   font-size: 13px;
 }
+/* a long name on a card wraps from its left edge, never under the picture; the pill shape of its button would cut the first letter
+   of each line */
+.ms-tcard .ms-open,
+.ms-tcard .ms-open span {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  justify-content: flex-start;
+  border-radius: 0;
+  text-align: left;
+  white-space: normal;
+}
 .ms-ttop {
   grid-column: 1 / -1;
   display: flex;
@@ -271,12 +283,6 @@
   border-radius: 3px;
   color: inherit;
   background: color-mix(in srgb, var(--c0) 18%, #fff);
-}
-/* the first lines on their way */
-.ms-twait {
-  display: grid;
-  gap: 22px;
-  padding: 18px 8px;
 }
 /* the values of a filter that are asked as one types */
 .ms-tpick {
@@ -295,6 +301,13 @@
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: #fff;
+}
+/* the box to tick stands at the middle of the face, or of the logo, beside it */
+:where(.ms-tcards) > li:has(> .ms-tcard) > :first-child {
+  margin-top: 7px;
+}
+:where(.ms-tcards) > li:has(> .sq-card) > :first-child {
+  margin-top: 4px;
 }
 :where(.ms-tcards) > li.on {
   background: #eef3ff;

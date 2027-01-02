@@ -3,6 +3,7 @@
 import { APP } from "../../_kit/app.ts";
 import { must } from "../dom.ts";
 import { data } from "../search/state.ts";
+import { keepShape, shapeOf } from "../shape.ts";
 import { AppStore } from "../store.ts";
 
 type Frame = {
@@ -38,6 +39,12 @@ let openHere = false;
 /** whether the side bar shows only its icons */
 export const folded = () => (narrow() ? !openHere : FRAME.collapsed);
 const mark = () => must(document, "#app", HTMLElement).classList.toggle("collapsed", folded());
+const keep = () => keepShape("menu", { lines: FRAME.collapsed ? 0 : 1 });
+/** the grey menu of the page's start (index.html) is folded as the menu was the last time, until the person's own choice is read */
+export function foldAsBefore() {
+  FRAME.collapsed = shapeOf("menu")?.lines === 0;
+  mark();
+}
 
 /** Folds the side bar to its icons, and keeps it so for the person (sample mode: for the tab's session). */
 export function collapse(on = !folded()) {
@@ -47,6 +54,7 @@ export function collapse(on = !folded()) {
     return FRAME.draw();
   }
   FRAME.collapsed = on;
+  keep();
   mark();
   FRAME.draw();
   const X = data(APP);
@@ -69,6 +77,7 @@ export function readCollapsed() {
   } catch {
     FRAME.collapsed = false;
   }
+  keep();
   mark();
   matchMedia("(max-width: 1199px)").addEventListener("change", () => {
     openHere = false;

@@ -109,7 +109,7 @@ export function Record({ K, p }: Of) {
       </Part>
       {real ? null : (
         <Part title="Documents">
-          <Values xs={[`CV from ${APPSERVICE.search}, generated`, "Call notes, 2 December"]} />
+          <Values xs={[`CV from ${APPSERVICE.search} (generated)`, "Call notes (2 December)"]} />
         </Part>
       )}
     </>

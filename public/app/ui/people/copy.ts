@@ -4,7 +4,7 @@
 import type { App, CrmLine, Person } from "../../../../src/screen-types.ts";
 import { APP } from "../../_kit/app.ts";
 import { O01COPY } from "../copy.ts";
-import { LINKS } from "../crm-links.ts";
+import { LINKS, readLinks } from "../crm-links.ts";
 import { fold } from "../fold.ts";
 import { listCopy } from "../list-empty.ts";
 import { isMaybe } from "../person/view/maybe.ts";
@@ -426,7 +426,10 @@ async function ask(s: Question) {
   countViews(K);
   await learn(K, s);
   const q = questionOf(K, s),
+    /* who of the app's own people is in the CRM too: without it the first lines hold them twice, and lose them again a moment later */
+    links = CP.ready ? null : readLinks(K),
     a: CopyAnswer & { stale?: boolean } = await O01COPY.people({ ...q, offset: 0, limit: PAGE }, "pp");
+  if (links) await Promise.race([links, new Promise(done => setTimeout(done, 400))]);
   /* a newer question went out: the lines on screen stay until its answer */
   if (mine !== CP.asks || a.stale) return;
   const off = a.available === false,

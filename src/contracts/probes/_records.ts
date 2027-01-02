@@ -73,6 +73,8 @@ export const EXCEPTIONS = [
     kind: "not a record",
     reason: "the copy of the CRM (step 0007); its row shape is crmPersonSchema, outside RECORD_SCHEMAS"
   },
+  { table: "crm_person_skill", kind: "not a record", reason: "the skills of the CRM copy (step 0013)" },
+  { table: "crm_skill_live", kind: "not a record", reason: "the live skill counts of the CRM copy (step 0013)" },
   { table: "crm_positioning", kind: "not a record", reason: "the copy of the CRM (step 0007)" },
   {
     table: "crm_sync_error",

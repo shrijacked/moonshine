@@ -604,3 +604,89 @@ test("the live check stops at a wrong key and at a limit, and writes nothing", a
     ].sort()
   );
 });
+
+const RATE_LIMIT_BODY = (policyName: string) => ({
+  status: "error",
+  message: "You have reached your limit.",
+  errorType: "RATE_LIMIT",
+  policyName
+});
+
+test("search 429 then 200 retries once", async () => {
+  const seen: string[] = [];
+  const slept: number[] = [];
+  let n = 0;
+  const fetch = async (url: string | URL) => {
+    seen.push(String(url));
+    n++;
+    if (n === 1)
+      return {
+        status: 429,
+        json: async () => RATE_LIMIT_BODY("TEN_SECONDLY_ROLLING"),
+        headers: new Headers({ "retry-after": "1" })
+      };
+    return { status: 200, json: async () => ({ results: [], paging: {} }) };
+  };
+  const r = await createHubspot({
+    key: KEY,
+    fetch,
+    sleep: async ms => {
+      slept.push(ms);
+    }
+  }).listPeople({ query: "ounsley" });
+  assert.equal(seen.length, 2);
+  assert.deepEqual(slept, [1000]);
+  assert.deepEqual(r.items, []);
+});
+
+test("daily search 429 does not retry", async () => {
+  const seen: string[] = [];
+  const fetch = async (url: string | URL) => {
+    seen.push(String(url));
+    return { status: 429, json: async () => RATE_LIMIT_BODY("DAILY") };
+  };
+  const e = await createHubspot({ key: KEY, fetch, sleep: async () => {} })
+    .listPeople({ query: "ounsley" })
+    .catch(x => x);
+  assert.equal(e.code, "rate-limited");
+  assert.equal(seen.length, 1);
+});
+
+test("list 429 does not retry", async () => {
+  const seen: string[] = [];
+  const fetch = async (url: string | URL) => {
+    seen.push(String(url));
+    return { status: 429, json: async () => RATE_LIMIT_BODY("TEN_SECONDLY_ROLLING") };
+  };
+  const e = await createHubspot({ key: KEY, fetch, sleep: async () => {} })
+    .listPeople({})
+    .catch(x => x);
+  assert.equal(e.code, "rate-limited");
+  assert.equal(seen.length, 1);
+});
+
+test("search retry-after 30 does not sleep", async () => {
+  const seen: string[] = [];
+  const slept: number[] = [];
+  const fetch = async (url: string | URL) => {
+    seen.push(String(url));
+    return {
+      status: 429,
+      json: async () => RATE_LIMIT_BODY("TEN_SECONDLY_ROLLING"),
+      headers: new Headers({ "retry-after": "30" })
+    };
+  };
+  const e = await createHubspot({
+    key: KEY,
+    fetch,
+    sleep: async ms => {
+      slept.push(ms);
+    }
+  })
+    .listPeople({ query: "ounsley" })
+    .catch(x => x);
+  assert.equal(e.code, "rate-limited");
+  assert.equal(e.retryAfter, 30);
+  assert.equal(seen.length, 1);
+  assert.deepEqual(slept, []);
+});

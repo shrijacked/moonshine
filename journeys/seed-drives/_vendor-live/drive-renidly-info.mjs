@@ -549,7 +549,7 @@ for (const size of SIZES) {
       P,
       s => {
         const e = document.querySelector(`${s} [data-full-state]`);
-        return e ? e.textContent.trim() : null;
+        return e ? e.getAttribute("aria-label") || e.textContent.trim() : null;
       },
       PANEL
     );
@@ -559,8 +559,8 @@ for (const size of SIZES) {
       PANEL
     ); /* renidly-full F1: the open search reads every record by itself (chunks of 10), so person 1 may be read before it is opened */
     say(
-      /Loading the full record of this person\./.test(w1 || "") || (w1 === null && ex1 === true),
-      `B1 ${Z} the side panel of a lite renidly person says "Loading the full record of this person." while its record is read`,
+      /Loading the full record of this person/.test(w1 || "") || (w1 === null && ex1 === true),
+      `B1 ${Z} the side panel of a lite renidly person shows grey lines named "Loading the full record of this person" while its record is read`,
       { w1, ex1, log }
     );
     await P.pg.waitForTimeout(1300);

@@ -834,8 +834,6 @@ function model() {
       ["add", "Add people, then it starts"]
     ],
     view: () => import("./sequences/sequences.tsx"),
-    /* each page of the screen draws its own head, and one sequence its own way back */
-    crumbs: () => "",
     esc(K) {
       if (Q.asking) return;
       if (Q.over) does.back(K);

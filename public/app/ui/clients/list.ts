@@ -343,6 +343,8 @@ export const table = () => {
 };
 /** no CRM and no copy of one: the clients are the ones the needs name (own.ts) */
 export const ownOnly = () => OWN.rows.length > 0 && S.phase === "empty";
+/** the grey lines show: nothing is here yet. Lines that are here stay while the list is read again */
+export const firstRead = () => !ownOnly() && !S.rows.length && S.phase !== "off";
 const ownLine = (c: OwnClient): ClientLine => ({
   id: c.name,
   name: c.name,

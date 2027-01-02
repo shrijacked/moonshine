@@ -22,6 +22,8 @@ export type Said = {
   /** the part that is not connected: its line has the id nc-line-<kind>, for the aria-describedby of the action that waits */
   kind?: string;
   act?: Act;
+  /** it is still being read: its grey shape stands there, and the words are for a screen reader only */
+  reading?: boolean;
 };
 export type Act = {
   says: string;

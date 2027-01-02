@@ -78,11 +78,15 @@ export const LIMITS = Object.freeze({ textChars: 20000, jsonChars: 60000 });
 
 /* ---- the step runner of every AI route ---- */
 
-export type StepRunner = (step: string, input: RunInput["input"]) => Promise<{ output: unknown; sample: boolean }>;
-const RUNNER: { run: StepRunner } = { run: (step, input) => runStep(step, input) };
+export type StepRunner = (
+  step: string,
+  input: RunInput["input"],
+  signal?: AbortSignal
+) => Promise<{ output: unknown; sample: boolean }>;
+const RUNNER: { run: StepRunner } = { run: (step, input, signal) => runStep(step, input, { signal }) };
 /** Tests only: answer every step through `fn(step, input)` -> { output, sample }; no argument puts runStep back. */
 export function useStepRunner(fn: StepRunner | null) {
-  RUNNER.run = fn || ((step, input) => runStep(step, input));
+  RUNNER.run = fn || ((step, input, signal) => runStep(step, input, { signal }));
 }
 
 /* The one place where the form a caller names for its step is taken at its word: every caller then reads the answer
@@ -96,16 +100,20 @@ export async function askStep<Out extends object = { [key: string]: unknown }>(
   input: RunInput["input"],
   timeoutMs: number
 ): Promise<{ output: Out; sample: boolean }> {
+  const controller = new AbortController();
   let timer;
   const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(Object.assign(new Error(`no answer within ${timeoutMs} ms`), { timedOut: true })),
-      timeoutMs
-    );
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(Object.assign(new Error(`no answer within ${timeoutMs} ms`), { timedOut: true }));
+    }, timeoutMs);
     timer.unref?.();
   });
+  const run = Promise.resolve().then(() => RUNNER.run(step, input, controller.signal));
+  /* a late abort rejection must not become an unhandled rejection after the route already answered */
+  run.catch(() => {});
   try {
-    const got = await Promise.race([Promise.resolve().then(() => RUNNER.run(step, input)), late]);
+    const got = await Promise.race([run, late]);
     const output = got?.output;
     if (!isAnswer<Out>(output))
       throw Object.assign(new Error("the answer holds no output object"), { code: "internal" });

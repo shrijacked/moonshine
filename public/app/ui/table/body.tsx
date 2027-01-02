@@ -55,7 +55,7 @@ const Row = memo(
 );
 
 /** how many lines the window can show under the head of the page, and four more; 12 when its height is not known */
-const firstLines = (line: number) => (innerHeight ? Math.max(1, Math.ceil((innerHeight - 224) / line)) + 4 : 12);
+export const firstLines = (line: number) => (innerHeight ? Math.max(1, Math.ceil((innerHeight - 224) / line)) + 4 : 12);
 /** lines drawn over and under what is in sight, and how near their end a scroll comes before new ones are drawn */
 const OVER = 10,
   NEAR = 4;
@@ -81,16 +81,33 @@ type Props<R> = {
   lines: { current: Lines | null };
   /** lines are on their way: at most how many in all */
   coming?: number;
+  /** the table is still read: how many lines it had the last time */
+  first?: number;
   /** called after each drawing: the choice is painted again, and new columns open */
   drawn(): void;
 };
 
-export function Body<R>({ T, now, draw, cols, words, open, roll, lineClass, box, lines, coming, drawn }: Props<R>) {
+export function Body<R>({
+  T,
+  now,
+  draw,
+  cols,
+  words,
+  open,
+  roll,
+  lineClass,
+  box,
+  lines,
+  coming,
+  first,
+  drawn
+}: Props<R>) {
   const S = T.state,
     [high, setHigh] = useState({ line: S.den ? 32 : 44, head: 33 }),
     /* the first picture holds only what the window can show; the lines around it come after it */
     [range, setRange] = useState(() => ({ from: 0, to: firstLines(S.den ? 32 : 44) })),
     painted = useRef(false);
+  const logo = !["person", "member"].includes(T.spec.noun[0]);
   const items: Item<R>[] = now.groupCol
     ? [...now.groups].flatMap(([g, rs]) => [{ g }, ...(S.coll.has(g) ? [] : rs.map(r => ({ g, r })))])
     : now.rows.map(r => ({ g: "", r }));
@@ -286,9 +303,13 @@ export function Body<R>({ T, now, draw, cols, words, open, roll, lineClass, box,
         {items.slice(from, to).map(it => (it.r === undefined ? head(it.g) : line(it.r, it.g)))}
         {space("under", tops[items.length] - tops[to])}
       </tbody>
-      {coming === undefined || now.groupCol ? null : (
+      {first ? (
         <tbody aria-hidden="true">
-          <Ghosts cols={cols.length} left={coming - items.length} />
+          <Ghosts cols={cols.length} left={first} first logo={logo} />
+        </tbody>
+      ) : coming === undefined || now.groupCol ? null : (
+        <tbody aria-hidden="true">
+          <Ghosts cols={cols.length} left={coming - items.length} logo={logo} />
         </tbody>
       )}
     </>
