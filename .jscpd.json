@@ -1,0 +1,12 @@
+{
+  "path": ["server", "connectors", "public/app", "src", "ai-steps", "brand", "sample"],
+  "pattern": "**/*.{ts,tsx,js,mjs}",
+  "ignore": ["**/_vendor/**", "**/testfiles/**", "**/{tests,fixtures,recorded}/**", "**/*.test.ts"],
+  "minTokens": 80,
+  "minLines": 6,
+  "maxLines": 20000,
+  "maxSize": "1mb",
+  "gitignore": true,
+  "baseline": "scripts/copies-baseline.json",
+  "failOnNewClones": 0
+}

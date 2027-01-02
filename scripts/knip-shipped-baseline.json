@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "suppressions": {
+    "connectors/ai-steps/nexus/setup.ts": {
+      "files": {
+        "connectors/ai-steps/nexus/setup.ts": {}
+      }
+    },
+    "connectors/email/smtp/stand-in.ts": {
+      "files": {
+        "connectors/email/smtp/stand-in.ts": {}
+      }
+    },
+    "connectors/people-search/prism/recorded/stand-in.ts": {
+      "files": {
+        "connectors/people-search/prism/recorded/stand-in.ts": {}
+      }
+    },
+    "connectors/people-search/renidly/recorded/stand-in.ts": {
+      "files": {
+        "connectors/people-search/renidly/recorded/stand-in.ts": {}
+      }
+    },
+    "connectors/typing-suggestions/window-harness.ts": {
+      "files": {
+        "connectors/typing-suggestions/window-harness.ts": {}
+      }
+    },
+    "public/app/ui/note-files.ts": {
+      "files": {
+        "public/app/ui/note-files.ts": {}
+      }
+    },
+    "server/app/db/fake-database.ts": {
+      "files": {
+        "server/app/db/fake-database.ts": {}
+      }
+    },
+    "server/app/files/scratch-db.ts": {
+      "files": {
+        "server/app/files/scratch-db.ts": {}
+      }
+    },
+    "server/app/found/_harness.ts": {
+      "files": {
+        "server/app/found/_harness.ts": {}
+      }
+    },
+    "server/app/found/backfill.ts": {
+      "files": {
+        "server/app/found/backfill.ts": {}
+      }
+    },
+    "server/app/found/link.ts": {
+      "files": {
+        "server/app/found/link.ts": {}
+      }
+    },
+    "server/app/seed/builders/applications.ts": {
+      "files": {
+        "server/app/seed/builders/applications.ts": {}
+      }
+    },
+    "server/app/seed/builders/clients.ts": {
+      "files": {
+        "server/app/seed/builders/clients.ts": {}
+      }
+    },
+    "server/app/seed/builders/connections.ts": {
+      "files": {
+        "server/app/seed/builders/connections.ts": {}
+      }
+    },
+    "server/app/seed/builders/crm.ts": {
+      "files": {
+        "server/app/seed/builders/crm.ts": {}
+      }
+    },
+    "server/app/seed/builders/fixtures.ts": {
+      "files": {
+        "server/app/seed/builders/fixtures.ts": {}
+      }
+    },
+    "server/app/seed/builders/identities.ts": {
+      "files": {
+        "server/app/seed/builders/identities.ts": {}
+      }
+    },
+    "server/app/seed/builders/judged.ts": {
+      "files": {
+        "server/app/seed/builders/judged.ts": {}
+      }
+    },
+    "server/app/seed/builders/need.ts": {
+      "files": {
+        "server/app/seed/builders/need.ts": {}
+      }
+    },
+    "server/app/seed/builders/org.ts": {
+      "files": {
+        "server/app/seed/builders/org.ts": {}
+      }
+    },
+    "server/app/seed/builders/people.ts": {
+      "files": {
+        "server/app/seed/builders/people.ts": {}
+      }
+    },
+    "server/app/seed/builders/templates.ts": {
+      "files": {
+        "server/app/seed/builders/templates.ts": {}
+      }
+    },
+    "server/app/seed/builders/time.ts": {
+      "files": {
+        "server/app/seed/builders/time.ts": {}
+      }
+    },
+    "server/app/seed/index.ts": {
+      "files": {
+        "server/app/seed/index.ts": {}
+      }
+    },
+    "server/app/seed/loader.ts": {
+      "files": {
+        "server/app/seed/loader.ts": {}
+      }
+    },
+    "server/app/seed/rows.ts": {
+      "files": {
+        "server/app/seed/rows.ts": {}
+      }
+    },
+    "server/app/seed/states/J12.ts": {
+      "files": {
+        "server/app/seed/states/J12.ts": {}
+      }
+    },
+    "server/app/seed/states/J13.ts": {
+      "files": {
+        "server/app/seed/states/J13.ts": {}
+      }
+    },
+    "server/app/seed/states/J6.ts": {
+      "files": {
+        "server/app/seed/states/J6.ts": {}
+      }
+    },
+    "server/app/seed/states/J7.ts": {
+      "files": {
+        "server/app/seed/states/J7.ts": {}
+      }
+    },
+    "server/app/seed/states/base.ts": {
+      "files": {
+        "server/app/seed/states/base.ts": {}
+      }
+    },
+    "server/app/seed/states/common.ts": {
+      "files": {
+        "server/app/seed/states/common.ts": {}
+      }
+    },
+    "server/app/seed/states/index.ts": {
+      "files": {
+        "server/app/seed/states/index.ts": {}
+      }
+    },
+    "server/app/stream/placeholder-person.ts": {
+      "files": {
+        "server/app/stream/placeholder-person.ts": {}
+      }
+    },
+    "server/app/usecases/team/add-rule-of-contact.ts": {
+      "files": {
+        "server/app/usecases/team/add-rule-of-contact.ts": {}
+      }
+    },
+    "server/connectors/contract-tests/run.ts": {
+      "files": {
+        "server/connectors/contract-tests/run.ts": {}
+      }
+    },
+    "server/connectors/errors.mjs": {
+      "files": {
+        "server/connectors/errors.mjs": {}
+      }
+    },
+    "server/connectors/shape.ts": {
+      "files": {
+        "server/connectors/shape.ts": {}
+      }
+    },
+    "server/page-of.ts": {
+      "files": {
+        "server/page-of.ts": {}
+      }
+    },
+    "server/port-of.ts": {
+      "files": {
+        "server/port-of.ts": {}
+      }
+    },
+    "server/settings/check.ts": {
+      "files": {
+        "server/settings/check.ts": {}
+      }
+    }
+  }
+}
