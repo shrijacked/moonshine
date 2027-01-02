@@ -34,36 +34,44 @@ after(async () => {
   await admin.close();
 });
 
-test("a pick is in use at once, is kept for the next start, and goes when the file's own is picked", {
-  skip
-}, async () => {
-  assert.deepEqual(await readChoices(db), {}, "a first start, before the table is made");
-  await db.query(STATE_SQL);
-  forgetConnectors();
-  const settings = fresh();
-  const map = await currentConnectors(settings, { db });
-  assert.equal(map.crm.name, "sample");
-  await choose({ db, settings, kind: "crm", name: "folio", by: "u-inv" });
-  assert.equal(map.crm.name, "folio", "every caller holds this map");
-  assert.equal(settings.connectors.crm, "folio", "callers that read the settings see it too");
-  assert.equal((await readChoices(db)).crm.by, "u-inv");
-  const next = fresh();
-  await applyChoices(next, db);
-  assert.equal(next.connectors.crm, "folio", "the next start");
-  await choose({ db, settings: next, kind: "crm", name: "sample", by: "u-inv" });
-  assert.deepEqual(await readChoices(db), {}, "the file's own: nothing kept");
-  assert.equal(map.crm.name, "sample");
-});
+test(
+  "a pick is in use at once, is kept for the next start, and goes when the file's own is picked",
+  {
+    skip
+  },
+  async () => {
+    assert.deepEqual(await readChoices(db), {}, "a first start, before the table is made");
+    await db.query(STATE_SQL);
+    forgetConnectors();
+    const settings = fresh();
+    const map = await currentConnectors(settings, { db });
+    assert.equal(map.crm.name, "sample");
+    await choose({ db, settings, kind: "crm", name: "folio", by: "u-inv" });
+    assert.equal(map.crm.name, "folio", "every caller holds this map");
+    assert.equal(settings.connectors.crm, "folio", "callers that read the settings see it too");
+    assert.equal((await readChoices(db)).crm.by, "u-inv");
+    const next = fresh();
+    await applyChoices(next, db);
+    assert.equal(next.connectors.crm, "folio", "the next start");
+    await choose({ db, settings: next, kind: "crm", name: "sample", by: "u-inv" });
+    assert.deepEqual(await readChoices(db), {}, "the file's own: nothing kept");
+    assert.equal(map.crm.name, "sample");
+  }
+);
 
-test("a picked AI runner runs every step, over the file's runner of each step; the file's come back with it", {
-  skip
-}, async () => {
-  const settings = fresh();
-  await choose({ db, settings, kind: "ai-steps", name: "direct", by: "u-inv" });
-  assert.equal(runnerOf("read-need", settings), "direct");
-  await choose({ db, settings, kind: "ai-steps", name: "canned", by: "u-inv" });
-  assert.equal(runnerOf("read-need", settings), "canned");
-});
+test(
+  "a picked AI runner runs every step, over the file's runner of each step; the file's come back with it",
+  {
+    skip
+  },
+  async () => {
+    const settings = fresh();
+    await choose({ db, settings, kind: "ai-steps", name: "direct", by: "u-inv" });
+    assert.equal(runnerOf("read-need", settings), "direct");
+    await choose({ db, settings, kind: "ai-steps", name: "canned", by: "u-inv" });
+    assert.equal(runnerOf("read-need", settings), "canned");
+  }
+);
 
 test("sign-in, an unknown name, a path and a test connector are refused, and change nothing", { skip }, async () => {
   const settings = fresh();
@@ -78,18 +86,22 @@ test("sign-in, an unknown name, a path and a test connector are refused, and cha
   assert.deepEqual(await readChoices(db), {});
 });
 
-test("a kept pick whose connector is gone, or of a part set in the file only, never stops a start: the file's is used", {
-  skip
-}, async () => {
-  const kept = { crm: { name: "gone", by: "u", at: "" }, "sign-in": { name: "nexus", by: "u", at: "" } };
-  await db.query(
-    "insert into app_state (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value",
-    [CHOICE_KEY, kept]
-  );
-  const settings = fresh();
-  await applyChoices(settings, db);
-  assert.deepEqual(settings.connectors, fresh().connectors);
-});
+test(
+  "a kept pick whose connector is gone, or of a part set in the file only, never stops a start: the file's is used",
+  {
+    skip
+  },
+  async () => {
+    const kept = { crm: { name: "gone", by: "u", at: "" }, "sign-in": { name: "nexus", by: "u", at: "" } };
+    await db.query(
+      "insert into app_state (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value",
+      [CHOICE_KEY, kept]
+    );
+    const settings = fresh();
+    await applyChoices(settings, db);
+    assert.deepEqual(settings.connectors, fresh().connectors);
+  }
+);
 
 test("the choices name every connector of the installation, the one in use and the file's", async () => {
   const c = await choicesOf(fresh());
@@ -123,27 +135,31 @@ test("the preferred service comes first and says why, one at most a kind; every 
   }
 });
 
-test("the sample services bring the sample agency back only where it was chosen, whatever is in use now", {
-  skip
-}, async () => {
-  const samples = async (settings = fresh()): Promise<string[]> => {
-    const kinds = await choicesOf(settings, db);
-    return PICKABLE.flatMap(kind => kinds[kind].options.filter(o => o.sample).map(o => o.name));
-  };
-  assert.deepEqual(await samples(), [], "an installation on its own data");
-  await db.query("insert into app_state (key, value) values ($1, 'true')", [MARK]);
-  try {
-    const names = ["sample", "sample", "dry-run", "canned"];
-    assert.deepEqual((await samples()).sort(), [...names].sort());
-    const settings = fresh();
-    Object.assign(settings.connectors, {
-      crm: "folio",
-      "people-search": "pdl",
-      messaging: "prism",
-      "ai-steps": "direct"
-    });
-    assert.deepEqual((await samples(settings)).sort(), [...names].sort(), "nothing of the sample is in use");
-  } finally {
-    await db.query("delete from app_state where key = $1", [MARK]);
+test(
+  "the sample services bring the sample agency back only where it was chosen, whatever is in use now",
+  {
+    skip
+  },
+  async () => {
+    const samples = async (settings = fresh()): Promise<string[]> => {
+      const kinds = await choicesOf(settings, db);
+      return PICKABLE.flatMap(kind => kinds[kind].options.filter(o => o.sample).map(o => o.name));
+    };
+    assert.deepEqual(await samples(), [], "an installation on its own data");
+    await db.query("insert into app_state (key, value) values ($1, 'true')", [MARK]);
+    try {
+      const names = ["sample", "sample", "dry-run", "canned"];
+      assert.deepEqual((await samples()).sort(), [...names].sort());
+      const settings = fresh();
+      Object.assign(settings.connectors, {
+        crm: "folio",
+        "people-search": "pdl",
+        messaging: "prism",
+        "ai-steps": "direct"
+      });
+      assert.deepEqual((await samples(settings)).sort(), [...names].sort(), "nothing of the sample is in use");
+    } finally {
+      await db.query("delete from app_state where key = $1", [MARK]);
+    }
   }
-});
+);

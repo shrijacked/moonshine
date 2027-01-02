@@ -43,7 +43,7 @@ export const Waiting = ({
 }) => (
   <div className={className} role="status" aria-label={label} style={useLight()} {...hook}>
     {Array.from({ length: lines }, (_, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
+      // grey lines, all the same
       <div key={i} className="wt-line" aria-hidden="true" style={{ height }}>
         {of ? <Spot round={of === "person"} size={Math.min(32, height - 8)} /> : null}
         <span>

@@ -17,7 +17,10 @@
             "id": "c3",
             "kind": "nice",
             "question": "Rail sector",
-            "levels": [{ "s": 1, "t": "no rail" }, { "s": 10, "t": "rail projects now" }]
+            "levels": [
+              { "s": 1, "t": "no rail" },
+              { "s": 10, "t": "rail projects now" }
+            ]
           }
         ]
       },

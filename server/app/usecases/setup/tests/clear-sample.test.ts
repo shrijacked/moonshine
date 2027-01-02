@@ -237,45 +237,51 @@ test("a real person is never taken for a sample one", () => {
   assert.equal(holdsSample({}, two), false);
 });
 
-test("on Postgres, before the copy's tables are made: an untouched sample leaves its documents empty, a tab still open brings nothing back, a second clear changes nothing, and it can be added again", {
-  skip: process.env.DATABASE_URL ? false : "DATABASE_URL is not set"
-}, async () => {
-  const name = `ms_scratch_clear_sample_t${process.pid}`;
-  const admin = createDatabase({ connectionString: testDatabaseUrl("postgres") });
-  await admin.query(`create database ${name}`);
-  const db = createDatabase({ connectionString: testDatabaseUrl(name) });
-  try {
-    const seed = () =>
-      execFileSync(process.execPath, [path.join(ROOT, "scripts/seed-sample.ts"), "--database", name], {
-        encoding: "utf8"
-      });
-    const rows = async () => {
-      const read: Rows<{ key: string; d: StoreDoc }> = await db.query(
-        "select key, value -> 'd' as d from app_state where left(key, 1) <> '@' order by key"
+test(
+  "on Postgres, before the copy's tables are made: an untouched sample leaves its documents empty, a tab still open brings nothing back, a second clear changes nothing, and it can be added again",
+  { skip: process.env.DATABASE_URL ? false : "DATABASE_URL is not set" },
+  async () => {
+    const name = `ms_scratch_clear_sample_t${process.pid}`;
+    const admin = createDatabase({ connectionString: testDatabaseUrl("postgres") });
+    await admin.query(`create database ${name}`);
+    const db = createDatabase({ connectionString: testDatabaseUrl(name) });
+    try {
+      const seed = () =>
+        execFileSync(process.execPath, [path.join(ROOT, "scripts/seed-sample.ts"), "--database", name], {
+          encoding: "utf8"
+        });
+      const rows = async () => {
+        const read: Rows<{ key: string; d: StoreDoc }> = await db.query(
+          "select key, value -> 'd' as d from app_state where left(key, 1) <> '@' order by key"
+        );
+        return read.rows;
+      };
+      seed();
+      const before = await rows();
+      assert.ok((await clearSample(db, "u-inv")).cleared > 5);
+      const left = await rows();
+      assert.deepEqual(
+        left.map(r => r.key),
+        before.map(r => r.key),
+        "each document is still there: a tab that saves its own over a missing one writes it whole"
       );
-      return read.rows;
-    };
-    seed();
-    const before = await rows();
-    assert.ok((await clearSample(db, "u-inv")).cleared > 5);
-    const left = await rows();
-    assert.deepEqual(
-      left.map(r => r.key),
-      before.map(r => r.key),
-      "each document is still there: a tab that saves its own over a missing one writes it whole"
-    );
-    for (const [i, { key, d }] of left.entries()) {
-      assert.doesNotMatch(JSON.stringify(d), /sample-\d|Brivane|"c[1-5]"/, `${key} holds nothing of the sample`);
-      assert.deepEqual(merge(before[i].d, structuredClone(before[i].d), d), d, `${key}, saved by a tab opened before`);
+      for (const [i, { key, d }] of left.entries()) {
+        assert.doesNotMatch(JSON.stringify(d), /sample-\d|Brivane|"c[1-5]"/, `${key} holds nothing of the sample`);
+        assert.deepEqual(
+          merge(before[i].d, structuredClone(before[i].d), d),
+          d,
+          `${key}, saved by a tab opened before`
+        );
+      }
+      const others = await db.query("select key from app_state where left(key, 1) = '@'");
+      assert.deepEqual(others.rows, [], "neither the mark nor the planted pair");
+      assert.deepEqual(await clearSample(db, "u-inv"), { cleared: 0 });
+      assert.match(seed(), /wrote \d+ documents/);
+      assert.deepEqual(await rows(), before, "written whole again, over the empty documents");
+    } finally {
+      await db.close();
+      await admin.query(`drop database if exists ${name}`);
+      await admin.close();
     }
-    const others = await db.query("select key from app_state where left(key, 1) = '@'");
-    assert.deepEqual(others.rows, [], "neither the mark nor the planted pair");
-    assert.deepEqual(await clearSample(db, "u-inv"), { cleared: 0 });
-    assert.match(seed(), /wrote \d+ documents/);
-    assert.deepEqual(await rows(), before, "written whole again, over the empty documents");
-  } finally {
-    await db.close();
-    await admin.query(`drop database if exists ${name}`);
-    await admin.close();
   }
-});
+);

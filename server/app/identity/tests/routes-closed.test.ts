@@ -123,42 +123,44 @@ after(async () => {
   await admin.end();
 });
 
-test("every route the server registers answers 401 with no session, except the allow list", {
-  timeout: 300_000
-}, async () => {
-  const routes = await allRoutes();
-  assert.ok(routes.length > 80, `${routes.length} routes found`);
-  const open: string[] = [];
-  const allowedSeen = new Set();
-  for (const r of routes) {
-    const p = r.path.replace(/:([A-Za-z0-9_]+)/g, "zz-$1");
-    const key = `${r.method} ${r.path}`;
-    const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 5000);
-    let status;
-    try {
-      const res = await fetch(base + p, {
-        method: r.method,
-        signal: ac.signal,
-        headers: r.method === "GET" ? {} : { "content-type": "application/json", origin: base },
-        body: r.method === "GET" ? undefined : "{}"
-      });
-      status = res.status;
-      await res.body?.cancel();
-    } catch (e) {
-      status = e.name === "AbortError" ? "no answer in 5 s (an open stream)" : e.message;
-    } finally {
-      clearTimeout(t);
+test(
+  "every route the server registers answers 401 with no session, except the allow list",
+  { timeout: 300_000 },
+  async () => {
+    const routes = await allRoutes();
+    assert.ok(routes.length > 80, `${routes.length} routes found`);
+    const open: string[] = [];
+    const allowedSeen = new Set();
+    for (const r of routes) {
+      const p = r.path.replace(/:([A-Za-z0-9_]+)/g, "zz-$1");
+      const key = `${r.method} ${r.path}`;
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), 5000);
+      let status;
+      try {
+        const res = await fetch(base + p, {
+          method: r.method,
+          signal: ac.signal,
+          headers: r.method === "GET" ? {} : { "content-type": "application/json", origin: base },
+          body: r.method === "GET" ? undefined : "{}"
+        });
+        status = res.status;
+        await res.body?.cancel();
+      } catch (e) {
+        status = e.name === "AbortError" ? "no answer in 5 s (an open stream)" : e.message;
+      } finally {
+        clearTimeout(t);
+      }
+      if (ALLOWED.has(key)) {
+        allowedSeen.add(key);
+        continue;
+      }
+      if (status !== 401) open.push(`${key}: ${status}`);
     }
-    if (ALLOWED.has(key)) {
-      allowedSeen.add(key);
-      continue;
-    }
-    if (status !== 401) open.push(`${key}: ${status}`);
+    console.log(`routes listed ${routes.length}; allowed ${allowedSeen.size}: ${[...allowedSeen].join(", ")}`);
+    assert.deepEqual(open, [], `${open.length} of ${routes.length} routes answer without a session`);
   }
-  console.log(`routes listed ${routes.length}; allowed ${allowedSeen.size}: ${[...allowedSeen].join(", ")}`);
-  assert.deepEqual(open, [], `${open.length} of ${routes.length} routes answer without a session`);
-});
+);
 
 test("Unipile's two calls, from its server (no session, no page), meet the route's own token check", async () => {
   const kept = process.env[NOTIFY_SECRET_VAR];

@@ -59,7 +59,7 @@ test("the people are the invented roster: the same ids, names, headlines and pla
   const all = await c.search({ sections: {}, page: 1 });
   assert.equal(all.total, ROSTER.length);
   const ids: string[] = [];
-  for (let page = 1; page; ) {
+  for (let page = 1; page;) {
     const r = await c.search({ sections: {}, page });
     ids.push(...r.people.map(p => p.id));
     page = r.next;

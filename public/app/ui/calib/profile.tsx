@@ -19,7 +19,7 @@ function Long({ text, lines }: { text: string; lines: number }) {
   const el = useRef<HTMLParagraphElement>(null),
     [open, setOpen] = useState(false),
     [cut, setCut] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another text is measured again
+  // another text is measured again
   useLayoutEffect(() => {
     const p = el.current;
     if (p && !open) setCut(p.scrollHeight > p.clientHeight + 1);

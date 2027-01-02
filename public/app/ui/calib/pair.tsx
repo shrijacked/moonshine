@@ -320,7 +320,7 @@ function Dashes({ two }: { two: Two }) {
   return (
     <span className="cal-dashes" data-cd-round="" data-tip={said}>
       {Array.from({ length: all }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a dash has no id and keeps its place
+        // a dash has no id and keeps its place
         <i key={i} data-at={i < done ? "done" : i === done ? "now" : undefined} />
       ))}
       <span className="cal-sr">{said}</span>

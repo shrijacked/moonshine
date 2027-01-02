@@ -50,16 +50,14 @@ export function needLines(v: Visit): NeedLine[] {
     held = new Set(from.map(l => l.need)),
     made = v.needs
       .filter(n => !held.has(n))
-      .map(
-        (n): NeedLine => ({
-          key: `need:${v.X.needs.indexOf(n)}`,
-          title: n.need,
-          team: teamSaid(n.clientTeam),
-          open: !shut(n),
-          need: n,
-          said: `made in ${APPBRAND.name}`
-        })
-      );
+      .map((n): NeedLine => ({
+        key: `need:${v.X.needs.indexOf(n)}`,
+        title: n.need,
+        team: teamSaid(n.clientTeam),
+        open: !shut(n),
+        need: n,
+        said: `made in ${APPBRAND.name}`
+      }));
   return [...from, ...made].sort((a, b) => Number(b.open) - Number(a.open));
 }
 /** "2 won, 1 lost, 1 closed in <the app>" */

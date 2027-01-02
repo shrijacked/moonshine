@@ -62,7 +62,7 @@ async function read(K: App) {
   /* the marks of one drawing are asked together */
   await Promise.resolve();
   /* the links, and what is drawn meanwhile, name more people */
-  for (let ids = idsOf(K); (await readMarks(ids)) && (await readLinks(K)); ) {
+  for (let ids = idsOf(K); (await readMarks(ids)) && (await readLinks(K));) {
     const more = idsOf(K);
     if (more.join() === ids.join()) break;
     ids = more;

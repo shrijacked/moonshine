@@ -77,7 +77,7 @@ export function Body({ id, item, note, onTick, place, ready, onSound }: Props) {
   const file = item.file,
     [bytes, setBytes] = useState<"wait" | "ok" | "fail">(() => (!file || bytesC.has(file.id) ? "ok" : "wait")),
     [tries, setTries] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another try reads again
+  // another try reads again
   useEffect(() => {
     if (!file || bytesC.has(file.id)) return;
     let on = true;

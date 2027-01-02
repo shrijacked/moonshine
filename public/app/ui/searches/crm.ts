@@ -57,9 +57,10 @@ export async function runWords(K: App, S: SearchRec, page = 1) {
   soon(K);
   const { crm } = data(K),
     q = wordsOf(S);
-  const a: Awaited<ReturnType<typeof crm.people>> | null = await (crm.available
-    ? crm.people({ kind: S.bkind || "candidates", q, page, withinDays: S.bdays || undefined })
-    : O01COPY.people({ q, kind: "candidate", limit: PAGE, offset: (page - 1) * PAGE }, "search-words")
+  const a: Awaited<ReturnType<typeof crm.people>> | null = await (
+    crm.available
+      ? crm.people({ kind: S.bkind || "candidates", q, page, withinDays: S.bdays || undefined })
+      : O01COPY.people({ q, kind: "candidate", limit: PAGE, offset: (page - 1) * PAGE }, "search-words")
   ).catch(() => null);
   ASKING.delete(S.k);
   if (!a || a.available === false || !Array.isArray(a.people)) {

@@ -43,7 +43,7 @@ export function SayBox({ K, run, other, under }: Props) {
     onAnswer(() => K.redraw());
     return () => onAnswer(() => {});
   }, [K]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the sentence is held outside React (state.ts M)
+  // the sentence is held outside React (state.ts M)
   useEffect(() => {
     /* what is typed is marked as it is read; an answer for an older text is dropped */
     if (!text.trim()) return;

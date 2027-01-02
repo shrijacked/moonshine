@@ -77,16 +77,14 @@ function items(K: App, X: Needs): Criterion9[] {
       quote: c.quote ? `From the job text: “${c.quote}”` : (c.src ?? "")
     };
   });
-  const calls = asked(X).map(
-    (line, i): Criterion9 => ({
-      id: ASK + i,
-      name: questionOf(line),
-      what: "",
-      kind: "ask",
-      weight: 0,
-      callMust: line.startsWith(MUST)
-    })
-  );
+  const calls = asked(X).map((line, i): Criterion9 => ({
+    id: ASK + i,
+    name: questionOf(line),
+    what: "",
+    kind: "ask",
+    weight: 0,
+    callMust: line.startsWith(MUST)
+  }));
   return [...own, ...calls];
 }
 

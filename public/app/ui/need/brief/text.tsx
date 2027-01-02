@@ -28,7 +28,7 @@ export function Words({ K, n, shut }: PartOf & { shut: boolean }) {
     empty = !value && !shut,
     /* what the document on the page holds, as last drawn or typed */
     shown = useRef(value);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a document drawn again is the reason to mount again
+  // a document drawn again is the reason to mount again
   useEffect(() => {
     if (!box.current) return;
     const editor = mountEditor(box.current, {
@@ -67,7 +67,7 @@ export function Words({ K, n, shut }: PartOf & { shut: boolean }) {
     return () => void staleHeard.delete(told);
   }, [n]);
   /* underlined with no element of their own, so nothing moves under the caret */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the words and a new drawing move what is marked
+  // the words and a new drawing move what is marked
   useEffect(() => {
     if (!box.current || typeof Highlight === "undefined") return;
     const found = [...box.current.querySelectorAll<HTMLElement>(".ned-t")].flatMap(line =>

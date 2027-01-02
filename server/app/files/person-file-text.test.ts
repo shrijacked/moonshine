@@ -398,7 +398,7 @@ test("P8 only the copy's route file imports the new modules; no score, search or
       `${path.relative(APP, target)}: only the copy's route file imports it`
     );
     const reach = new Set([target]);
-    for (let grew = true; grew; ) {
+    for (let grew = true; grew;) {
       grew = false;
       for (const [f, deps] of importsOf)
         if (!reach.has(f) && deps.some(d => reach.has(d))) {

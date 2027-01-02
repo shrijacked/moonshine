@@ -33,7 +33,7 @@ export function useArrivals(ids: string[], on: boolean): ReadonlyMap<string, num
 export function Ghosts({ cols, left, first, logo }: { cols: number; left: number; first?: boolean; logo?: boolean }) {
   const light = useLight();
   return Array.from({ length: first ? left : Math.max(1, Math.min(left, 14)) }, (_, i) => (
-    // biome-ignore lint/suspicious/noArrayIndexKey: grey lines, all the same
+    // grey lines, all the same
     <tr key={`ghost:${i}`} className="mt-soon" style={{ ...light, "--turn": first ? 0 : i }}>
       <td className="mt-nm">
         <span>
@@ -42,7 +42,7 @@ export function Ghosts({ cols, left, first, logo }: { cols: number; left: number
         </span>
       </td>
       {Array.from({ length: cols }, (_, c) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: one cell for each column
+        // one cell for each column
         <td key={c}>
           <Bar i={i * 3 + c * 2} />
         </td>

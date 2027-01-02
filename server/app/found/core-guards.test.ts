@@ -615,37 +615,37 @@ for (const name of ["fixture", "sample"]) {
       }
     });
 
-    it("a 504 on the first answer, then Run now, makes one paid run: the same press asked again answers 409 while its pages are read, then the run it started, and asks no page of its own", {
-      timeout: 15000
-    }, async () => {
-      const person = one("press");
-      let open = () => {};
-      const held = new Promise(ok => {
-        open = () => ok(undefined);
-      });
-      DOOR.plantForTests(name, "search", async ({ page }) => {
-        if (page === 1) await held;
-        return { people: [person(page)], total: null, next: page < 3 ? page + 1 : null };
-      });
-      RUN.WAIT.askMs = 100;
-      try {
-        const first = startRun({ key: "click-press-0001" }); /* the request whose answer the screen never got */
-        await until(() => calls("search") >= 1);
-        await assert.rejects(
-          startRun({ key: "click-press-0001" }),
-          fails("conflict"),
-          "asked again while its pages are read: no second run"
-        );
-        open();
-        const a = await first;
-        const again = await startRun({ key: "click-press-0001" }); /* Run now: the same press */
-        assert.deepEqual([again.runId, again.people.map(p => p.id)], [a.runId, a.people.map(p => p.id)]);
-        assert.equal(calls("search"), 3, "the pages of one run");
-      } finally {
-        RUN.WAIT.askMs = 3000;
-        open();
+    it(
+      "a 504 on the first answer, then Run now, makes one paid run: the same press asked again answers 409 while its pages are read, then the run it started, and asks no page of its own",
+      { timeout: 15000 },
+      async () => {
+        const person = one("press");
+        let open: (value?: unknown) => void = () => {};
+        const held = new Promise(ok => void (open = ok));
+        DOOR.plantForTests(name, "search", async ({ page }) => {
+          if (page === 1) await held;
+          return { people: [person(page)], total: null, next: page < 3 ? page + 1 : null };
+        });
+        RUN.WAIT.askMs = 100;
+        try {
+          const first = startRun({ key: "click-press-0001" }); /* the request whose answer the screen never got */
+          await until(() => calls("search") >= 1);
+          await assert.rejects(
+            startRun({ key: "click-press-0001" }),
+            fails("conflict"),
+            "asked again while its pages are read: no second run"
+          );
+          open();
+          const a = await first;
+          const again = await startRun({ key: "click-press-0001" }); /* Run now: the same press */
+          assert.deepEqual([again.runId, again.people.map(p => p.id)], [a.runId, a.people.map(p => p.id)]);
+          assert.equal(calls("search"), 3, "the pages of one run");
+        } finally {
+          RUN.WAIT.askMs = 3000;
+          open();
+        }
       }
-    });
+    );
 
     it("a press whose run was never written (its request died) is never run again by the same press, however old: it may have paid for pages; only a new press (a new key) starts a run", async () => {
       await S.db.query(

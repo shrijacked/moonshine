@@ -16,7 +16,10 @@
             "id": "c2",
             "kind": "nice",
             "question": "ERP software experience",
-            "levels": [{ "s": 1, "t": "none" }, { "s": 10, "t": "daily" }]
+            "levels": [
+              { "s": 1, "t": "none" },
+              { "s": 10, "t": "daily" }
+            ]
           }
         ]
       }

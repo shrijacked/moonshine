@@ -210,10 +210,9 @@ describe("the wait between contacts counts what a sequence sent", () => {
       0: { ch: "out", at: "10:30", on: DAY1, by: "timer", channel: "email", to: "Olga.Mail@example.test", dry: false }
     });
     assert.equal(
-      await (await contactRules(s.db, NOW)).refusal(
-        { url: at("olga-mail-invented"), email: " olga.mail@example.test" },
-        "seq-b"
-      ),
+      await (
+        await contactRules(s.db, NOW)
+      ).refusal({ url: at("olga-mail-invented"), email: " olga.mail@example.test" }, "seq-b"),
       WAIT
     );
   });

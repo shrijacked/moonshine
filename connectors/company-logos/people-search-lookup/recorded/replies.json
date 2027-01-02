@@ -7,7 +7,10 @@
       "message": "ok",
       "errors": null,
       "data": {
-        "companies": [{ "id": 4101, "displayName": "Brivane Group" }, { "id": 4102, "displayName": "Brivane" }]
+        "companies": [
+          { "id": 4101, "displayName": "Brivane Group" },
+          { "id": 4102, "displayName": "Brivane" }
+        ]
       }
     },
     "lumenhal sas": {

@@ -78,14 +78,16 @@ beforeEach(() => {
 
 /* ---------------- S1: the request and the task input ---------------- */
 
-test("S1 the fields sent to the task equal the fields of the ready input S1.json, value for value", {
-  skip: existsSync(S1_INPUT) ? false : `no ${S1_INPUT}`
-}, async () => {
-  const want = JSON.parse(readFileSync(S1_INPUT, "utf8")).fields;
-  const r = await call(routes, NAME, { sentence: SENT });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual(fake.seen[0].body.input.fields, want);
-});
+test(
+  "S1 the fields sent to the task equal the fields of the ready input S1.json, value for value",
+  { skip: existsSync(S1_INPUT) ? false : `no ${S1_INPUT}` },
+  async () => {
+    const want = JSON.parse(readFileSync(S1_INPUT, "utf8")).fields;
+    const r = await call(routes, NAME, { sentence: SENT });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.deepEqual(fake.seen[0].body.input.fields, want);
+  }
+);
 
 test("S1 the 22 fields: ids, labels, kinds and bounds in order; a fixed list from the app's lists file", async () => {
   await call(routes, NAME, { sentence: SENT });
@@ -1152,20 +1154,24 @@ test("T2 title guard: a said title is never removed for holding another; an equa
 const REVIEW6 =
   process.env.READ_SEARCH_REVIEW6 || path.resolve(HERE, "../../../../../runs/night/prompts/sentence-search/_review6");
 
-test("I1 the review's S09-r2: the added industry Business Consulting and Services becomes a suggestion named 'not said'", {
-  skip: existsSync(path.join(REVIEW6, "answers/S09-r2.json")) ? false : `no ${REVIEW6}`
-}, async () => {
-  const input = JSON.parse(readFileSync(path.join(REVIEW6, "inputs/S09.json"), "utf8"));
-  reply(JSON.parse(readFileSync(path.join(REVIEW6, "answers/S09-r2.json"), "utf8")));
-  const r = await call(routes, NAME, { sentence: input.sentence });
-  assert.equal(r.body.available, true, JSON.stringify(r.body));
-  const ind = r.body.criteria.find(c => c.field === "ind").include[0];
-  assert.deepEqual([ind.value, ind.origin, ind.sure], ["Business Consulting and Services", "added", false]);
-  assert.deepEqual(
-    r.body.demoted.filter(d => d.why === "not said"),
-    [{ field: "ind", value: "Business Consulting and Services", why: "not said" }]
-  );
-});
+test(
+  "I1 the review's S09-r2: the added industry Business Consulting and Services becomes a suggestion named 'not said'",
+  {
+    skip: existsSync(path.join(REVIEW6, "answers/S09-r2.json")) ? false : `no ${REVIEW6}`
+  },
+  async () => {
+    const input = JSON.parse(readFileSync(path.join(REVIEW6, "inputs/S09.json"), "utf8"));
+    reply(JSON.parse(readFileSync(path.join(REVIEW6, "answers/S09-r2.json"), "utf8")));
+    const r = await call(routes, NAME, { sentence: input.sentence });
+    assert.equal(r.body.available, true, JSON.stringify(r.body));
+    const ind = r.body.criteria.find(c => c.field === "ind").include[0];
+    assert.deepEqual([ind.value, ind.origin, ind.sure], ["Business Consulting and Services", "added", false]);
+    assert.deepEqual(
+      r.body.demoted.filter(d => d.why === "not said"),
+      [{ field: "ind", value: "Business Consulting and Services", why: "not said" }]
+    );
+  }
+);
 
 test("I2 a said industry stays searched; an added company type becomes a suggestion; an excluded added value is untouched; no industry: unchanged", async () => {
   const sentence = "Contract manager in construction at a listed company, not public sector";

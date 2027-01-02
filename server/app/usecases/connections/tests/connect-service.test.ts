@@ -152,70 +152,82 @@ test("a wrong key typed over a working one is refused, and the card still says c
   assert.deepEqual([card?.state, card?.last4], ["connected", GOOD.slice(-4)]);
 });
 
-test("a service that answers invented replies without its key is not put in use before a key is typed", {
-  skip
-}, async () => {
-  forgetConnectors();
-  const settings = fresh();
-  const connectors = await currentConnectors(settings, { db });
-  const r = await connectService({ db, settings, connectors, kind: "crm", name: "hubspot", body: {}, by });
-  assert.deepEqual([r.state, r.reason], ["failed", "type its key first"]);
-  assert.equal(connectors.crm.name, "sample");
-});
-
-test("a service that a key alone would not connect says what is missing; one that needs only its key asks for it", {
-  skip
-}, async () => {
-  const ids = { APP_LINKDAPI_TOOL_ID: "invented-tool", APP_LINKDAPI_CREDENTIAL_ID: "invented-sign-in" };
-  const base = { NEXUS_BASE_URL: process.env.APP_PRISM_BASE };
-  const ask = async () => {
+test(
+  "a service that answers invented replies without its key is not put in use before a key is typed",
+  {
+    skip
+  },
+  async () => {
     forgetConnectors();
     const settings = fresh();
     const connectors = await currentConnectors(settings, { db });
-    asked.length = 0;
-    const r = await connectService({
-      db,
-      settings,
-      connectors,
-      kind: "people-search",
-      name: "nexus-similar",
-      body: {},
-      by
-    });
-    assert.equal(r.state, "failed");
-    assert.notEqual(connectors["people-search"].name, "nexus-similar");
-    assert.equal((await readDoc(db))["people-search/nexus-similar"], undefined, "nothing is kept");
-    assert.deepEqual(asked, [], "nobody is asked");
-    return r.reason;
-  };
-  try {
-    assert.match((await ask()) ?? "", /APP_LINKDAPI_TOOL_ID and APP_LINKDAPI_CREDENTIAL_ID/);
-    Object.assign(process.env, ids, base);
-    assert.equal(await ask(), "type its key first");
-  } finally {
-    for (const k of Object.keys({ ...ids, ...base })) delete process.env[k];
+    const r = await connectService({ db, settings, connectors, kind: "crm", name: "hubspot", body: {}, by });
+    assert.deepEqual([r.state, r.reason], ["failed", "type its key first"]);
+    assert.equal(connectors.crm.name, "sample");
   }
-});
+);
 
-test("a CRM whose key is on the server is not connected before a test; connecting it tests that key at once", {
-  skip
-}, async () => {
-  const env = { MOONSHINE_FOLIO_URL: process.env.APP_PRISM_BASE, MOONSHINE_KEY_CRM_FOLIO: GOOD };
-  Object.assign(process.env, env);
-  try {
-    forgetConnectors();
-    const settings = fresh();
-    settings.connectors.crm = "folio";
-    const connectors = await currentConnectors(settings, { db });
-    const before = await cardOf(connectors, "crm");
-    assert.deepEqual([before?.state, before?.source], ["not connected", "environment"]);
-    const r = await windowCall({ db, connectors, kind: "crm", name: "folio", fn: "test", body: {}, by });
-    assert.deepEqual([r.state, r.source], ["connected", "environment"]);
-    assert.equal((await cardOf(connectors, "crm"))?.state, "connected");
-  } finally {
-    for (const k of Object.keys(env)) delete process.env[k];
+test(
+  "a service that a key alone would not connect says what is missing; one that needs only its key asks for it",
+  {
+    skip
+  },
+  async () => {
+    const ids = { APP_LINKDAPI_TOOL_ID: "invented-tool", APP_LINKDAPI_CREDENTIAL_ID: "invented-sign-in" };
+    const base = { NEXUS_BASE_URL: process.env.APP_PRISM_BASE };
+    const ask = async () => {
+      forgetConnectors();
+      const settings = fresh();
+      const connectors = await currentConnectors(settings, { db });
+      asked.length = 0;
+      const r = await connectService({
+        db,
+        settings,
+        connectors,
+        kind: "people-search",
+        name: "nexus-similar",
+        body: {},
+        by
+      });
+      assert.equal(r.state, "failed");
+      assert.notEqual(connectors["people-search"].name, "nexus-similar");
+      assert.equal((await readDoc(db))["people-search/nexus-similar"], undefined, "nothing is kept");
+      assert.deepEqual(asked, [], "nobody is asked");
+      return r.reason;
+    };
+    try {
+      assert.match((await ask()) ?? "", /APP_LINKDAPI_TOOL_ID and APP_LINKDAPI_CREDENTIAL_ID/);
+      Object.assign(process.env, ids, base);
+      assert.equal(await ask(), "type its key first");
+    } finally {
+      for (const k of Object.keys({ ...ids, ...base })) delete process.env[k];
+    }
   }
-});
+);
+
+test(
+  "a CRM whose key is on the server is not connected before a test; connecting it tests that key at once",
+  {
+    skip
+  },
+  async () => {
+    const env = { MOONSHINE_FOLIO_URL: process.env.APP_PRISM_BASE, MOONSHINE_KEY_CRM_FOLIO: GOOD };
+    Object.assign(process.env, env);
+    try {
+      forgetConnectors();
+      const settings = fresh();
+      settings.connectors.crm = "folio";
+      const connectors = await currentConnectors(settings, { db });
+      const before = await cardOf(connectors, "crm");
+      assert.deepEqual([before?.state, before?.source], ["not connected", "environment"]);
+      const r = await windowCall({ db, connectors, kind: "crm", name: "folio", fn: "test", body: {}, by });
+      assert.deepEqual([r.state, r.source], ["connected", "environment"]);
+      assert.equal((await cardOf(connectors, "crm"))?.state, "connected");
+    } finally {
+      for (const k of Object.keys(env)) delete process.env[k];
+    }
+  }
+);
 
 test("a service that works without a key is put in use without one", { skip }, async () => {
   forgetConnectors();
@@ -234,26 +246,30 @@ test("a service that works without a key is put in use without one", { skip }, a
   }
 });
 
-test("a service not in use answers what its test needs first, a sign-in link, and is not in use for that", {
-  skip
-}, async () => {
-  forgetConnectors();
-  const settings = fresh();
-  const connectors = await currentConnectors(settings, { db });
-  const was = connectors.messaging.name;
-  const r = await connectService({
-    db,
-    settings,
-    connectors,
-    kind: "messaging",
-    name: "unipile",
-    fn: "link",
-    body: {},
-    by
-  });
-  assert.equal("url" in r && r.url, SIGN_IN);
-  assert.equal(connectors.messaging.name, was);
-});
+test(
+  "a service not in use answers what its test needs first, a sign-in link, and is not in use for that",
+  {
+    skip
+  },
+  async () => {
+    forgetConnectors();
+    const settings = fresh();
+    const connectors = await currentConnectors(settings, { db });
+    const was = connectors.messaging.name;
+    const r = await connectService({
+      db,
+      settings,
+      connectors,
+      kind: "messaging",
+      name: "unipile",
+      fn: "link",
+      body: {},
+      by
+    });
+    assert.equal("url" in r && r.url, SIGN_IN);
+    assert.equal(connectors.messaging.name, was);
+  }
+);
 
 test("the choices say which service does nothing real: a sample or off", async () => {
   const c = await choicesOf(fresh());
@@ -291,28 +307,32 @@ test("the choices say which service the server can test as it is, whoever set it
   assert.equal(await keyed("people-search", "prism"), true, "typed here before, and left since");
 });
 
-test("the key typed in a people search's window is the key its searches use, at once and after a restart", {
-  skip
-}, async () => {
-  for (const name of ["renidly", "pdl"]) {
-    forgetConnectors();
-    const settings = fresh();
-    await applyChoices(settings, db);
-    const connectors = await currentConnectors(settings, { db });
-    const kind = "people-search";
-    const r = await connectService({ db, settings, connectors, kind, name, body: { key: GOOD }, by });
-    assert.equal(r.state, "connected", `${name}: ${r.reason}`);
-    const search = async () => {
-      asked.length = 0;
-      const { connector } = await peopleConnector({ settings, db });
-      await connector.search({ sections: {}, keywords: "invented planner" });
-      return asked;
-    };
-    assert.deepEqual(await search(), [name === "pdl" ? "/person/search true" : "/people/search true"], name);
-    forgetPeopleConnector();
-    assert.equal((await search()).length, 1, `${name}, after a restart`);
+test(
+  "the key typed in a people search's window is the key its searches use, at once and after a restart",
+  {
+    skip
+  },
+  async () => {
+    for (const name of ["renidly", "pdl"]) {
+      forgetConnectors();
+      const settings = fresh();
+      await applyChoices(settings, db);
+      const connectors = await currentConnectors(settings, { db });
+      const kind = "people-search";
+      const r = await connectService({ db, settings, connectors, kind, name, body: { key: GOOD }, by });
+      assert.equal(r.state, "connected", `${name}: ${r.reason}`);
+      const search = async () => {
+        asked.length = 0;
+        const { connector } = await peopleConnector({ settings, db });
+        await connector.search({ sections: {}, keywords: "invented planner" });
+        return asked;
+      };
+      assert.deepEqual(await search(), [name === "pdl" ? "/person/search true" : "/people/search true"], name);
+      forgetPeopleConnector();
+      assert.equal((await search()).length, 1, `${name}, after a restart`);
+    }
   }
-});
+);
 
 test("members' own accounts read the typed address and key only while the service is in use", { skip }, async () => {
   forgetConnectors();

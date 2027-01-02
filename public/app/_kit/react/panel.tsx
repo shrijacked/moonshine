@@ -56,7 +56,7 @@ export function Panel(props: {
   }, [leaving, props.onClose]);
   useBack(close, true);
   /* Escape closes it wherever the focus went; a popup or a window over it takes its own Escape first */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `close` only sets state, one listener for the panel's life
+  // `close` only sets state, one listener for the panel's life
   useEffect(() => {
     const out = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open], .ms-pop:popover-open"))
@@ -70,7 +70,7 @@ export function Panel(props: {
   const name = useId();
   return (
     <div ref={box} popover="manual" className={`ms-over ${leaving ? "out" : ""}`}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the keyboard has Escape and the button Close */}
+      {/* the keyboard has Escape and the button Close */}
       <div className="ms-over-veil" role="presentation" onClick={close} />
       <aside
         className={`ms-panel ${props.className ?? ""}`}
