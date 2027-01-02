@@ -257,14 +257,21 @@ export function mapFit(out: Raw, input: FitInput) {
     if (!m || typeof m.answer !== "boolean" || !Number.isInteger(m.level) || m.level < 1 || m.level > 10)
       return { fault: "a mark is missing or outside its type or range" };
     const line = Number.isInteger(m.line) && m.line >= 1 && m.line <= nLines ? m.line : null;
+    /* a shown criterion names a line that was sent; without one the mark is silence */
+    let answer = m.answer;
+    let level = m.level;
+    if (answer && line === null) {
+      answer = false;
+      if (c.kind !== "must") level = 1;
+    }
     shown.push({
       criterionId: c.id,
       question: c.question,
       kind: c.kind,
-      answer: m.answer,
-      level: m.level,
+      answer,
+      level,
       line,
-      reading: c.kind === "must" ? (m.answer ? 10 : 0) : m.level
+      reading: c.kind === "must" ? (answer ? 10 : 0) : level
     });
   }
   const score = Math.round((shown.reduce((a, m) => a + m.reading, 0) / shown.length) * 10) / 10;
