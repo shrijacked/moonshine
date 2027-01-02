@@ -343,6 +343,7 @@ async function putSequences(ctx: StateCtx, k: string, key: string, body: StateBo
   if (
     !plain(d) ||
     !Array.isArray(d.list) ||
+    !d.list.every(plain) ||
     ["enrolled", "runs"].some(x => d[x] !== undefined && !plain(d[x])) ||
     (d.tests !== undefined && !Array.isArray(d.tests))
   )

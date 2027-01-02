@@ -820,7 +820,8 @@ export async function runSequences({
   const m = minutesIn(now, zone),
     open = (t: Date, s: Sequence) => mayLeave(t, windowOf(s, hours));
   const stored = inner((await readDoc(db, KEY))?.value)?.list;
-  if (!inHours(now, hours) && !(Array.isArray(stored) ? stored : []).some(s => scheduleOf(s)?.week)) {
+  /* a sequence with a week or a clock of its own may send while the team's hours are over */
+  if (!inHours(now, hours) && !(Array.isArray(stored) ? stored : []).some(s => open(now, s))) {
     const words = `${hours.start} to ${hours.end}, ${zonePlace(zone)} time`;
     return { ok: true, note: `outside the send window (${words}): nothing sent` };
   }
@@ -935,7 +936,8 @@ export async function runSequences({
         (p.i > 0 && !p.replyChecked) ||
         (live && p.channel === "invitation" && !p.relationChecked) ||
         once.has(p.person) ||
-        once.has(`to ${placeOf(p.to)}`)
+        once.has(`to ${placeOf(p.to)}`) ||
+        writtenHere(D, p) /* by another server, since this run read them */
       )
         continue;
       once.add(p.person).add(`to ${placeOf(p.to)}`);

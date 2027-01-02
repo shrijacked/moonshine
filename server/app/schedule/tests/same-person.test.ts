@@ -67,14 +67,18 @@ const enrol = async (
 };
 const sent: string[] = [];
 beforeEach(() => void sent.splice(0));
-const run = (now = WEDNESDAY) =>
+/* asked: what happens elsewhere between what the job read and its claims */
+const run = (now = WEDNESDAY, asked = async () => {}) =>
   runSequences({
     db: s.db,
     now,
     hours: HOURS,
     messaging: {
       live: async () => ({ live: true }),
-      channels: async () => [{ id: "email", label: "email" }],
+      channels: async () => {
+        await asked();
+        return [{ id: "email", label: "email" }];
+      },
       send: async ({ to }) => {
         sent.push(to);
         return { id: `m-${sent.length}`, state: "sent" };
@@ -93,6 +97,14 @@ test("both in one sequence: each step goes to the address once, and the second o
   assert.equal((await runsOf()).s1["candidate:9"].held, "someone else in this sequence has the same address");
   await run(new Date(+WEDNESDAY + 2 * DAY));
   assert.deepEqual(sent, ["Ada@example.com", "Ada@example.com"], "the first of the two gets the follow-up");
+});
+
+test("two servers run the job at the same moment: the address gets each step once", async () => {
+  await enrol({ s1: ["pdl-1", "candidate:9"] });
+  await run(WEDNESDAY, async () => void (await run(new Date(+WEDNESDAY + 1000))));
+  assert.deepEqual(sent, ["Ada@example.com"]);
+  await run();
+  assert.equal((await runsOf()).s1["candidate:9"].held, "someone else in this sequence has the same address");
 });
 
 test("both written to by an earlier version: only the first goes on", async () => {

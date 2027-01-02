@@ -114,6 +114,28 @@ test("a moved message leaves on its new day: the job holds to it, and the queue 
   assert.equal(sends.length, 1);
 });
 
+test("a sequence on the clock of Los Angeles leaves in its hours, not the team's, on the day the queue says", async () => {
+  /* its first message left on Tuesday 16:30 there, Wednesday 01:30 in Brussels: three days on is Friday there, a Saturday here */
+  const db = world({
+      seq: { steps: [STEPS[0], { ...STEPS[1], d: 3 }], schedule: { timeZone: "America/Los_Angeles" } },
+      runs: { p1: sent(0, "2026-12-09T00:30:00.000Z") }
+    }),
+    job = (now: string) => runSequences({ db, messaging, now: new Date(now), hours: HOURS });
+  assert.equal((await queue(db)).items[0].day, "2026-12-11");
+  sends.length = 0;
+  await job("2026-12-11T11:00:00Z"); /* noon in Brussels, 03:00 there */
+  assert.equal(sends.length, 0);
+  await job("2026-12-11T19:00:00Z"); /* 20:00 in Brussels, 11:00 there */
+  assert.equal(sends.length, 1);
+});
+
+test("due now on a clock that is a day behind the team's: the queue says today", async () => {
+  const db = world({ seq: { schedule: { timeZone: "America/Los_Angeles" } } }),
+    now = new Date("2026-12-09T23:30:00Z"); /* Thursday 00:30 in Brussels, Wednesday 15:30 there */
+  const q = await queue(db, now);
+  assert.deepEqual([q.items[0].day, q.today], ["2026-12-10", "2026-12-10"]);
+});
+
 test("a follow-up moved forward leaves before its wait is over, and the move is undone with no day", async () => {
   const db = world({ runs: { p1: sent(0, "2026-12-08T09:00:00.000Z") } });
   await moveStep({ ...on(db, 1), day: "2026-12-09" });

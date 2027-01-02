@@ -701,7 +701,7 @@ export async function runCampaigns({
     /* a campaign takes days, one start and one end: a painted week that says more than that goes in the team's hours, and the
        sequence's page says so */
     const window = windowOf(s, hours),
-      even = window.own ? evenHours(window) : null,
+      even = evenHours(window),
       schedule = even
         ? { timezone: window.zone, days: even.days.map(d => DAYS[d]), start: even.start, end: even.end }
         : {

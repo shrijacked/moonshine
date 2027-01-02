@@ -102,8 +102,8 @@ export function queueHere(K: App, days: number): Queue {
   let after = 0;
   for (const s of SEQ.Q.seqs ?? []) {
     if (s.state !== "active" || SEQ.needClosed(K, s)) continue;
-    const people = waitingHere(K, s),
-      window = windowOf(s, teamHours()),
+    const window = windowOf(s, teamHours()),
+      people = waitingHere(K, s, window.zone),
       own = scheduleOf(s),
       pace = { perDay: own?.perDay ?? null, newPerDay: own?.newPerDay ?? null },
       holds = holdsOfPage(s, people, skipDaysOf(s)),
