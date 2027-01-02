@@ -18,7 +18,7 @@ import type { Ctx } from "../../router.ts";
 import { resolveCaller } from "../../identity/caller.ts";
 import { z } from "zod";
 import { bodyOf } from "../_body.ts";
-import { askStep, stepReason } from "./_ai-map.ts";
+import { askStep, stepReason, told } from "./_ai-map.ts";
 
 /** What a step answered: the fields are read one by one. */
 export type Raw = { [key: string]: unknown };
@@ -224,6 +224,8 @@ export function fitApplicationInput(b: z.infer<typeof applicationBodySchema>, da
   return {
     lines: b.lines
       .map(x => x.trim())
+      .filter(Boolean)
+      .map(x => told(x))
       .filter(Boolean)
       .map((x, i) => `${i + 1}. ${x}`.slice(0, IL.lineChars)),
     needs: b.needs.map(n => ({
