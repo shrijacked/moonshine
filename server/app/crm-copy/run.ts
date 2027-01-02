@@ -73,7 +73,8 @@ const CHUNK_FACTOR = 5;
 const LIST_GROUP_MAX = 4;
 const SPEED_AFTER = 500;
 const DOMAIN_CHUNK = 500;
-const DATA_TABLES = ["crm_company", "crm_contact", "crm_opportunity", "crm_person", "crm_positioning", "crm_action"];
+/** counted anew at the end of a run; rebuildPeopleReads counts crm_person itself */
+const DATA_TABLES = ["crm_company", "crm_contact", "crm_opportunity", "crm_positioning", "crm_action"];
 /** A wait for a slot or a pause is cut in pieces of at most BEAT_MS; the heartbeat is written when BEAT_MS passed since the last one. */
 export const BEAT_MS = 15000;
 

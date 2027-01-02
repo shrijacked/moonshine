@@ -650,7 +650,6 @@
     "server/app/logos/logos.ts": 2,
     "server/app/match/store.ts": 4,
     "server/app/routes/settings/welcome.ts": 1,
-    "server/app/routes/v3/boot-app.test.ts": 1,
     "server/app/routes/v3/boot.test.ts": 5,
     "server/app/routes/v3/boot.ts": 1,
     "server/app/routes/v3/connections.test.ts": 1,

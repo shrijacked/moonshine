@@ -13,6 +13,11 @@ const FOLDERS = ["server", "connectors", "src", "brand", "sample", "scripts", "p
 export const PARTS = 6;
 /** A file nobody timed: mostly the start of its process. */
 const USUAL_SECONDS = 1.2;
+const SECONDS = readSeconds(path.join(ROOT, "scripts/test-seconds.json"));
+const WORLD = "server/app/crm-copy/read/tests";
+/** What a group of files is called in the output and in scripts/test-seconds.json: its file, or its folder. */
+const labelOf = (files: string[]) => (files.length > 1 ? WORLD : files[0]);
+const secondsOf = (files: string[]) => SECONDS[labelOf(files)] ?? files.length * USUAL_SECONDS;
 
 /** The tests of `pnpm test`: they need no database. */
 const WITHOUT_DATABASE = [
@@ -57,22 +62,25 @@ function testGroups(): string[][] {
   return [world, ...alone].filter(files => files.length);
 }
 
-/** The test files of each part. scripts/test-seconds.json holds the seconds of the slow files, so the parts end together.
-    A number that is out of date makes one part longer than another; it never leaves a file out. */
-export function partsOfTests(): string[][] {
-  const seconds = readSeconds(path.join(ROOT, "scripts/test-seconds.json"));
-  const sized = testGroups().map(files => files.map(name => ({ name, seconds: seconds[name] ?? USUAL_SECONDS })));
-  return dealParts(sized, PARTS);
-}
+/** The test files of each part. scripts/test-seconds.json holds the seconds of the long files, as a run on GitHub prints them,
+    so the parts end together. A number that is out of date makes one part longer than another; it never leaves a file out. */
+export const partsOfTests = () =>
+  dealParts(
+    testGroups().map(files => files.map(name => ({ name, seconds: secondsOf(files) / files.length }))),
+    PARTS
+  );
 
-const WORLD = "server/app/crm-copy/read/tests";
+/** The name of a task. Vite+ starts tasks from the last name to the first, so a long one has its seconds in front
+    ("~057 <file>") and starts before the short ones: none is left running alone at the end. */
+const nameOf = (files: string[]) =>
+  (labelOf(files) in SECONDS ? `~${String(secondsOf(files)).padStart(3, "0")} ` : "") + labelOf(files);
 
 /** The tasks. A test sees DATABASE_URL and the usual variables of the system, no other: one that another variable can
     change would be skipped when it should run. */
 export function testTasks() {
   const cache = { env: ["DATABASE_URL"], untrackedEnv: ["NODE_COMPILE_CACHE"], output: [] };
   const groups = testGroups();
-  const taskOf = new Map(groups.flatMap(files => files.map(file => [file, files.length > 1 ? WORLD : file])));
+  const taskOf = new Map(groups.flatMap(files => files.map(file => [file, nameOf(files)])));
   const all = (files: string[]) => ({
     command: "node -e 0",
     dependsOn: [...new Set(files.map(file => taskOf.get(file) ?? file))],
@@ -82,7 +90,7 @@ export function testTasks() {
     screens: { command: "vp build --logLevel error" },
     ...Object.fromEntries(
       groups.map(files => [
-        taskOf.get(files[0]),
+        nameOf(files),
         { command: `node --test --test-reporter=dot ${files.join(" ")}`, dependsOn: ["screens"], cache }
       ])
     ),

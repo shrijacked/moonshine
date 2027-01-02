@@ -409,6 +409,7 @@ test("a run read back after a reload keeps the time it ran, and an earlier one d
 test("Run now after a first search that failed asks a run of its own, not the failed one again", async t => {
   moving();
   const keys: string[] = [];
+  t.mock.timers.enable({ apis: ["setTimeout"] }); // the request below never ends: its 25 s would keep this file open
   mock.method(globalThis, "fetch", async (_: string, init?: { body?: string }) => {
     keys.push(JSON.parse(init?.body ?? "{}").key);
     return new Promise(() => {});

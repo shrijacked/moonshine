@@ -50,7 +50,8 @@ select s.key, min(s.name), count(*)
      select 1 from crm_person c where c.id = p.raw_list ->> 'oneWith' and c.removed_at is null))
  group by s.key`;
 
-/** Set owner_name_search from the manager, for these people and for people whose manager is one of them. */
+/** Set owner_name_search from the manager, for these people and for people whose manager is one of them. Only a name that
+    changed is written: each page of a copy names managers of thousands of people. */
 export async function refreshOwnerNames(db: Queryable, ids: string[]) {
   if (!ids.length) return;
   await db.query(
@@ -59,12 +60,13 @@ export async function refreshOwnerNames(db: Queryable, ids: string[]) {
        from crm_person m
       where m.id = 'resource:' || p.main_manager_id
         and (p.id = any($1::text[]) or p.main_manager_id in (
-          select crm_id from crm_person where id = any($1::text[]) and kind = 'resource'))`,
+          select crm_id from crm_person where id = any($1::text[]) and kind = 'resource'))
+        and p.owner_name_search is distinct from m.name_search`,
     [ids]
   );
   await db.query(
     `update crm_person set owner_name_search = null
-      where id = any($1::text[])
+      where id = any($1::text[]) and owner_name_search is not null
         and (main_manager_id is null or not exists (
           select 1 from crm_person m where m.id = 'resource:' || crm_person.main_manager_id))`,
     [ids]

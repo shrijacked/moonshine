@@ -61,10 +61,10 @@ test("J36: What I save on a client stays", async ({ page, app }: Fixtures) => {
   );
   await signIn(page, "R1");
 
-  const open = async (query: string) => {
-    await page.goto(`${HOME}?${query}`);
-    await expect(page.locator("#view .scr"), `J36: expected: the page of ${query} draws`).toBeVisible();
-    await page.waitForLoadState("networkidle");
+  const open = async (query: string, tab = page) => {
+    await tab.goto(`${HOME}?${query}`);
+    await expect(tab.locator("#view .scr"), `J36: expected: the page of ${query} draws`).toBeVisible();
+    await tab.waitForLoadState("networkidle");
   };
   const openTab = async (client: string, tab: string) => {
     await open(`view=o01-client&client=${encodeURIComponent(client)}`);
@@ -87,14 +87,22 @@ test("J36: What I save on a client stays", async ({ page, app }: Fixtures) => {
       return [...found].filter(n => typeof n === "string" && n.length >= 4);
     })()`);
     expect(names.length, "J36: expected: the sample's names are read").toBeGreaterThan(10);
-    for (const view of VIEWS) {
-      await open(`view=o01-${view}`);
-      const text = await page.locator("body").innerText();
-      expect(
-        names.filter(n => text.includes(n)),
-        `${msg} (${view})`
-      ).toEqual([]);
-    }
+    /* four tabs at the same time: most of a screen's second is waiting for its last answer */
+    const left = [...VIEWS];
+    const read = async (tab: Page) => {
+      for (let view = left.shift(); view; view = left.shift()) {
+        await open(`view=o01-${view}`, tab);
+        const text = await tab.locator("body").innerText();
+        expect(
+          names.filter(n => text.includes(n)),
+          `${msg} (${view})`
+        ).toEqual([]);
+      }
+    };
+    const beside = await Promise.all([1, 2, 3].map(() => page.context().newPage()));
+    for (const tab of beside) tab.on("pageerror", e => errs.push(e.message));
+    await Promise.all([page, ...beside].map(read));
+    await Promise.all(beside.map(tab => tab.close()));
     expect(errs, "J36: expected: no page error on the way").toEqual([]);
   });
 

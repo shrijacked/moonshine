@@ -27,7 +27,7 @@ const stop = (child: import("node:child_process").ChildProcess) =>
     if (child.exitCode !== null) return r(undefined);
     child.once("exit", r);
     child.kill("SIGTERM");
-    setTimeout(r, 5000);
+    setTimeout(r, 5000).unref(); // or every file that stops a server ends 5 s late
   });
 
 export async function startServer({
