@@ -13,7 +13,11 @@ const REMEMBERS = !lstatSync(path.join(ROOT, "node_modules")).isSymbolicLink();
 /* without the variable by which node tells a test file it runs inside another: the made test would then not run */
 const { NODE_TEST_CONTEXT: _, ...env } = process.env;
 const run = (task: string) =>
-  spawnSync(process.execPath, ["scripts/run-tests.ts", task], { cwd: ROOT, encoding: "utf8", env });
+  spawnSync(process.execPath, ["scripts/run-tests.ts", task], {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: { ...env, FORCE_COLOR: "1" }
+  });
 
 test("a test that passed is skipped the next time, one that fails is named at the end and runs again", () => {
   const write = (body: string) =>

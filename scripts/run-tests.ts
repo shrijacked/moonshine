@@ -8,6 +8,7 @@ import { once } from "node:events";
 import { lstatSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
+import { stripVTControlCharacters } from "node:util";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const [task = "tests", ...options] = process.argv.slice(2);
@@ -22,7 +23,8 @@ const ended = once(child, "exit");
 
 const failed = new Set<string>();
 let block = "";
-for await (const line of createInterface({ input: child.stdout })) {
+for await (const written of createInterface({ input: child.stdout })) {
+  const line = stripVTControlCharacters(written); // FORCE_COLOR puts colours between the words read here
   block = /^── \[[^#]+#(.+)\] ──$/.exec(line)?.[1] ?? block;
   if (line === "Failed tests:") failed.add(block);
   const passed = /^[.\s]*$/.test(line) || line.startsWith("── [") || /cache hit, replaying|\$ node -e 0 /.test(line);
