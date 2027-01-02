@@ -18,7 +18,7 @@ import { O01NEEDPPL } from "./screen-need.ts";
 import { O01TEAM } from "./screen-team.ts";
 import { answered, nextStep, sentSteps } from "./sequence-figures.ts";
 import { campaignRules } from "./sequences/campaign.ts";
-import { added, draftSaid, joinable, joinedSaid, joinInto, offeredOf } from "./sequences/joining.ts";
+import { added, draftSaid, joinable, joinedSaid, joinInto, offeredOf, startedSaid } from "./sequences/joining.ts";
 import { ownerIn } from "./sequences/owner.ts";
 import { whyKept } from "./sequences/places.ts";
 import type { Step } from "./sequences/ready.ts";
@@ -792,7 +792,7 @@ function model() {
         sent: sentSteps(Q.D.runs[s.id])
       });
       save();
-      K.toast(`${s.people} people in the sequence. ${firstStep(s)}`);
+      K.toast(startedSaid(s.people, firstStep(s)));
       set(K, { mode: "open", over: "", tab: "people" });
     },
 

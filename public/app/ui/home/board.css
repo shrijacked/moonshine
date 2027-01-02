@@ -3444,6 +3444,7 @@
 }
 @container (max-width: 460px) {
   .o01hm-all .funnel .lk {
+    flex-wrap: wrap;
     margin-left: -6px;
   }
   .o01hm-all .funnel .lk button,

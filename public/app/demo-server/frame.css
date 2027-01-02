@@ -1,0 +1,67 @@
+/* the demo's own line above the screens is .demo-line of _kit/base.css; the sample mode's menu entry has no use here */
+[data-me-demo] {
+  display: none;
+}
+.demo-note {
+  position: fixed;
+  inset: auto auto 24px 50%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  translate: -50% 0;
+  border-radius: 12px;
+  background: #101828;
+  color: #fff;
+  font-size: 13px;
+}
+.demo-note a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .demo-more {
+    display: none;
+  }
+  .demo-line {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .demo-line button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  /* the line takes its height from the screens, which end over the menu of a phone: the last thing of a page stays above it */
+  #view::after {
+    content: "";
+    display: block;
+    flex: none;
+    height: 64px;
+  }
+  .demo-note {
+    bottom: 72px;
+  }
+}
+
+/* the list of acts stands in the line without making it taller */
+.demo-line {
+  align-items: center;
+}
+.demo-line button {
+  height: 22px;
+  min-height: 0;
+  margin: -3px 0;
+  font-size: 12.5px;
+}
+.demo-did {
+  color: #12805c;
+}

@@ -6,6 +6,7 @@ import { draftFields, searchSet } from "./draft-search.ts";
 import { findsNobody } from "./facts-in.ts";
 import { type Fields, required, wordsOf } from "./search.ts";
 import { draw, real, S } from "./state.ts";
+import { plural } from "../words.ts";
 
 /** SAMPLE: the invented count of the invented search */
 export const SAMPLE = { people: 1240, crm: 93 };
@@ -70,7 +71,10 @@ export async function nobody() {
 }
 
 type Counts = { people: number | null; crm: number | null; busy: boolean; why: string; out: string[] };
-export const N: Counts = { people: 0, crm: null, busy: false, why: "", out: [] };
+/** people is null until somebody counted: never 0, which means that nobody matches */
+export const N: Counts = { people: null, crm: null, busy: false, why: "", out: [] };
+/** the count as a card says it; nothing while it is asked for or when nobody counted */
+export const peopleSaid = () => (N.people == null || N.busy ? "" : plural(N.people, "person", "people"));
 let sig = "",
   timer: ReturnType<typeof setTimeout> | undefined;
 /** counts again 0.4 s after the last change of the search; the answer for an older search is dropped */
@@ -79,15 +83,22 @@ export function recount() {
   N.out = notAsked(likeOf(fields, null, S.place ?? ""));
   if (!real()) {
     const some = searchSet() ? SAMPLE : { people: 0, crm: 0 };
-    return void Object.assign(N, some);
+    if (N.people === some.people) return;
+    Object.assign(N, some);
+    return draw();
   }
   const words = crmWords(),
     now = JSON.stringify([fields, words, notReady("people-search")]);
   if (now === sig) return;
   sig = now;
   clearTimeout(timer);
-  if (!Object.keys(fields).length) return void Object.assign(N, { people: 0, crm: null, busy: false, why: "" });
+  if (!Object.keys(fields).length) {
+    /* no field to count by, as with a Boolean alone */
+    Object.assign(N, { people: null, crm: null, busy: false, why: "" });
+    return draw();
+  }
   N.busy = true;
+  draw();
   timer = setTimeout(async () => {
     const [people, crm] = await Promise.all([countPeople(fields), countCrm(words)]);
     if (sig !== now) return;

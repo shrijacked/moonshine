@@ -25,7 +25,7 @@ type Page = {
   person: string | number | null;
   /** what the last change did */
   note: string;
-  calib: { of: Calibration; key: string; used: boolean } | null;
+  calib: { of: Calibration; key: string; used: boolean; moved: boolean } | null;
   /** the arguments of the address that were read, so that a click is not undone by the next drawing */
   read: { p: string; crit: string; cwq: string };
   /** the search that led here */
@@ -216,9 +216,10 @@ export function calibrate(K: App, X: Needs) {
     weighed = scored.some(c => m.S.w[c.id]);
   if (!n) return;
   const apply = (weights: { [id: string]: number }) => {
+    const moved = scored.some(c => (m.S.w[c.id] ?? 0) !== (weights[c.id] ?? 0));
     for (const c of scored) m.S.w[c.id] = weights[c.id] ?? 0;
     m.S.from = "round";
-    if (C.calib) C.calib.used = true;
+    if (C.calib) Object.assign(C.calib, { used: true, moved: C.calib.moved || moved });
     m.apply();
     X.save("model");
   };
@@ -250,12 +251,19 @@ export function calibrate(K: App, X: Needs) {
   );
   /* two people side by side is the first view; one at a time is in its menu */
   of.compare();
-  C.calib = { of, key: keyOf(X), used: false };
+  C.calib = { of, key: keyOf(X), used: false, moved: false };
 }
+/** what a calibration did, as it closes: weights that were taken and are the ones of before are no new weights */
+export const closedSaid = ({ used, moved }: { used: boolean; moved: boolean }) =>
+  !used
+    ? "Calibration closed. The weights did not change."
+    : moved
+      ? "New weights applied to the need"
+      : "Your choices keep the weights as they were. A few more pairs may move them.";
 export function stop(K: App) {
   if (!C.calib) return;
   if (C.calib.of.pending()) return K.toast("Save or clear your decision before moving on");
-  K.toast(C.calib.used ? "New weights applied to the need" : "Calibration closed. The weights did not change.");
+  K.toast(closedSaid(C.calib));
   C.calib = null;
   again();
 }

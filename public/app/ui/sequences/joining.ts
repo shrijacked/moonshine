@@ -1,4 +1,5 @@
 /* Who can join a sequence, who is ticked at first, and what is said once they are in. */
+import { plural } from "../words.ts";
 import type { Seq } from "./types.ts";
 
 const RANK = ["active", "paused", "draft"];
@@ -20,11 +21,14 @@ export const added = (now: string[] | undefined, ids: string[]) => [...new Set([
 export const draftSaid = (s: Pick<Seq, "ready">) =>
   `Draft made from ${s.ready === "blank" ? "a blank start" : s.ready}. Check each step, then add people`;
 
+/** who is in a sequence once Add people started it */
+export const startedSaid = (n: number, first: string) => `${plural(n, "person", "people")} in the sequence. ${first}`;
+
 /** what happens next to `n` people who just joined; `first` says when step 1 goes */
 export function joinedSaid(n: number, s: Pick<Seq, "name" | "state">, first: string, out: string[] = []) {
   const left = out.length ? ` ${out.length} left out: works at ${[...new Set(out)].join(", ")}.` : "";
   if (!n) return left ? `Nobody was added.${left}` : `Already in ${s.name}`;
-  const who = `${n} ${n === 1 ? "person" : "people"} added to ${s.name}.`;
+  const who = `${plural(n, "person", "people")} added to ${s.name}.`;
   const then =
     s.state === "active"
       ? first

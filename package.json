@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "vite --open /app/ui/index.html",
     "build": "vite build",
+    "build:demo": "vite build --mode demo",
     "start": "vite build && node server/server.ts",
     "up": "node scripts/up.ts",
     "pretest": "tsc --noEmit --strict --allowImportingTsExtensions --module nodenext --target es2022 --skipLibCheck src/contracts/probes/type-probe.ts",

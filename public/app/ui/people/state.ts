@@ -140,7 +140,7 @@ function setState(K: App, st: string) {
   if (st === "removed") {
     for (const i of place(7))
       Q.removed.set(i, { why: "Asked not to be contacted", by: "Camille R.", at: "2 December" });
-    for (const i of place(9)) Q.removed.set(i, { why: "Not a fit for any need", by: "Assem", at: "27 November" });
+    for (const i of place(9)) Q.removed.set(i, { why: "Not a fit for any need", by: "Aline", at: "27 November" });
     Q.sheet = "removed";
   }
   const states: { [state: string]: Parameters<Model<Row>["set"]>[0] } = {

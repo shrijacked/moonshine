@@ -465,6 +465,13 @@ test("Add people only adds: those ticked join the people already in the sequence
   );
 });
 
+test("who is in the sequence once it starts is said in the singular for one", () => {
+  assert.equal(joining.startedSaid(1, "Step 1 goes today"), "1 person in the sequence. Step 1 goes today");
+  assert.equal(joining.startedSaid(3, "Step 1 goes today"), "3 people in the sequence. Step 1 goes today");
+  const src = fs.readFileSync(path.join(HERE, "screen-sequences.ts"), "utf8");
+  assert.match(src, /K\.toast\(startedSaid\(s\.people, firstStep\(s\)\)\)/, "the window's Start says it so");
+});
+
 test("the Replied count of a sequence that runs for real is the people its runs stopped as replied, not the sample's figure", () => {
   const Q = sequences(true, true);
   assert.equal(typeof Q.replied, "function");

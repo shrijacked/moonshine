@@ -12,3 +12,5 @@ docs/PROCESS-LOG.jsonl
 tracker-*.tsv
 # the screens built by Vite
 dist/
+# the demo alone, for a website
+dist-demo/

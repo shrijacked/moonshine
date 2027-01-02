@@ -1,0 +1,693 @@
+{
+  "_format": "Invented data: what the real server answers of its connections, recorded from one with the sample agency, as if each service were connected. No key in it.",
+  "choices": {
+    "kinds": {
+      "crm": {
+        "current": "hubspot",
+        "file": "hubspot",
+        "options": [
+          {
+            "name": "hubspot",
+            "label": "HubSpot",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": true,
+            "example": false,
+            "logo": {
+              "box": "0 0 24 24",
+              "paths": [
+                [
+                  "#ff7a59",
+                  "M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "salesforce",
+            "label": "Salesforce",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false,
+            "logo": {
+              "box": "0 0 24 24",
+              "paths": [
+                [
+                  "#00a1e0",
+                  "M10.006 5.415a4.195 4.195 0 013.045-1.306c1.56 0 2.954.9 3.69 2.205.63-.3 1.35-.45 2.1-.45 2.85 0 5.159 2.34 5.159 5.22s-2.31 5.22-5.176 5.22c-.345 0-.69-.044-1.02-.104a3.75 3.75 0 01-3.3 1.95c-.6 0-1.155-.15-1.65-.375A4.314 4.314 0 018.88 20.4a4.302 4.302 0 01-4.05-2.82c-.27.062-.54.076-.825.076-2.204 0-4.005-1.8-4.005-4.05 0-1.5.811-2.805 2.01-3.51-.255-.57-.39-1.2-.39-1.846 0-2.58 2.1-4.65 4.65-4.65 1.53 0 2.85.705 3.72 1.8"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "folio",
+            "label": "Folio",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": true
+          }
+        ]
+      },
+      "people-search": {
+        "current": "prism",
+        "file": "prism",
+        "options": [
+          {
+            "name": "prism",
+            "label": "Prism",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": true,
+            "example": false,
+            "preferred": [
+              "Entirely managed: Prism hosts and runs it, so there is nothing to install or maintain.",
+              "One key for both: it finds people and sends your LinkedIn messages. Connecting sets up both.",
+              "Every person is checked against what you ask for before you see them."
+            ],
+            "logo": {
+              "box": "0 0 2207 2075",
+              "paths": [
+                [
+                  "currentColor",
+                  "M499.5 1139L0 2074.5L2206.5 2073.5C2142.5 1899.5 1979.5 1768 1906 1724C1599.67 1563.33 945.1 1219.9 777.5 1131.5C609.9 1043.1 522.333 1099.67 499.5 1139Z"
+                ],
+                [
+                  "currentColor",
+                  "M667.5 815L1102 0C1261.83 299.167 1593.8 921.8 1643 1019C1692.2 1116.2 1611.83 1116.17 1565.5 1104C1309.5 1042.67 776.34 932.243 717.5 904C667.5 880 667.5 845.5 667.5 815Z"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "nexus-similar",
+            "label": "Nexus similar people",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false,
+            "logo": {
+              "box": "0 2 18 21",
+              "paths": [
+                [
+                  "currentColor",
+                  "M0 7.417v10.167l8.805 5.083V15.21a4.693 4.693 0 0 0-2.347-4.065L0 7.418Zm11.96.551a4.693 4.693 0 0 1 2.347 4.065v3.644l3.302 1.907v-7.457a4.693 4.693 0 0 0-2.347-4.065L8.805 2.333v3.813l3.156 1.822Z"
+                ],
+                [
+                  "currentColor",
+                  "M7.558 10.51a4.694 4.694 0 0 1 2.347 4.065v3.644l3.302 1.906v-7.457a4.694 4.694 0 0 0-2.347-4.064L4.402 4.875v3.813l3.156 1.822Z"
+                ],
+                [
+                  "currentColor",
+                  "M3.156 13.052a4.694 4.694 0 0 1 2.347 4.064v3.645l3.302 1.906V15.21a4.693 4.693 0 0 0-2.347-4.065L0 7.418v3.813l3.156 1.822Z"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "pdl",
+            "label": "People Data Labs",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false,
+            "logo": {
+              "box": "0 -0.9 16 16",
+              "paths": [
+                [
+                  "#6155f2",
+                  "M4.184 0.165C4.334 0.029 4.543 -0.027 4.743 0.013L11.843 1.436C11.972 1.461 12.09 1.526 12.18 1.62L15.331 4.934C15.42 5.027 15.477 5.145 15.494 5.271L15.995 9.077C16.024 9.298 15.927 9.514 15.747 9.646L15.71 9.671L11.437 12.342L11.398 13.345C11.387 13.622 11.187 13.855 10.913 13.919L9.63 14.218C9.38 14.276 9.117 14.182 8.967 13.977L6.638 10.793L4.78 9.789C4.776 9.787 4.771 9.784 4.767 9.781L2.997 8.769L1.455 8.457C1.22 8.409 1.031 8.236 0.971 8.007L0.02 4.369C-0.038 4.151 0.033 3.921 0.201 3.769L4.184 0.165ZM7.367 9.782L7.379 9.788C7.461 9.832 7.532 9.894 7.587 9.969L9.751 12.927L10.151 12.833L10.185 11.98L10.25 9.781L5.731 9.125L7.367 9.782ZM5.133 5.416L11.207 8.717C11.411 8.828 11.538 9.04 11.531 9.27L11.484 10.852L13.151 9.811L13.152 9.81L14.22 9.143L7.203 4.534L5.133 5.416ZM1.338 4.419L2.101 7.333L3.338 7.582L7.625 8.178L3.406 5.886C3.171 5.758 3.043 5.499 3.093 5.238L3.646 2.331L1.338 4.419ZM8.594 3.965L14.562 7.885L14.264 5.622L11.55 2.769L8.594 3.965ZM4.554 4.321L7.014 3.273L7.024 3.27L9.579 2.235L5.12 1.343L4.554 4.321Z"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "renidly",
+            "label": "Renidly",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false,
+            "logo": {
+              "box": "150 130 880 880",
+              "paths": [
+                [
+                  "#01012d",
+                  "M443 361L464 386L469 402L469 417L461 441L430 479L426 494L426 510L435 533L473 568L490 572L515 570L558 537L585 529L602 530L617 535L652 564L670 571L696 567L736 535L762 525L777 526L793 531L818 553L826 576L824 601L814 619L788 650L783 677L788 699L813 729L822 744L826 762L822 782L807 806L783 821L757 822L734 812L713 788L708 773L708 757L717 732L749 694L751 661L740 639L706 608L687 603L662 605L648 612L619 638L591 646L564 642L526 611L508 604L488 604L475 608L439 638L414 647L383 642L369 633L358 621L349 597L351 572L359 555L388 522L395 498L389 475L364 446L355 430L352 413L355 392L369 369L390 355L417 352L442 361Z"
+                ],
+                [
+                  "#01012d",
+                  "M602 204L614 215L623 229L627 258L617 286L588 321L585 355L597 378L632 410L648 414L675 411L717 378L745 370L774 377L809 405L828 413L857 408L894 377L920 367L937 368L952 373L975 394L984 414L982 443L974 460L946 491L941 514L948 543L979 583L984 603L980 624L966 647L944 661L917 664L891 653L870 628L867 597L874 576L906 537L910 526L910 506L898 481L864 449L845 445L820 447L808 453L777 479L749 487L721 482L684 452L666 446L633 450L598 479L571 489L555 489L539 483L516 462L507 440L509 414L518 396L549 360L553 340L548 317L523 289L513 272L510 253L513 234L528 210L552 196L576 194L601 203Z"
+                ],
+                [
+                  "#01012d",
+                  "M290 524L308 550L310 578L301 601L271 637L268 669L279 695L314 726L334 731L356 729L369 721L400 695L430 687L459 694L491 722L512 730L540 725L576 694L601 684L633 689L649 699L658 710L666 731L666 758L657 777L629 808L624 834L630 859L654 887L663 901L666 922L663 942L648 965L622 979L594 980L569 967L553 942L550 909L558 890L589 855L593 841L593 824L582 799L547 767L527 761L504 763L491 770L459 797L430 804L401 798L368 770L351 763L330 763L317 766L280 797L255 806L238 806L221 800L199 778L190 754L192 731L201 713L230 681L237 655L232 637L205 605L197 589L194 570L197 548L211 527L237 513L264 512L290 524Z"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "messaging": {
+        "current": "prism",
+        "file": "prism",
+        "options": [
+          {
+            "name": "prism",
+            "label": "Prism",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": true,
+            "example": false,
+            "preferred": [
+              "Entirely managed: Prism hosts and runs it, so there is nothing to install or maintain.",
+              "One key for both: it finds people and sends your LinkedIn messages. Connecting sets up both.",
+              "It runs your sequences: it waits for an invitation to be accepted, follows up, and stops when the person answers."
+            ],
+            "logo": {
+              "box": "0 0 2207 2075",
+              "paths": [
+                [
+                  "currentColor",
+                  "M499.5 1139L0 2074.5L2206.5 2073.5C2142.5 1899.5 1979.5 1768 1906 1724C1599.67 1563.33 945.1 1219.9 777.5 1131.5C609.9 1043.1 522.333 1099.67 499.5 1139Z"
+                ],
+                [
+                  "currentColor",
+                  "M667.5 815L1102 0C1261.83 299.167 1593.8 921.8 1643 1019C1692.2 1116.2 1611.83 1116.17 1565.5 1104C1309.5 1042.67 776.34 932.243 717.5 904C667.5 880 667.5 845.5 667.5 815Z"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "unipile",
+            "label": "Unipile",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false,
+            "logo": {
+              "box": "0 -7 78.6 78.6",
+              "paths": [
+                [
+                  "#45bab9",
+                  "M34.2729 35.0963L20.9518 51.861C19.1738 54.09 15.7729 54.062 14.0372 51.804L1.09714 35.0399C-0.116363 33.4594 -0.116363 31.258 1.09714 29.6776L14.0372 12.9133C15.7729 10.6555 19.1738 10.6273 20.9518 12.8569L34.2729 29.6211C35.5429 31.2298 35.5429 33.5017 34.2729 35.0963Z"
+                ],
+                [
+                  "#43b072",
+                  "M56.371 29.6353L43.0501 12.871C41.2721 10.6414 37.8713 10.6696 36.1356 12.9275L31.5917 18.8119L40.1997 29.6353C41.4697 31.2299 41.4697 33.5018 40.1997 35.0964L31.5917 45.92L36.1356 51.804C37.8713 54.062 41.2721 54.09 43.0501 51.861L56.371 35.0964C57.641 33.5018 57.641 31.2299 56.371 29.6353Z"
+                ],
+                [
+                  "#dddf4c",
+                  "M77.637 29.6353L64.316 12.871C62.538 10.6414 59.137 10.6696 57.401 12.9275L53.45 18.0499L62.665 29.6353C63.935 31.2299 63.935 33.5018 62.665 35.0964L53.45 46.682L57.401 51.804C59.137 54.062 62.538 54.09 64.316 51.861L77.637 35.0964C78.921 33.5018 78.921 31.2299 77.637 29.6353Z"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "file-reading": {
+        "current": "builtin",
+        "file": "builtin",
+        "options": [
+          {
+            "name": "builtin",
+            "label": "Built-in file reading",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": false,
+            "keyed": true,
+            "example": false,
+            "logo": { "box": "0 0 24 24", "line": "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" }
+          },
+          {
+            "name": "address",
+            "label": "Your own file reader",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false,
+            "logo": { "box": "0 0 24 24", "line": "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" }
+          }
+        ]
+      },
+      "typing-suggestions": {
+        "current": "off",
+        "file": "off",
+        "options": [
+          {
+            "name": "off",
+            "label": "No typing suggestions",
+            "loads": true,
+            "idle": true,
+            "sample": false,
+            "needsKey": false,
+            "keyed": true,
+            "example": false
+          },
+          {
+            "name": "ai-autocomplete",
+            "label": "ai-autocomplete.com",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false,
+            "logo": {
+              "box": "146.3 172.8 731.4 731.4",
+              "paths": [
+                ["#0b1670", "M146 172H878V905H146Z"],
+                ["#ffffff", "M323 433H439L512 555L586 433H702L586 607L705 783H591L512 663L435 783H319L439 607Z"],
+                ["#a8eeff", "M451 355a61 61 0 1 0 122 0a61 61 0 1 0-122 0Z"]
+              ]
+            }
+          }
+        ]
+      },
+      "company-logos": {
+        "current": "site",
+        "file": "site",
+        "options": [
+          {
+            "name": "site",
+            "label": "Company websites",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": false,
+            "keyed": true,
+            "example": false
+          },
+          {
+            "name": "people-search-lookup",
+            "label": "Company pages",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false
+          }
+        ]
+      },
+      "ai-steps": {
+        "current": "nexus",
+        "file": "nexus",
+        "options": [
+          {
+            "name": "direct",
+            "label": "OpenAI or another provider",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": false,
+            "example": false,
+            "logo": {
+              "box": "0 0 24 24",
+              "paths": [
+                [
+                  "currentColor",
+                  "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "nexus",
+            "label": "Nexus AI tasks",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": true,
+            "example": false,
+            "logo": {
+              "box": "0 2 18 21",
+              "paths": [
+                [
+                  "currentColor",
+                  "M0 7.417v10.167l8.805 5.083V15.21a4.693 4.693 0 0 0-2.347-4.065L0 7.418Zm11.96.551a4.693 4.693 0 0 1 2.347 4.065v3.644l3.302 1.907v-7.457a4.693 4.693 0 0 0-2.347-4.065L8.805 2.333v3.813l3.156 1.822Z"
+                ],
+                [
+                  "currentColor",
+                  "M7.558 10.51a4.694 4.694 0 0 1 2.347 4.065v3.644l3.302 1.906v-7.457a4.694 4.694 0 0 0-2.347-4.064L4.402 4.875v3.813l3.156 1.822Z"
+                ],
+                [
+                  "currentColor",
+                  "M3.156 13.052a4.694 4.694 0 0 1 2.347 4.064v3.645l3.302 1.906V15.21a4.693 4.693 0 0 0-2.347-4.065L0 7.418v3.813l3.156 1.822Z"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "email": {
+        "current": "smtp",
+        "file": "smtp",
+        "options": [
+          {
+            "name": "off",
+            "label": "Email off",
+            "loads": true,
+            "idle": true,
+            "sample": false,
+            "needsKey": false,
+            "keyed": true,
+            "example": false
+          },
+          {
+            "name": "smtp",
+            "label": "Your mail server",
+            "loads": true,
+            "idle": false,
+            "sample": false,
+            "needsKey": true,
+            "keyed": true,
+            "example": false
+          }
+        ]
+      }
+    }
+  },
+  "cards": [
+    {
+      "kind": "crm",
+      "kindWords": "CRM",
+      "name": "hubspot",
+      "label": "HubSpot",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "connected",
+      "can": ["test", "put-key"],
+      "logo": {
+        "box": "0 0 24 24",
+        "paths": [
+          [
+            "#ff7a59",
+            "M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "people-search",
+      "kindWords": "People search",
+      "name": "prism",
+      "label": "Prism",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "connected",
+      "can": ["test", "put-key"],
+      "logo": {
+        "box": "0 0 2207 2075",
+        "paths": [
+          [
+            "currentColor",
+            "M499.5 1139L0 2074.5L2206.5 2073.5C2142.5 1899.5 1979.5 1768 1906 1724C1599.67 1563.33 945.1 1219.9 777.5 1131.5C609.9 1043.1 522.333 1099.67 499.5 1139Z"
+          ],
+          [
+            "currentColor",
+            "M667.5 815L1102 0C1261.83 299.167 1593.8 921.8 1643 1019C1692.2 1116.2 1611.83 1116.17 1565.5 1104C1309.5 1042.67 776.34 932.243 717.5 904C667.5 880 667.5 845.5 667.5 815Z"
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "messaging",
+      "kindWords": "Messaging",
+      "name": "prism",
+      "label": "Prism",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "connected",
+      "can": ["test", "put-key"],
+      "logo": {
+        "box": "0 0 2207 2075",
+        "paths": [
+          [
+            "currentColor",
+            "M499.5 1139L0 2074.5L2206.5 2073.5C2142.5 1899.5 1979.5 1768 1906 1724C1599.67 1563.33 945.1 1219.9 777.5 1131.5C609.9 1043.1 522.333 1099.67 499.5 1139Z"
+          ],
+          [
+            "currentColor",
+            "M667.5 815L1102 0C1261.83 299.167 1593.8 921.8 1643 1019C1692.2 1116.2 1611.83 1116.17 1565.5 1104C1309.5 1042.67 776.34 932.243 717.5 904C667.5 880 667.5 845.5 667.5 815Z"
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "file-reading",
+      "kindWords": "File reading",
+      "name": "builtin",
+      "label": "Built-in file reading",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "logo": { "box": "0 0 24 24", "line": "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" },
+      "state": "connected",
+      "can": ["test", "put-key"]
+    },
+    {
+      "kind": "typing-suggestions",
+      "kindWords": "Typing suggestions",
+      "name": "off",
+      "label": "No typing suggestions",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "switched off",
+      "can": []
+    },
+    {
+      "kind": "company-logos",
+      "kindWords": "Company logos",
+      "name": "site",
+      "label": "Company websites",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "connected",
+      "can": ["test", "put-key"]
+    },
+    {
+      "kind": "sign-in",
+      "kindWords": "Sign-in",
+      "name": "local",
+      "label": "Accounts of this app",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "connected",
+      "can": ["test", "put-key"]
+    },
+    {
+      "kind": "scheduled-jobs",
+      "kindWords": "Scheduled jobs",
+      "name": "timer",
+      "label": "Timer of this app",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "connected",
+      "can": ["test", "put-key"]
+    },
+    {
+      "kind": "ai-steps",
+      "kindWords": "AI runner",
+      "name": "nexus",
+      "label": "Nexus AI tasks",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "connected",
+      "can": ["test", "put-key"],
+      "logo": {
+        "box": "0 2 18 21",
+        "paths": [
+          [
+            "currentColor",
+            "M0 7.417v10.167l8.805 5.083V15.21a4.693 4.693 0 0 0-2.347-4.065L0 7.418Zm11.96.551a4.693 4.693 0 0 1 2.347 4.065v3.644l3.302 1.907v-7.457a4.693 4.693 0 0 0-2.347-4.065L8.805 2.333v3.813l3.156 1.822Z"
+          ],
+          [
+            "currentColor",
+            "M7.558 10.51a4.694 4.694 0 0 1 2.347 4.065v3.644l3.302 1.906v-7.457a4.694 4.694 0 0 0-2.347-4.064L4.402 4.875v3.813l3.156 1.822Z"
+          ],
+          [
+            "currentColor",
+            "M3.156 13.052a4.694 4.694 0 0 1 2.347 4.064v3.645l3.302 1.906V15.21a4.693 4.693 0 0 0-2.347-4.065L0 7.418v3.813l3.156 1.822Z"
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "email",
+      "kindWords": "E-mail",
+      "name": "smtp",
+      "label": "Your mail server",
+      "source": null,
+      "last4": null,
+      "typedBy": null,
+      "typedAt": null,
+      "noAccount": false,
+      "sample": false,
+      "state": "connected",
+      "can": ["test", "put-key"]
+    }
+  ],
+  "setup": {
+    "admin": true,
+    "steps": { "crm": true, "search": true, "messaging": true, "ai": true, "need": true },
+    "skipped": [],
+    "parts": {
+      "crm": {
+        "state": "connected",
+        "account": null,
+        "testAccount": false,
+        "logo": {
+          "box": "0 0 24 24",
+          "paths": [
+            [
+              "#ff7a59",
+              "M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"
+            ]
+          ]
+        },
+        "logos": []
+      },
+      "people-search": {
+        "state": "connected",
+        "account": null,
+        "testAccount": false,
+        "logo": {
+          "box": "0 0 2207 2075",
+          "paths": [
+            [
+              "currentColor",
+              "M499.5 1139L0 2074.5L2206.5 2073.5C2142.5 1899.5 1979.5 1768 1906 1724C1599.67 1563.33 945.1 1219.9 777.5 1131.5C609.9 1043.1 522.333 1099.67 499.5 1139Z"
+            ],
+            [
+              "currentColor",
+              "M667.5 815L1102 0C1261.83 299.167 1593.8 921.8 1643 1019C1692.2 1116.2 1611.83 1116.17 1565.5 1104C1309.5 1042.67 776.34 932.243 717.5 904C667.5 880 667.5 845.5 667.5 815Z"
+            ]
+          ]
+        },
+        "logos": []
+      },
+      "messaging": {
+        "state": "connected",
+        "account": null,
+        "testAccount": false,
+        "logo": {
+          "box": "0 0 2207 2075",
+          "paths": [
+            [
+              "currentColor",
+              "M499.5 1139L0 2074.5L2206.5 2073.5C2142.5 1899.5 1979.5 1768 1906 1724C1599.67 1563.33 945.1 1219.9 777.5 1131.5C609.9 1043.1 522.333 1099.67 499.5 1139Z"
+            ],
+            [
+              "currentColor",
+              "M667.5 815L1102 0C1261.83 299.167 1593.8 921.8 1643 1019C1692.2 1116.2 1611.83 1116.17 1565.5 1104C1309.5 1042.67 776.34 932.243 717.5 904C667.5 880 667.5 845.5 667.5 815Z"
+            ]
+          ]
+        },
+        "logos": []
+      },
+      "ai-steps": {
+        "state": "connected",
+        "account": null,
+        "testAccount": false,
+        "logo": {
+          "box": "0 2 18 21",
+          "paths": [
+            [
+              "currentColor",
+              "M0 7.417v10.167l8.805 5.083V15.21a4.693 4.693 0 0 0-2.347-4.065L0 7.418Zm11.96.551a4.693 4.693 0 0 1 2.347 4.065v3.644l3.302 1.907v-7.457a4.693 4.693 0 0 0-2.347-4.065L8.805 2.333v3.813l3.156 1.822Z"
+            ],
+            [
+              "currentColor",
+              "M7.558 10.51a4.694 4.694 0 0 1 2.347 4.065v3.644l3.302 1.906v-7.457a4.694 4.694 0 0 0-2.347-4.064L4.402 4.875v3.813l3.156 1.822Z"
+            ],
+            [
+              "currentColor",
+              "M3.156 13.052a4.694 4.694 0 0 1 2.347 4.064v3.645l3.302 1.906V15.21a4.693 4.693 0 0 0-2.347-4.065L0 7.418v3.813l3.156 1.822Z"
+            ]
+          ]
+        },
+        "logos": []
+      }
+    },
+    "copy": null,
+    "fromFile": 0,
+    "sample": false
+  },
+  "words": {
+    "roles": { "recruiter": "Recruiter", "lead": "Team lead" },
+    "stages": ["Sourced", "Selected", "Contacted", "Replied", "Interviewed", "Submitted"]
+  },
+  "status": { "source": "prism", "label": "Prism", "live": true, "cap": null },
+  "network": {
+    "product": "LinkedIn",
+    "provider": "LinkedIn",
+    "connectionId": "demo-network",
+    "state": "connected",
+    "kind": "create",
+    "stoppedAt": null,
+    "stopReason": null,
+    "restsUntil": null,
+    "ready": true,
+    "sample": false
+  }
+}

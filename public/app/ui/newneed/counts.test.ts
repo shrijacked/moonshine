@@ -6,7 +6,7 @@ import { mock, test } from "node:test";
 const plain = { addEventListener() {}, body: { dataset: {} } };
 for (const [name, value] of Object.entries({ window: plain, document: plain, location: { search: "?nostore=1" } }))
   Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-const { N, countCrm, countPeople } = await import("./counts.ts");
+const { N, countCrm, countPeople, peopleSaid } = await import("./counts.ts");
 
 test("the CRM is counted in the app's copy of it, by the words of the search", async t => {
   const asked: [string, string][] = [];
@@ -39,4 +39,20 @@ test("years alone are not asked: the people search needs a list of words, and th
   const got = await countPeople({ years: { inc: [], range: { min: 2, max: 5 } } }, "");
   assert.equal(fetched.mock.callCount(), 0, "nothing is sent");
   assert.deepEqual(got, { n: null, why: "Add a title, a place or a skill to count" });
+});
+
+test("the count beside a search is said once somebody counted, one person as one", () => {
+  const was = { ...N };
+  assert.equal(N.people, null, "nobody counted yet");
+  assert.equal(peopleSaid(), "");
+  for (const [people, busy, said] of [
+    [0, false, "0 people"],
+    [1, false, "1 person"],
+    [12, false, "12 people"],
+    [12, true, ""]
+  ] as const) {
+    Object.assign(N, { people, busy });
+    assert.equal(peopleSaid(), said);
+  }
+  Object.assign(N, was);
 });

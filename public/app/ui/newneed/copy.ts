@@ -313,8 +313,16 @@ export function newClient(X: Needs) {
   find("clients", "");
 }
 export function pickPool() {
-  if (!S.typed && request(O01X)) putText("");
-  Object.assign(S, NONE, { pool: true, client: null, team: null, wby: null, tab: S.tab === "crm" ? "paste" : S.tab });
+  const asked = request(O01X);
+  if (!S.typed && asked) putText("");
+  /* a place leaves with the request it came from; one the text says, or the person typed, stays */
+  Object.assign(S, asked || S.carry ? NONE : {}, {
+    pool: true,
+    client: null,
+    team: null,
+    wby: null,
+    tab: S.tab === "crm" ? "paste" : S.tab
+  });
   takeOver();
   again();
 }

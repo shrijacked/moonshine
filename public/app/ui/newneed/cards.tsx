@@ -1,8 +1,9 @@
 /* The two sets of criteria as two cards: an empty circle until set, and amber "To check" while they are as the text was read. */
+import { useEffect } from "react";
 import "../say/index.ts";
 import { Button } from "../../_kit/react/button.tsx";
 import { Icon } from "../../_kit/react/kit.tsx";
-import { N } from "./counts.ts";
+import { peopleSaid, recount } from "./counts.ts";
 import type { Door } from "./doors.tsx";
 import { searchSet } from "./draft-search.ts";
 import { readAgain, searchIsOld, undoReadAgain } from "./read.ts";
@@ -40,6 +41,9 @@ function Again() {
 }
 
 export function Cards({ open }: { open: (door: Door) => void }) {
+  useEffect(() => {
+    if (!S.reading) recount();
+  });
   const musts = S.ac.filter(c => c.must).length,
     scored = S.ac.length - musts,
     search: Card = {
@@ -58,8 +62,10 @@ export function Cards({ open }: { open: (door: Door) => void }) {
                 ? valuesSaid(S.srch).slice(0, 4)
                 : []),
             ...(S.boolTxt ? ["Boolean"] : []),
-            ...(N.people != null && !N.busy && searchSet() ? [`${N.people} people`] : [])
-          ].join(" · ")
+            searchSet() ? peopleSaid() : ""
+          ]
+            .filter(Boolean)
+            .join(" · ")
     },
     assess: Card = {
       id: "assess",
