@@ -54,18 +54,19 @@ function nextOf(s: Sequence, run: PersonRun | undefined, live: boolean) {
   return i < s.steps.length ? i : null;
 }
 
-/* The day step i leaves: the day a person moved it to, else its wait after the step before; never a day gone by. */
+/* The day step i leaves: the day a person moved it to, else its wait after the step before, on the sequence's own clock as the job
+   reads it (sequences.ts dueSteps); never a day gone by on the team's. */
 function dayOfStep(s: Sequence, run: PersonRun | undefined, i: number, now: Date, hours: Hours) {
-  const zone = hours.time_zone,
+  const window = windowOf(s, hours),
+    zone = window.zone,
     today = dayIn(now, zone),
     moved = run?.at?.step === i ? run.at.day : null,
     before = run?.steps?.[i - 1]?.on;
   let day = moved ?? (before ? after(dayIn(new Date(before), zone), Math.trunc(Number(s.steps[i].d) || 0)) : today);
   if (!moved && run?.wait) day = [day, after(dayIn(new Date(run.wait), zone), 1)].sort()[1];
   if (day < today) day = today;
-  const window = windowOf(s, hours);
   if (day === today && runsOn(day, window).length && dayOver(now, window)) day = after(day, 1);
-  return firstDay(day, window);
+  return [firstDay(day, window), dayIn(now, hours.time_zone)].sort()[1];
 }
 
 type Waiting = { s: Sequence; person: string; i: number; day: string; run: PersonRun | undefined };

@@ -31,3 +31,22 @@ test("weekdays only and the sending hours changed after the start reach the camp
   await run("15:00");
   assert.deepEqual(sent.slice(1), [{ days: 5, end: "15:00" }]);
 });
+
+test("a sequence that keeps the team's hours on a clock of its own: the campaign is told that clock", async () => {
+  const db = campaignWorld({ rules: [true, true, true, false] }),
+    told: object[] = [];
+  const messaging = {
+    ...service(),
+    setCampaignSchedule: async (x: { campaignId: string; schedule: object }) => {
+      told.push(x.schedule);
+      return { id: x.campaignId, status: "active" };
+    }
+  };
+  const run = () => runCampaigns({ db, messaging, now: NOW, hours: HOURS });
+  await run();
+  db.doc("x.sequences").d.list[0].schedule = { timeZone: "America/New_York" };
+  await run();
+  assert.deepEqual(told, [
+    { timezone: "America/New_York", days: ["mon", "tue", "wed", "thu", "fri"], start: "09:00", end: "17:00" }
+  ]);
+});

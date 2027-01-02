@@ -305,6 +305,7 @@ test("a document not in the shape of x.sequences ({ v, d: { list, enrolled, runs
   for (const value of [
     { v: 1, d: [] },
     { v: 1, d: { list: {} } },
+    { v: 1, d: { list: [null] } },
     { v: 1, d: { list: [], runs: [] } },
     [],
     { list: [] }
