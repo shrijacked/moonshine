@@ -863,7 +863,7 @@ test("D5 the doubles routes log the route, a code and counts: no name, mail, add
     assert.ok(!text.includes(s), `a log line holds "${s}"`);
 });
 
-test("speed: each route, 20 calls, the slowest but one (a miss is reported with the load, never raised)", async () => {
+test("speed: each route, up to 20 calls, the slowest but one (a miss is reported with the load, never raised)", async () => {
   mode("real");
   process.stderr.write(
     `SPEED machine: ${os.cpus().length} cpus, load average ${os
@@ -874,7 +874,7 @@ test("speed: each route, 20 calls, the slowest but one (a miss is reported with 
   const run = async (label, limit, fn) => {
     await fn();
     const t = await timed(fn);
-    checkSpeed(assert, `${label} [best ${t.best.toFixed(1)}, worst ${t.worst.toFixed(1)}]`, t.p19, limit);
+    checkSpeed(assert, `${label} ${t.span}`, t.p19, limit);
   };
   const people = body => () => call(db, "POST", `${BASE}/people`, { body });
   await run("GET copy (status)", 60, () => call(db, "GET", BASE));

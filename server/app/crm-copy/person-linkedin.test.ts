@@ -481,12 +481,7 @@ test("L11 speed: page 400 of 50 sorted by name, 25,000 invented people and 5,000
     "the lines keep the page's order"
   );
   const t = await timed(() => post(`${BASE}/people`, body));
-  checkSpeed(
-    assert,
-    `POST people with file links: page 400 of 50, sorted by name [best ${t.best.toFixed(1)}, worst ${t.worst.toFixed(1)}]`,
-    t.p19,
-    120
-  );
+  checkSpeed(assert, `POST people with file links: page 400 of 50, sorted by name ${t.span}`, t.p19, 120);
 
   const spy: import("../db/database.ts").Database = {
     ...db,

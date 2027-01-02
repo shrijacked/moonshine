@@ -3,6 +3,7 @@
      FAIL J3#4 runs git push
        journey J3, step 4 (journeys/specs/J3.spec.ts:41)
        assertion: <the first line of the error: the message given to expect(), or the thrown text>
+         <the other lines of that message: a test that looks at many things names there what it found>
 
    A failure outside any named step prints "FAIL J3 (no named step)". At the end it prints the totals
    and writes JOURNEYS_RUN_DIR/results.json. The last line before the runner's own lines is
@@ -77,7 +78,11 @@ export default class JourneyReporter {
         console.log(`  journey ${journey} (${where})`);
       }
       console.log(`  assertion: ${message}`);
-      for (const l of clean(err?.message).split("\n")) {
+      const lines = clean(err?.message).split("\n");
+      const more = lines.slice(lines.findIndex(l => l.trim()) + 1);
+      const end = more.findIndex(l => !l.trim() || /^(expect\(|Call log)/.test(l));
+      for (const l of more.slice(0, end < 0 ? 12 : Math.min(end, 12))) console.log(`    ${l}`);
+      for (const l of lines) {
         if (/^\s*(Expected|Received)\b/.test(l)) console.log(`    ${l.trim()}`);
       }
       if (result.status === "timedOut") console.log("  the test ran out of time");

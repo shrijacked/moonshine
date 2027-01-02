@@ -2,6 +2,7 @@
 // (no AI call, no live service). Every sentence and every name below is invented.
 // S1 request and step input · S2 the step's folder and time limit · S3 the value-by-value check · S4 protected traits ·
 // S5 the answer and the fall-back · S6 no sentence in a log line or an error text.
+// The three tests that wait for the route's real 15 seconds are in ai-read-search-limit.test.ts.
 import test, { before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -184,20 +185,6 @@ test("S2 sample: false when the runner answered as the model, true when it answe
   assert.equal(s.status, 200, JSON.stringify(s.body));
   assert.equal(s.body.available, true);
   assert.equal(s.body.sample, true);
-});
-
-test("S2 the time limit is one constant of 15 seconds; a late task gives available false naming it", {
-  timeout: 30000
-}, async () => {
-  assert.equal(mod.TIMEOUT_MS, 15000);
-  fake.reply = () => ({ status: 200, body: envelope(OUT), delayMs: 16500 });
-  const t0 = Date.now();
-  const r = await call(routes, NAME, { sentence: SENT });
-  const ms = Date.now() - t0;
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.available, false);
-  assert.match(r.body.reason, /15 seconds/);
-  assert.ok(ms >= 14500 && ms < 16500, `answered after ${ms} ms`);
 });
 
 /* ---------------- S3: the answer is checked value by value ---------------- */
@@ -576,20 +563,6 @@ test("R-again (d) the second call fails: the first answer goes out with its drop
   assert.deepEqual(lost(unreadable), [{ field: "years", value: null, why: "criterion is empty" }]);
 });
 
-test("R-again (d2) the second call never answers: the first answer goes out inside the limit, calls 2, ms the total", {
-  timeout: 30000
-}, async () => {
-  sequence(ok(EMPTY_YEARS(), 1000), ok(OUT, 20000));
-  const t0 = Date.now();
-  const r = await call(routes, NAME, { sentence: SENT });
-  const ms = Date.now() - t0;
-  assert.equal(r.body.available, true, JSON.stringify(r.body));
-  assert.equal(r.body.calls, 2);
-  assert.deepEqual(lost(r), [{ field: "years", value: null, why: "criterion is empty" }]);
-  assert.ok(ms >= 14500 && ms < 15800, `answered after ${ms} ms`);
-  assert.ok(r.body.ms >= 14500 && r.body.ms < 15800, `ms ${r.body.ms}`);
-});
-
 test("R-again (e) both answers break: fewer lost criteria and ranges goes out; on a tie the first", async () => {
   const twoLost = () => {
     const o = EMPTY_YEARS();
@@ -619,17 +592,6 @@ test("R-again (e) both answers break: fewer lost criteria and ranges goes out; o
     tie.logs.some(l => /kept the first/.test(l)),
     tie.logs.join("\n")
   );
-});
-
-test("R-again (f) the first call took longer than the limit minus 4 seconds: no second call", {
-  timeout: 30000
-}, async () => {
-  sequence(ok(EMPTY_YEARS(), 11500), ok(OUT));
-  const r = await call(routes, NAME, { sentence: SENT });
-  assert.equal(fake.seen.length, 1);
-  assert.equal(r.body.calls, 1);
-  assert.deepEqual(lost(r), [{ field: "years", value: null, why: "criterion is empty" }]);
-  assert.equal(mod.SECOND_CALL_MIN_MS, 4000);
 });
 
 test("R-again (g) never more than two calls", async () => {

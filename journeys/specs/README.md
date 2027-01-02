@@ -34,6 +34,8 @@ pnpm exec playwright install chromium          the browser a journey run launche
 node journeys/run.ts journeys/lib/example     the worked example
 ```
 
-Every browser run goes through the shared queue of this Mac. The runner takes its place itself when `JOURNEYS_SLOT_SCRIPT` names the queue script (the script of the lead's tools, `with-slot.sh`); it then runs itself once more inside `bash $JOURNEYS_SLOT_SCRIPT` with `SLOTS=4`. A runner started without that variable says so on its first line and runs at once: do that only on a machine with no queue.
+`journeys/seconds.json` holds how long each journey takes; the public checks deal the journeys to machines by it. A new journey needs no line there, and a run prints the seconds of its own at its end. One machine runs one journey at a time: three at once took each of them more than twice as long, and the slow ones ran out of time.
+
+A run starts at once. On a machine several people share, `JOURNEYS_SLOT_SCRIPT` can name a script that hands out places, and the runner waits for one.
 
 Settings: `DATABASE_URL` or `JOURNEYS_ADMIN_URL` (a database on this machine; used only to create and drop the run's scratch database, named `JOURNEYS_DB_PREFIX` + a time stamp + the process number), `JOURNEYS_PORT`, `JOURNEYS_OUT` (the folder of the run folders: server log, results.json, sql-errors.json, traces), `JOURNEYS_KEEP=1`, `JOURNEYS_CHROMIUM`. The head of journeys/run.ts lists them all.

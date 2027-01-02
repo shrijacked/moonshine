@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createFakeCrm } from "./fake-crm.ts";
 import { makeScratch, loadEngine, captureConsole } from "./scratch-db.ts";
-import { copyCounts, engineOf, fullRun, OBJECTS } from "./_helpers.ts";
+import { bigEngineOf, copyCounts, fullRun, OBJECTS } from "./_helpers.ts";
 
 const { createSyncEngine } = await loadEngine("run.ts");
 const cap = captureConsole();
@@ -19,7 +19,7 @@ before(async () => {
   fake = createFakeCrm({
     seed: 11
   }); /* 24,464 candidates + 536 consultants = 25,000 people; 1,624 clients; 10,191 contacts; 995 needs; 1,614 positionings; 7,091 actions */
-  engine = engineOf(createSyncEngine, db, fake);
+  engine = bigEngineOf(createSyncEngine, db, fake);
 });
 after(async () => {
   cap.restore();

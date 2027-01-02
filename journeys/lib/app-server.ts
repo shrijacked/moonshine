@@ -89,6 +89,6 @@ export async function startApp({
       await stop();
       throw new Error(`app: no answer from ${url}/api/healthz after 45 s; see ${logFile}`);
     }
-    await new Promise(r => setTimeout(r, 250));
+    await new Promise(r => setTimeout(r, 50));
   }
 }

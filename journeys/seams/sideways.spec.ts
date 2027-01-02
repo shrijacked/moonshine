@@ -87,6 +87,15 @@ function wide() {
   return out;
 }
 
+/** Waits for what moves to stand still: a part that comes in from the side stands out of the page until then. */
+const still = () =>
+  Promise.all(
+    document
+      .getAnimations()
+      .filter(a => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity)
+      .map(a => a.finished.catch(() => null))
+  ).then(() => undefined);
+
 test("sideways: no screen is wider than its window", async ({ page, app, plant }) => {
   test.setTimeout(420_000);
   expect(typeof app.signIn, "sideways: needs the runner part L3 (app.signIn)").toBe("function");
@@ -165,6 +174,7 @@ test("sideways: no screen is wider than its window", async ({ page, app, plant }
         await page.goto(`/app/ui/index.html?view=${view}`);
         await expect(page.locator("#view .scr"), `sideways: ${view} draws`).toBeVisible();
         await page.waitForTimeout(350);
+        await page.evaluate(still);
         for (const line of await page.evaluate(wide)) found.push(`${size.width}x${size.height} ${view}: ${line}`);
       }
     }

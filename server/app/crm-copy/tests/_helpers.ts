@@ -2,7 +2,9 @@
 
 import { countsOf } from "../schema.ts";
 
-import type { Queryable } from "../schema.ts";
+import type { Execute } from "../call.ts";
+import type { createSyncEngine as CreateSyncEngine } from "../run.ts";
+import type { Database, Queryable } from "../schema.ts";
 
 export const OBJECTS = ["company", "contact", "opportunity", "candidate", "resource", "positioning", "action"];
 export const TABLE: Record<string, string> = {
@@ -111,6 +113,26 @@ export function engineOf(
     now: clock.now,
     sleep: clock.sleep
   });
+}
+
+/**
+ * The engine of a test on thousands of people, without two costs a real run does not have:
+ * - nobody waits for a slot of the pace. Its clock is a second later at each reading, so the next slot is always due; on the
+ *   virtualClock every caller wakes for every slot, half a million waits for 25,000 people. The waits are tested in pace.test.ts.
+ * - crm_person is counted (analyze) once its lists are written. A real run lasts hours and Postgres's autovacuum counts the table in
+ *   its first minutes; here the lists take seconds, and on a table not counted yet each chunk of full records sorts everybody left.
+ */
+export function bigEngineOf(createSyncEngine: typeof CreateSyncEngine, db: Database, fake: { execute: Execute }) {
+  let t = Date.parse("2026-12-06T09:00:00Z");
+  let counted = false;
+  const execute: Execute = async (action, input) => {
+    if (!counted && action.startsWith("get")) {
+      counted = true;
+      await db.query("analyze crm_person");
+    }
+    return fake.execute(action, input);
+  };
+  return engineOf(createSyncEngine, db, { execute }, {}, { now: () => (t += 1000), sleep: async () => {} });
 }
 
 export type Runner = Pick<ReturnType<typeof import("../run.ts").createSyncEngine>, "start" | "runLoop">;
