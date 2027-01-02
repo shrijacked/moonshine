@@ -1,34 +1,34 @@
 /* Test harness of the identity part.
-   - A scratch schema per test file in the test database, holding copies of the real tables
-     member, membership and team (LIKE ... INCLUDING ALL: same columns, checks and unique keys).
-     The router's database runs with search_path set to that schema, so the real query runs
-     unchanged and no row of the public tables is read or written. Dropped at the end.
+   - A scratch database per test file with the app's own migrations, and in it a schema holding copies of the real
+     tables member, membership and team (LIKE ... INCLUDING ALL: same columns, checks and unique keys, but no foreign
+     key, so a test plants only the rows it is about). The router's database runs with search_path set to that schema,
+     so the real query runs unchanged. Dropped at the end.
    - The real router (server/app/router.ts) behind a real HTTP server on a free port. */
 
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { testScratchDb } from "../../../../journeys/lib/scratch-db.ts";
 import { createDatabase } from "../../db/index.ts";
+import { up } from "../../migrations/runner.ts";
 import { createAppRouter } from "../../router.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROUTES_IDENTITY = path.resolve(HERE, "..", "..", "routes", "identity");
 export const FIXTURES = path.join(HERE, "fixtures");
 
-const URL_BASE = process.env.DATABASE_URL;
 const TABLES = ["member", "membership", "team"];
 
 export async function scratchDatabase(tag: string) {
-  if (!URL_BASE)
-    throw new Error("DATABASE_URL is not set: identity tests need postgres://app@127.0.0.1:54329/app_test");
+  const scratch = await testScratchDb({ prefix: `ms_scratch_identity_${tag}_` });
+  await up({ connectionString: scratch.url, allowRemote: false });
   const schema = `zz_identity_${tag}`;
-  const admin = createDatabase({ connectionString: URL_BASE });
-  await admin.query(`drop schema if exists ${schema} cascade`);
+  const admin = createDatabase({ connectionString: scratch.url });
   await admin.query(`create schema ${schema}`);
   for (const t of TABLES) await admin.query(`create table ${schema}.${t} (like public.${t} including all)`);
-  const sep = URL_BASE.includes("?") ? "&" : "?";
+  const sep = scratch.url.includes("?") ? "&" : "?";
   const db = createDatabase({
-    connectionString: `${URL_BASE}${sep}options=${encodeURIComponent(`-c search_path=${schema}`)}`
+    connectionString: `${scratch.url}${sep}options=${encodeURIComponent(`-c search_path=${schema}`)}`
   });
   return {
     db,
@@ -53,8 +53,8 @@ export async function scratchDatabase(tag: string) {
     },
     async drop() {
       await db.close();
-      await admin.query(`drop schema if exists ${schema} cascade`);
       await admin.close();
+      await scratch.drop();
     }
   };
 }

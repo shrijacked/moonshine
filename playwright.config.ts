@@ -28,7 +28,9 @@ export default defineConfig({
     baseURL: process.env.JOURNEYS_BASE_URL,
     headless: true,
     screenshot: "only-on-failure",
-    trace: "retain-on-failure",
+    // recorded for every test and thrown away when it passes, a good part of a run's work; the public checks keep no file of a
+    // run, so there it is work for nobody (a failed step prints what the browser did, journeys/lib/journey.ts)
+    trace: process.env.CI ? "off" : "retain-on-failure",
     launchOptions: executablePath ? { executablePath } : {}
   }
 });

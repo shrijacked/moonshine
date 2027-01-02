@@ -12,6 +12,8 @@
                                                         #7; did not run #8, #9") and "steps that hold N of M", also
                                                         written to survey.json in the run's folder; exit 0 unless the
                                                         runner itself breaks (exit 2)
+     node journeys/run.ts --passing --part 2/8          the second of eight parts that take about as long, for eight
+                                                        machines (journeys/seconds.json says how long a journey takes)
      (pnpm run journeys <the same arguments>)
 
    journeys/passing.json lists the journeys that pass whole. A run of other journeys prints, at its end, each journey
@@ -68,6 +70,7 @@ import { createScratchDb, listScratch, dropScratch, atStop, stopOnCrash, reapOrp
 import { startApp } from "./lib/app-server.ts";
 import { safePort } from "./lib/parts.ts";
 import { serviceStandIn } from "./lib/stand-ins.ts";
+import { dealParts, partArg, readSeconds } from "../scripts/lib/parts.ts";
 import { readJourneySource } from "../scripts/journey-steps.ts";
 import { startControl } from "./lib/control.ts";
 import { slowLine } from "./lib/slow.ts";
@@ -206,7 +209,7 @@ function runChild(cmd, args, { env, cwd, logFile }) {
 /** One journey file on its own scratch database and its own app start (and its own messaging stand-in when asked):
     { code, results }. Everything it started is stopped and its database dropped before it answers. */
 async function runOneJourney({ file, copy, port, prefix, runDir, withStandIn, survey }) {
-  const name = path.basename(file).replace(/\.spec\.ts$/, "");
+  const name = nameOf(file);
   const dir = path.join(runDir, name);
   mkdirSync(dir, { recursive: true });
   const serverLog = path.join(dir, "server.log");
@@ -293,13 +296,19 @@ async function runOneJourney({ file, copy, port, prefix, runDir, withStandIn, su
   return { code, results };
 }
 
-/** `--part 2/3`: every third file from the second on, so the parts together run each file once. */
+/** What the runner calls a spec file: J7.spec.ts -> "J7". */
+const nameOf = (file: string) => path.basename(file).replace(/\.spec\.ts$/, "");
+
+/** `--part 2/8`: the files of that part. The parts together run each file once and take about as long as each other, by
+    journeys/seconds.json; a file nobody timed counts as an average one. */
 export function partOf(files: string[], args: string[]) {
-  const at = args.indexOf("--part");
-  if (at < 0) return files;
-  const [, n, of] = /^(\d+)\/(\d+)$/.exec(args[at + 1] ?? "") ?? [];
-  if (!n || +n < 1 || +n > +of) throw new Error("--part takes <n>/<of>, for example 1/3");
-  return files.filter((_, i) => i % +of === +n - 1);
+  const part = partArg(args);
+  if (!part) return files;
+  const seconds = readSeconds(path.join(REPO, "journeys", "seconds.json"));
+  const known = Object.values(seconds);
+  const average = known.reduce((a, b) => a + b, 0) / known.length;
+  const timed = files.map(name => [{ name, seconds: seconds[nameOf(name)] ?? average }]);
+  return dealParts(timed, part.of)[part.n - 1];
 }
 
 async function main() {
@@ -419,12 +428,16 @@ async function main() {
     const port = process.env.JOURNEYS_PORT ? Number(process.env.JOURNEYS_PORT) : await safePort();
     code = 0;
     // Each journey alone: its own scratch database and its own app start, so no journey meets another's records.
+    const seconds: { [name: string]: number } = {};
     for (const file of files) {
+      const began = Date.now();
       const c = await runOneJourney({ file, copy, port, prefix, runDir, withStandIn, survey: surveyFile });
+      seconds[nameOf(file)] = Math.round((Date.now() - began) / 1000);
       code = Math.max(code, c.code);
       for (const k of Object.keys(merged.counts)) merged.counts[k] += c.results?.counts?.[k] ?? 0;
       merged.tests.push(...(c.results?.tests ?? []));
     }
+    say(`journeys: seconds each took (for journeys/seconds.json): ${JSON.stringify(seconds)}`);
   } catch (e) {
     say(`journeys: runner problem: ${e.message}`);
     code = 2;

@@ -245,7 +245,7 @@
     "connectors/ai-steps/nexus/setup.ts": 1,
     "connectors/email/smtp/stand-in.ts": 1,
     "connectors/people-search/nexus-similar/index.ts": 1,
-    "journeys/lib/github.ts": 12,
+    "journeys/lib/github.ts": 4,
     "journeys/lib/sql-errors.ts": 1,
     "journeys/seed-drives/drive-job-width.mjs": 1,
     "journeys/seed-drives/needs-pointer-property.test.ts": 3,

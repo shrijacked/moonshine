@@ -3,7 +3,7 @@
      - a bare repository on this machine (the "public repository"), whose main is one commit holding the files of the
        repository's HEAD (git archive), made by an invented committer;
      - a post-receive hook that prints, on a push of a branch, the address that opens a pull request;
-     - a small page server on 127.0.0.1 (a free port outside the browsers' blocked list):
+     - a small page server on 127.0.0.1 (a free port):
          GET  /pull/new/<branch>    the form: Title, Description, "Create pull request"
          POST /pull                 records the pull request, starts its checks, then shows it
          GET  /pull/<n>             its title, a summary of its checks, a "Merge" button; tabs "Checks", "Files changed"
@@ -11,18 +11,26 @@
          GET  /pull/<n>/files       the diff of the branch against main
          POST /pull/<n>/merge       a squash merge into main; the page then says "Merged"
        A page of a pull request whose checks are not all ended reloads itself every 2 seconds.
-   The checks: the jobs of the branch's .github/workflows/*.yml, one per job, a matrix job once per value (read from
-   the output of the job it needs). Each check runs the job's "run" commands, here, in a clone of the branch (its outputs and temporary
-   files beside it) with node_modules linked to this repository's, in an environment without DATABASE_URL and
-   without any name ending in KEY, TOKEN or SECRET. Commands that would reach outside this machine are answered by
-   the stand-in instead:
+   The checks: the jobs of the branch's .github/workflows/*.yml that a pull request starts, one per job, a matrix job once
+   per value (a list in the file, or the output of a job it needs). A job waits for the jobs it needs; when one of them did
+   not pass it fails without running, unless it says if: always(). Each check runs the job's "run" commands, here, in a
+   clone of the branch (its outputs and temporary files beside it) with node_modules linked to this repository's, in the
+   workflow's, the job's and the step's own environment, without DATABASE_URL and without any name ending in KEY, TOKEN or
+   SECRET. What a workflow may hold that a check here does not do:
+     uses: steps                      not read, a local composite action neither: keep a real check in a run step;
+     if: of a step                    not read: the first command that fails ends the check;
+     a matrix of two lists, include   refused, as is an expression other than matrix.<key>, needs.<job>.result,
+                                      join(needs.*.result, ' ') and contains(needs.*.result, 'failure').
+   Commands that would reach outside this machine are answered by the stand-in instead, each where it stands: what is
+   beside it in the same run block still runs:
      corepack enable, pnpm install,
      pnpm exec playwright install   skipped: the packages and the browser are already on this machine;
      pnpm run journeys                 the journey runner's own tests (node --test journeys/lib/*.test.ts): the
                                       browser run of the journeys is the run that opened this pull request;
      pnpm run test:all                skipped: the same, for every test file (the stand-in's checks must end in two minutes);
      check-types, check-lint          skipped: the same, for the whole-repository type check and lint;
-     the gitleaks steps               a local scan of the lines the branch adds, with key-shaped patterns and the
+     a run block with curl            skipped whole;
+     a run block with gitleaks        a local scan of the lines the branch adds, with key-shaped patterns and the
                                       allow-list of the branch's .gitleaks.toml (paths and regexes).
    Answers { remoteUrl, url, pullRequest(branch), publicFile(path), stop() }:
      pullRequest(branch) -> { branch, base: "main", files: [...], checks: [{ name, state }], state, number }
@@ -45,6 +53,8 @@ import {
   writeFileSync
 } from "node:fs";
 import path from "node:path";
+import YAML from "yaml";
+import { z } from "zod";
 import { listenLocal } from "./stand-ins.ts";
 import { REPO } from "./repo-copy.ts";
 
@@ -52,6 +62,23 @@ const WHO = ["-c", "user.name=Invented Stand-in", "-c", "user.email=stand-in@exa
 const ESCAPED: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = s => String(s).replace(/[&<>"']/g, c => ESCAPED[c]);
 const PARALLEL = 4;
+
+/** Answers a function that runs what it is given, never more than `n` at the same time, in the order asked. */
+function atMost(n: number) {
+  const waiting: (() => void)[] = [];
+  let free = n;
+  return async <T>(work: () => Promise<T>): Promise<T> => {
+    if (free > 0) free -= 1;
+    else await new Promise<void>(resolve => waiting.push(resolve));
+    try {
+      return await work();
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else free += 1;
+    }
+  };
+}
 
 function git(gitDir, args, input?) {
   const r = spawnSync("git", [...WHO, `--git-dir=${gitDir}`, ...args], { encoding: "utf8", input, maxBuffer: 1 << 28 });
@@ -68,17 +95,36 @@ ${reload ? '<meta http-equiv="refresh" content="2">' : ""}</head><body>
 <p>Local stand-in of the public repository's host (journey runner part L6): nothing here reaches GitHub.</p>
 ${body}</body></html>`;
 
-/** The jobs of a workflow text: [{ id, name, needs, matrix: { key, job, output } | null, runs: [{ command, env }] }]
-    (env: the step's own env, its values as written). */
+/* A workflow file, as far as the stand-in reads it. */
+const Text = z.union([z.string(), z.number(), z.boolean()]).transform(String);
+const Env = z.record(z.string(), Text).default({});
+const Names = z.union([z.string().transform(n => [n]), z.array(z.string())]);
+const Workflow = z.object({
+  on: z.union([Names, z.record(z.string(), z.unknown()).transform(o => Object.keys(o))]),
+  env: Env,
+  jobs: z.record(
+    z.string(),
+    z.object({
+      name: z.string().optional(),
+      needs: Names.default([]),
+      if: Text.default(""),
+      env: Env,
+      strategy: z.object({ matrix: z.record(z.string(), z.union([z.array(Text), z.string()])).default({}) }).optional(),
+      steps: z.array(z.object({ run: z.string().optional(), env: Env })).default([])
+    })
+  )
+});
 export type Run = { command: string; env: { [name: string]: string } };
 export type Job = {
   id: string;
   name: string;
-  needs: string | null;
-  matrix: { key: string; job: string; output: string } | null;
+  needs: string[];
+  always: boolean;
+  /** the values of its one list, or the output of another job that holds them */
+  matrix: { key: string; values: string[] | { job: string; output: string } } | null;
   runs: Run[];
 };
-export type Check = { name: string; state: string; output?: string; taken?: boolean };
+export type Check = { name: string; state: string; output?: string };
 export type PullRequest = {
   number: number;
   branch: string;
@@ -88,72 +134,67 @@ export type PullRequest = {
   checks: Check[];
   done?: Promise<void>;
 };
+/** The jobs of a workflow text that a pull request starts. */
 export function workflowJobs(text: string): Job[] {
-  const lines = text.split("\n");
-  const start = lines.findIndex(l => /^jobs:\s*$/.test(l));
-  if (start < 0) return [];
-  const jobs: Job[] = [];
-  let job: Job | null = null;
-  let stepEnv: { [name: string]: string } = {};
-  let inEnv = 0;
-  for (let i = start + 1; i < lines.length; i += 1) {
-    const l = lines[i];
-    if (/^\S/.test(l)) break;
-    let m;
-    if ((m = /^ {2}([\w-]+):\s*$/.exec(l))) {
-      job = { id: m[1], name: m[1], needs: null, matrix: null, runs: [] };
-      jobs.push(job);
-      continue;
-    }
-    if (!job) continue;
-    if (/^ {6}- /.test(l)) {
-      stepEnv = {};
-      inEnv = 0;
-    }
-    if (inEnv && l.search(/\S/) > inEnv && (m = /^\s+([A-Z_][A-Z0-9_]*):\s*(.*)$/.exec(l))) {
-      stepEnv[m[1]] = m[2].trim();
-      continue;
-    }
-    inEnv = 0;
-    if ((m = /^( {8,})env:\s*$/.exec(l))) {
-      inEnv = m[1].length;
-      continue;
-    }
-    if ((m = /^ {4}name:\s*(.+)$/.exec(l))) job.name = m[1].trim().replace(/^["']|["']$/g, "");
-    else if ((m = /^ {4}needs:\s*([\w-]+)\s*$/.exec(l))) job.needs = m[1];
-    else if ((m = /^ {8}([\w-]+):\s*\$\{\{\s*fromJSON\(needs\.([\w-]+)\.outputs\.([\w-]+)\)\s*\}\}/.exec(l)))
-      job.matrix = { key: m[1], job: m[2], output: m[3] };
-    else if ((m = /^(\s+)(?:- )?run:\s*(.*)$/.exec(l))) {
-      if (m[2].trim() === "|") {
-        const block: string[] = [];
-        const indent = m[1].length + (l.includes("- run:") ? 2 : 0);
-        while (i + 1 < lines.length && (lines[i + 1].trim() === "" || lines[i + 1].search(/\S/) > indent))
-          block.push(lines[(i += 1)].trim());
-        job.runs.push({ command: block.filter(Boolean).join("\n"), env: stepEnv });
-      } else {
-        job.runs.push({ command: m[2].trim().replace(/^'(.*)'$/, "$1"), env: stepEnv });
-      }
-    }
-  }
-  return jobs;
+  const workflow = Workflow.parse(YAML.parse(text));
+  if (!workflow.on.includes("pull_request")) return [];
+  return Object.entries(workflow.jobs).map(([id, job]) => {
+    const lists = Object.entries(job.strategy?.matrix ?? {});
+    if (lists.length > 1) throw new Error(`github stand-in: job ${id}: only a matrix of one list is read`);
+    const matrix = lists.map(([key, values]) => {
+      if (typeof values !== "string") return { key, values };
+      const [, from, output] = /^\$\{\{\s*fromJSON\(needs\.([\w-]+)\.outputs\.([\w-]+)\)\s*\}\}$/.exec(values) ?? [];
+      if (!from) throw new Error(`github stand-in: job ${id}: the matrix ${values} is not read`);
+      return { key, values: { job: from, output } };
+    });
+    return {
+      id,
+      name: job.name ?? id,
+      needs: job.needs,
+      always: /always\(\)/.test(job.if),
+      matrix: matrix[0] ?? null,
+      runs: job.steps.flatMap(s =>
+        s.run === undefined ? [] : [{ command: s.run.trim(), env: { ...workflow.env, ...job.env, ...s.env } }]
+      )
+    };
+  });
 }
 
-/** What the stand-in does for one command of a job: { skip } or { command }. */
-export function standInCommand(command) {
-  if (/^corepack enable\b/.test(command)) return { skip: "pnpm is already on this machine" };
-  if (/^pnpm install\b/.test(command)) return { skip: "the packages are linked from this machine" };
-  if (/^pnpm exec playwright install\b/.test(command)) return { skip: "the browser is on this machine" };
-  if (/^pnpm run journeys\b/.test(command)) return { command: "node --test journeys/lib/*.test.ts" };
-  if (/^pnpm run test:all\b/.test(command))
-    return { skip: "every test file runs in the server tests job of the run that opened this pull request" };
-  if (/^pnpm run lint:dead\b/.test(command))
-    return { skip: "the unused-code check runs in the code rules job of the run that opened this pull request" };
-  if (/^node scripts\/check-(types|lint)\.ts\b/.test(command))
-    return {
-      skip: "the type check and the lint of every file run in the code rules job of the run that opened this pull request"
-    };
-  if (/\bcurl\b/.test(command)) return { skip: "no web request from the stand-in" };
-  if (/\bgitleaks\b/.test(command)) return { local: "secret-scan" };
+/** The text with its GitHub expressions answered. An expression the stand-in does not know fails the check by name: a
+    command run with a hole in it could pass without checking anything. */
+export function filled(text: string, matrix: Record<string, string>, needs: Record<string, string>) {
+  const results = Object.values(needs);
+  return text.replace(/\$\{\{\s*(.*?)\s*\}\}/g, (whole, asked) => {
+    const arg = (shape: RegExp) => shape.exec(asked)?.[1];
+    const value = matrix[arg(/^matrix\.([\w-]+)$/) ?? ""] ?? needs[arg(/^needs\.([\w-]+)\.result$/) ?? ""];
+    if (value !== undefined) return value;
+    const between = arg(/^join\(needs\.\*\.result, *'([^']*)'\)$/);
+    if (between !== undefined) return results.join(between);
+    const one = arg(/^contains\(needs\.\*\.result, *'(\w+)'\)$/);
+    if (one !== undefined) return String(results.includes(one));
+    throw new Error(`the stand-in does not know the expression ${whole}`);
+  });
+}
+
+// what stands in the place of a command, up to its end (a new line, &&, ||, ; or |); ":" does nothing and passes
+const STANDS_IN: [RegExp, string][] = [
+  [/corepack enable/, ":"], // pnpm is already on this machine
+  [/pnpm install/, ":"], // the packages are linked from this machine
+  [/pnpm exec playwright install/, ":"], // the browser is on this machine
+  [/pnpm run journeys/, "node --test journeys/lib/*.test.ts"],
+  // these run in jobs of their own in the run that opened this pull request
+  [/pnpm run test:all/, ":"],
+  [/pnpm run lint:dead/, ":"],
+  [/node scripts\/check-(?:types|lint)\.ts/, ":"]
+];
+
+/** What the stand-in runs for one run block of a job: its command, or "secret-scan" (secretScan below). */
+export function standInCommand(block: string): { command: string } | { local: "secret-scan" } {
+  if (/\bcurl\b/.test(block)) return { command: ":" }; // no web request from the stand-in
+  if (/\bgitleaks\b/.test(block)) return { local: "secret-scan" };
+  let command = block.replace(/\\\n\s*/g, " "); // a command over two lines is one command
+  for (const [asked, instead] of STANDS_IN)
+    command = command.replace(new RegExp(`(^|[\\n;&|(])([ \\t]*)${asked.source}\\b[^\\n;&|)]*`, "g"), `$1$2${instead}`);
   return { command };
 }
 
@@ -234,7 +275,7 @@ export async function githubCopy({ dir, repo = REPO }) {
   const prs: PullRequest[] = [];
   const children = new Set<ChildProcess>();
   let stopped = false;
-  const workflowsOf = ref => {
+  const jobsOf = (ref: string): Job[] => {
     const out = spawnSync("git", [`--git-dir=${bare}`, "ls-tree", "--name-only", `${ref}:.github/workflows`], {
       encoding: "utf8"
     });
@@ -242,13 +283,10 @@ export async function githubCopy({ dir, repo = REPO }) {
     return out.stdout
       .split("\n")
       .filter(f => /\.ya?ml$/.test(f))
-      .map(f => ({ file: f, jobs: workflowJobs(git(bare, ["show", `${ref}:.github/workflows/${f}`])) }));
+      .flatMap(f => workflowJobs(git(bare, ["show", `${ref}:.github/workflows/${f}`])));
   };
   // the checks a branch would run before its matrices are known: one per job
-  const plannedChecks = ref =>
-    workflowsOf(ref).flatMap(w =>
-      (w.jobs.length ? w.jobs : [{ name: w.file }]).map(j => ({ name: j.name, state: "not started" }))
-    );
+  const plannedChecks = (ref: string) => jobsOf(ref).map(j => ({ name: j.name, state: "not started" }));
   const filesOf = branch =>
     git(bare, ["diff", "--name-only", "main", `refs/heads/${branch}`])
       .split("\n")
@@ -290,37 +328,39 @@ export async function githubCopy({ dir, repo = REPO }) {
     // a branch may carry its own node_modules link (a copy committed with git add -A)
     if (existsSync(modules) && !existsSync(path.join(base, "node_modules")))
       symlinkSync(realpathSync(modules), path.join(base, "node_modules"), "dir");
-    const env = Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([k]) => !/(KEY|TOKEN|SECRET)$/i.test(k) && k !== "DATABASE_URL" && !k.startsWith("JOURNEYS_")
-      )
-    );
-    const jobs = workflowsOf(ref).flatMap(w => w.jobs);
-    const outputs = {};
-    const runJob = async (job, check, matrix: Record<string, string> = {}) => {
+    const allowed = (names: NodeJS.ProcessEnv) =>
+      Object.fromEntries(
+        Object.entries(names).filter(
+          ([k]) => !/(KEY|TOKEN|SECRET)$/i.test(k) && k !== "DATABASE_URL" && !k.startsWith("JOURNEYS_")
+        )
+      );
+    const jobs = jobsOf(ref);
+    const outputs: Record<string, Record<string, string>> = {};
+    const place = atMost(PARALLEL);
+    /* one check: a job with one value of its matrix */
+    const runCheck = async (job: Job, check: Check, matrix: Record<string, string>, needs: Record<string, string>) => {
       check.state = "running";
       const outFile = path.join(tmp, `.output-${job.id}-${Math.random().toString(36).slice(2)}`);
       writeFileSync(outFile, "");
-      const jobEnv = { ...env, GITHUB_OUTPUT: outFile, RUNNER_TEMP: tmp, CI: "true" };
+      const jobEnv = { ...allowed(process.env), GITHUB_OUTPUT: outFile, RUNNER_TEMP: tmp, CI: "true" };
       let log = "";
+      const fail = () => {
+        check.state = "failed";
+        check.output = log.split("\n").filter(Boolean).slice(-12).join("\n");
+      };
       for (const run of job.runs) {
         const what = standInCommand(run.command);
-        if (what.skip) continue;
-        const stepEnv = Object.fromEntries(
-          Object.entries<string>(run.env).map(([k, v]) => [
-            k,
-            v.replace(/\$\{\{\s*matrix\.([\w-]+)\s*\}\}/g, (_, key) => matrix[key] ?? "")
-          ])
-        );
-        const r =
-          what.local === "secret-scan"
-            ? secretScan(bare, pr.branch, base)
-            : await sh(what.command, base, { ...jobEnv, ...stepEnv });
-        log += r.out;
-        if (r.code !== 0) {
-          check.state = "failed";
-          check.output = log.split("\n").filter(Boolean).slice(-12).join("\n");
-          return;
+        try {
+          const own = Object.entries(allowed(run.env)).map(([k, v]) => [k, filled(v ?? "", matrix, needs)]);
+          const r =
+            "local" in what
+              ? secretScan(bare, pr.branch, base)
+              : await sh(filled(what.command, matrix, needs), base, { ...jobEnv, ...Object.fromEntries(own) });
+          log += r.out;
+          if (r.code !== 0) return fail();
+        } catch (e) {
+          log += `${e.message}\n`;
+          return fail();
         }
       }
       outputs[job.id] = Object.fromEntries(
@@ -331,44 +371,46 @@ export async function githubCopy({ dir, repo = REPO }) {
       );
       check.state = "passed";
     };
-    // first the jobs that others' matrices read, then the rest, PARALLEL at a time
-    const listed = new Set(jobs.flatMap(j => (j.matrix ? [j.matrix.job] : [])));
-    const first = jobs.filter(j => listed.has(j.id));
-    pr.checks = first.map(j => ({ name: j.name, state: "queued" }));
-    const later = jobs.filter(j => !listed.has(j.id));
-    for (const j of later) if (!j.matrix) pr.checks.push({ name: j.name, state: "queued" });
-    await Promise.all(first.map((j, k) => runJob(j, pr.checks[k])));
-    const tasks: Array<[Job, Check, { [name: string]: string }?]> = [];
-    for (const j of later) {
-      if (!j.matrix) {
-        const c = pr.checks.find(k => k.name === j.name && k.state === "queued" && !k.taken);
-        if (!c) throw new Error(`the check of ${j.name} is not queued`);
-        tasks.push([j, c]);
-        c.taken = true;
-        continue;
-      }
-      let values = [];
-      try {
-        values = JSON.parse(outputs[j.matrix.job]?.[j.matrix.output] ?? "[]");
-      } catch {
-        values = [];
-      }
-      for (const v of values) {
-        const check = { name: j.name.replace(/\$\{\{\s*matrix\.[\w-]+\s*\}\}/g, v), state: "queued", taken: true };
+    /* the checks of each job, in the order of the file; a matrix read from another job's output gives its checks later */
+    const checksOf = (job: Job, values: string[]) =>
+      values.map(value => {
+        const matrix = job.matrix ? { [job.matrix.key]: value } : {};
+        const check: Check = { name: filled(job.name, matrix, {}), state: "queued" };
         pr.checks.push(check);
-        tasks.push([j, check, { [j.matrix.key]: v }]);
-      }
-    }
-    let next = 0;
-    await Promise.all(
-      Array.from({ length: PARALLEL }, async () => {
-        while (next < tasks.length) {
-          const [j, c, e] = tasks[next++];
-          await runJob(j, c, e);
-        }
+        return { check, matrix };
+      });
+    const known = new Map(
+      jobs.flatMap(j => {
+        const values = j.matrix ? j.matrix.values : [""];
+        return Array.isArray(values) ? [[j.id, checksOf(j, values)] as const] : [];
       })
     );
-    for (const c of pr.checks) delete c.taken;
+    /* each job once, after the jobs it needs; answers "success" or "failure", as GitHub names a job's result */
+    const results = new Map<string, Promise<string>>();
+    const resultOf = (id: string) => {
+      const job = jobs.find(j => j.id === id);
+      if (!job) throw new Error(`no job ${id} in the workflow`);
+      const result = results.get(id) ?? runJob(job);
+      results.set(id, result);
+      return result;
+    };
+    const runJob = async (job: Job): Promise<string> => {
+      const needs = Object.fromEntries(await Promise.all(job.needs.map(async n => [n, await resultOf(n)] as const)));
+      const ready = job.always || Object.values(needs).every(r => r === "success");
+      const from = job.matrix?.values;
+      const checks =
+        known.get(job.id) ??
+        checksOf(job, from && !Array.isArray(from) ? JSON.parse(outputs[from.job]?.[from.output] ?? "[]") : []);
+      await Promise.all(
+        checks.map(({ check, matrix }) =>
+          ready
+            ? place(() => runCheck(job, check, matrix, needs))
+            : Object.assign(check, { state: "failed", output: "not run: a job it needs did not pass" })
+        )
+      );
+      return checks.every(c => c.check.state === "passed") ? "success" : "failure";
+    };
+    await Promise.all(jobs.map(j => resultOf(j.id)));
     rmSync(tmp, { recursive: true, force: true });
   }
 

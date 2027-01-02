@@ -335,7 +335,7 @@ test("R2 speed on the world of 25,000 people: one request with its text, under 6
   const run = async (label, limit, fn) => {
     await fn();
     const t = await timed(fn);
-    checkSpeed(assert, `${label} [best ${t.best.toFixed(1)}, worst ${t.worst.toFixed(1)}]`, t.p19, limit);
+    checkSpeed(assert, `${label} ${t.span}`, t.p19, limit);
   };
   await run("GET request (one, with its text)", 60, () => one(db, id));
   await run("GET request (one of the big client)", 60, () => one(db, big));

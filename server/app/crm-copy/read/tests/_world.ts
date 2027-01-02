@@ -1,14 +1,15 @@
 /* The world of the read tests: ONE scratch database holding the copy of a fake CRM of 25,000 invented people (the engine's own full run),
    plus a few planted lines. Every test file of a `node --test` run shares it (they are separate processes): the first one makes and fills
-   it while the others wait on an advisory lock; the last one to leave drops it. Its name is app_crm_scratch_<pid of the test runner>,
-   so it is a scratch database by the same rule as the engine's tests. Tests only READ it: every plant is made here, once.
+   it while the others wait on an advisory lock; the last one to leave drops it (on GitHub nobody does, see KEPT). Its name is
+   app_crm_scratch_<pid of the test runner>, so it is a scratch database by the same rule as the engine's tests. Tests only READ it:
+   every plant is made here, once.
    The file name starts with "_": not a test file. */
 
 import pg from "pg";
 import os from "node:os";
 import { createDatabase } from "../../../db/index.ts";
 import { createFakeCrm } from "../../tests/fake-crm.ts";
-import { engineOf, fullRun } from "../../tests/_helpers.ts";
+import { bigEngineOf, fullRun } from "../../tests/_helpers.ts";
 import { ensureCrmCopy } from "../../schema.ts";
 import { rebuildPeopleReads } from "../people-reads.ts";
 import { createSyncEngine } from "../../run.ts";
@@ -17,6 +18,9 @@ import { TEST_HOST } from "../../../db/test-server.ts";
 const HOST = TEST_HOST;
 const LOCK = 726650077;
 export const WORLD_SEED = 11;
+/* On GitHub the world outlives its last user: the files of one run may leave a gap between them, and a world dropped in the gap is
+   built again. The machine is thrown away with the run. */
+const KEPT = process.env.GITHUB_ACTIONS === "true";
 /** The planted lines the tests look for (every value invented). */
 export const WORLD = Object.freeze({
   removedPeople: ["candidate:11", "candidate:12", "resource:7"],
@@ -151,7 +155,8 @@ async function plant(db: import("../../schema.ts").Queryable) {
     values ('zz-failed', 'manual', 'test', now() + interval '1 second', now() + interval '2 seconds', 'failed', '{}', now())`);
   await db.query(`insert into crm_sync_run (id, kind, started_by, started_at, state, progress, heartbeat_at)
     values ('zz-running', 'manual', 'test', now() + interval '3 seconds', 'running', '{"candidate":{"total":5,"read":2}}', now() + interval '4 seconds')`);
-  await db.query("analyze");
+  /* what autovacuum does to a real copy within minutes: without it the list of clients costs Postgres ten times as much */
+  await db.query("vacuum analyze");
 }
 
 async function build(name: string) {
@@ -165,7 +170,7 @@ async function build(name: string) {
   const db = createDatabase({ connectionString: `postgres://${HOST}/${name}`, applicationName: "crm-copy-read-test" });
   await ensureCrmCopy(db);
   const fake = createFakeCrm({ seed: WORLD_SEED });
-  const end = await fullRun(engineOf(createSyncEngine, db, fake), "first");
+  const end = await fullRun(bigEngineOf(createSyncEngine, db, fake), "first");
   if (end.state !== "done") throw new Error(`the world's full run ended ${end.state}`);
   await db.query("create table zz_world_users (pid integer primary key)");
   await db.query("create table zz_world_ready (at timestamptz not null default now())");
@@ -217,7 +222,7 @@ export async function enterWorld() {
           await db.query("delete from zz_world_users where pid = $1", [process.pid]);
           const left = await livingUsers(db);
           await db.close();
-          if (left.length === 0) await a.query(`drop database if exists ${name} with (force)`);
+          if (left.length === 0 && !KEPT) await a.query(`drop database if exists ${name} with (force)`);
           await a.query("select pg_advisory_unlock($1)", [LOCK]);
         } finally {
           await a.end();

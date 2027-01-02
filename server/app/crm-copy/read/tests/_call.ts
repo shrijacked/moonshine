@@ -107,16 +107,19 @@ export function allKeys(v: unknown, out: Set<string> = new Set()): Set<string> {
   return out;
 }
 
-/** 20 calls; the slowest but one, in ms. */
+/** 20 calls; the slowest but one, in ms. Where a miss is only reported, a slow route stops after 3 s of calls, at 5 calls or more:
+    they say as well that it is slow. Under MOONSHINE_SPEED_STRICT=1, which can fail, it is always all 20. */
 export async function timed(fn: () => unknown, n: number = 20) {
   const ms: number[] = [];
-  for (let i = 0; i < n; i++) {
+  const started = performance.now();
+  while (ms.length < n && (STRICT || ms.length < 5 || performance.now() - started < 3000)) {
     const t = performance.now();
     await fn();
     ms.push(performance.now() - t);
   }
   ms.sort((a, b) => a - b);
-  return { p19: ms[n - 2], best: ms[0], worst: ms[n - 1] };
+  const calls = ms.length;
+  return { p19: ms[calls - 2], span: `[best ${ms[0].toFixed(1)}, worst ${ms[calls - 1].toFixed(1)}, ${calls} calls]` };
 }
 
 const TIMINGS = process.env.COPY_READ_TIMINGS || null;

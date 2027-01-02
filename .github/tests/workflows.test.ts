@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, globSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, globSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
-import { KINDS } from "../../server/connectors/kinds.ts";
+import { filesOfPart, testFiles } from "../../scripts/test-all.ts";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const WF = path.join(REPO, ".github/workflows");
@@ -15,7 +15,12 @@ const files = existsSync(WF) ? readdirSync(WF).filter(f => /\.ya?ml$/.test(f)) :
 const docs = files
   .map(f => ({ f, text: readFileSync(path.join(WF, f), "utf8") }))
   .map(d => ({ ...d, y: YAML.parse(d.text) }));
-const steps = y => Object.values(y.jobs).flatMap(j => j.steps || []);
+// the steps of a workflow, with those of the actions this repository holds (.github/actions/<name>/action.yml)
+const localSteps = uses => YAML.parse(readFileSync(path.join(REPO, uses, "action.yml"), "utf8")).runs.steps;
+const steps = y =>
+  Object.values(y.jobs)
+    .flatMap(j => j.steps || [])
+    .flatMap(s => (s.uses?.startsWith("./") ? [s, ...localSteps(s.uses)] : [s]));
 const helper = args =>
   spawnSync(process.execPath, [path.join(REPO, ".github/scripts/list-checks.ts"), ...args], {
     cwd: REPO,
@@ -39,9 +44,10 @@ test("a pull request from a copy runs the checks with read-only rights and no st
     for (const s of steps(y)) {
       if (!s.uses) continue;
       assert.ok(
-        s.uses === "actions/checkout@11d5960a326750d5838078e36cf38b85af677262" ||
-          s.uses === "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-        `${f}: only the two official actions, pinned to a commit (${s.uses})`
+        s.uses === "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" ||
+          s.uses === "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce" ||
+          s.uses === "./.github/actions/setup",
+        `${f}: only the two official actions, pinned to a commit, and the setup of this repository (${s.uses})`
       );
       if (s.uses.startsWith("actions/checkout"))
         assert.equal(s.with?.["persist-credentials"], false, `${f}: checkout keeps no credential`);
@@ -52,22 +58,41 @@ test("a pull request from a copy runs the checks with read-only rights and no st
   }
 });
 
-test("the checks of J3.6 are each a job: build, server tests, click tests, contracts per kind, cases per step, marker scan, secret scanner", () => {
+test("the checks of J3.6 are each in a job's name: build, server tests, click tests, contracts, cases, marker scan, secret scanner", () => {
   const names = docs.flatMap(({ y }) => Object.values(y.jobs).map(j => String(j.name || "")));
   for (const want of [
-    /^build$/,
-    /^server tests$/,
-    /^click tests/,
-    /^contract tests/,
-    /^case tests/,
-    /^private-marker scan$/,
-    /^secret scanner$/
+    "build",
+    "server tests",
+    "click tests",
+    "contract tests",
+    "case tests",
+    "private-marker scan",
+    "secret scanner"
   ]) {
     assert.ok(
-      names.some(n => want.test(n)),
+      names.some(n => n.includes(want)),
       `a job named ${want}; jobs: ${names.join(", ")}`
     );
   }
+});
+
+test("each job names the version of its machine and stops after a time", () => {
+  for (const { f, y } of docs)
+    for (const [id, job] of Object.entries(y.jobs)) {
+      assert.match(job["runs-on"], /^ubuntu-\d+\.\d+$/, `${f}: ${id} runs on`);
+      assert.ok(job["timeout-minutes"] <= 15, `${f}: ${id} timeout-minutes`);
+    }
+});
+
+test('"all checks" waits for every other job and fails when one did not pass', () => {
+  const { jobs } = docs.find(d => d.f === "checks.yml")?.y ?? {};
+  const { "all-checks": gate, ...others } = jobs;
+  assert.deepEqual([...gate.needs].sort(), Object.keys(others).sort());
+  assert.equal(gate.if, "always()", "without it a failed job skips the gate, and a skipped check counts as passed");
+  const [{ run }] = gate.steps;
+  const says = RESULTS => spawnSync("bash", ["-c", run], { env: { ...process.env, RESULTS } }).status;
+  assert.equal(says("success success"), 0);
+  for (const bad of ["failure", "cancelled", "skipped"]) assert.equal(says(`success ${bad}`), 1, bad);
 });
 
 test("every command of the workflow exists: package scripts, node files, the gitleaks config", () => {
@@ -80,28 +105,13 @@ test("every command of the workflow exists: package scripts, node files, the git
         /(?:^|\s)node (?:--test )?((?:\.github\/|scripts\/|server\/|journeys\/)[\w./-]+\.(?:ts|m?js))/g
       ))
         assert.ok(existsSync(path.join(REPO, m[1])), `${f}: node ${m[1]}`);
+      for (const m of s.run.matchAll(/^\.github\/[\w./-]+\.sh/g))
+        assert.ok(statSync(path.join(REPO, m[0])).mode & 0o100, `${f}: ${m[0]} can be run`);
       if (/gitleaks /.test(s.run))
         assert.match(s.run, /--config \.gitleaks\.toml/, `${f}: gitleaks reads .gitleaks.toml`);
     }
   }
   assert.ok(existsSync(path.join(REPO, ".gitleaks.toml")));
-});
-
-test("list-checks matrix names the nine kinds and every AI step folder", () => {
-  const r = helper(["matrix"]);
-  assert.equal(r.status, 0, r.stderr);
-  const out = Object.fromEntries(
-    r.stdout
-      .trim()
-      .split("\n")
-      .map(l => [l.slice(0, l.indexOf("=")), JSON.parse(l.slice(l.indexOf("=") + 1))])
-  );
-  assert.deepEqual(out.kinds, [...KINDS]);
-  const stepDirs = readdirSync(path.join(REPO, "ai-steps"), { withFileTypes: true })
-    .filter(d => d.isDirectory())
-    .map(d => d.name)
-    .sort();
-  assert.deepEqual(out.steps, stepDirs);
 });
 
 test("list-checks contracts runs the kind's fixture and every connector folder of the kind, and counts them", () => {
@@ -124,30 +134,39 @@ test("list-checks refuses an unknown kind", () => {
   assert.match(r.stdout + r.stderr, /unknown kind no-such-kind/);
 });
 
-test("each cases job checks the folder, then runs the canned cases", () => {
-  const y = docs.find(d => d.f === "checks.yml")?.y;
-  assert.ok(y, "checks.yml");
-  const runs = (y.jobs.cases.steps || []).map(s => s.run);
-  const folder = runs.indexOf('node scripts/cases.ts --check-folder "$STEP"');
-  const canned = runs.indexOf('pnpm run cases "$STEP"');
-  assert.ok(folder >= 0, "cases job checks the folder");
-  assert.ok(canned > folder, "cases job runs the canned cases after the folder check");
+test("the contract tests run for every kind, and the cases for every AI step", () => {
+  const runs = docs.flatMap(({ y }) => steps(y).map(s => s.run));
+  for (const want of ["contracts", "cases"])
+    assert.ok(runs.includes(`node .github/scripts/list-checks.ts ${want}`), want);
 });
 
-test("every test file runs in a check: pnpm run test:all or the build job reach each one", () => {
-  const { scripts } = JSON.parse(readFileSync(path.join(REPO, "package.json"), "utf8"));
-  assert.ok(
-    docs.some(({ y }) => steps(y).some(s => /^pnpm run test:all\b/.test(s.run ?? ""))),
-    "a job runs pnpm run test:all"
+test("every test file runs in one part of the server tests, or in the build job", () => {
+  const { jobs } = docs.find(d => d.f === "checks.yml")?.y ?? {};
+  const parts = jobs["server-tests"].strategy.matrix.part;
+  assert.deepEqual(
+    parts,
+    parts.map((_, i) => `${i + 1}/${parts.length}`)
   );
-  // the checks run test:all only, so every file of the short pnpm test must be in it
-  const lines = [scripts["test:all"]];
-  const globs = lines.flatMap(l => [...l.matchAll(/'([^']+)'|(\S+\.test\.m?[jt]s)/g)].map(m => m[1] ?? m[2]));
-  const reached = new Set([...globs, ".github/tests/*.test.ts"].flatMap(g => globSync(g, { cwd: REPO })));
+  assert.ok(
+    jobs["server-tests"].steps.some(s => /^pnpm run test:all --part "\$PART"/.test(s.run ?? "")),
+    "the job runs its part"
+  );
+  const dealt = parts.flatMap((_, i) => filesOfPart(i + 1, parts.length)).sort();
+  assert.deepEqual(dealt, testFiles(), "the parts hold each file once");
   const all = globSync("**/*.test.{mjs,js,ts}", { cwd: REPO, exclude: f => f.includes("node_modules") });
+  const reached = new Set([...dealt, ...globSync(".github/tests/*.test.ts", { cwd: REPO })]);
   assert.deepEqual(
     all.filter(f => !reached.has(f)),
     [],
     "test files that no check runs"
+  );
+});
+
+test("the click tests name every part once", () => {
+  const { jobs } = docs.find(d => d.f === "checks.yml")?.y ?? {};
+  const parts = jobs.journeys.strategy.matrix.part;
+  assert.deepEqual(
+    parts,
+    parts.map((_, i) => `${i + 1}/${parts.length}`)
   );
 });

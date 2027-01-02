@@ -13,6 +13,7 @@ import { parseStepId, stepTitle, signedWords } from "./journey.ts";
 import { allocator, keyOfSpec, loadRanges } from "./ids.ts";
 import { summarizeSqlErrors, tableOf, sqlErrorLines } from "./sql-errors.ts";
 import { makeRepoCopy } from "./repo-copy.ts";
+import { readSeconds } from "../../scripts/lib/parts.ts";
 import { findSpecs, partOf } from "../run.ts";
 import { scratchName, assertLocal } from "./scratch-db.ts";
 import { aiStandIn, serviceStandIn, BLOCKED_PORTS } from "./stand-ins.ts";
@@ -259,10 +260,18 @@ test("plant reads the people document's shape from the page's data file, a modul
   assert.ok(Array.isArray(D.people) && D.people.length > 0, "the page's people");
 });
 
+test("journeys/seconds.json names only spec files that exist", () => {
+  const names = new Set(findSpecs([]).map(file => path.basename(file, ".spec.ts")));
+  for (const name of Object.keys(readSeconds(path.join(here, "..", "seconds.json")))) assert.ok(names.has(name), name);
+});
+
 test("--part: the parts together run every file once, and a wrong part is refused", () => {
-  const files = ["a", "b", "c", "d", "e"];
-  const parts = ["1/3", "2/3", "3/3"].map(p => partOf(files, ["--passing", "--part", p]));
-  assert.deepEqual(parts.flat().sort(), files);
+  // the real files, seams too, and one that nobody has timed
+  const files = [...findSpecs([]), "J999.spec.ts"].sort();
+  for (const n of [1, 2, 3, 8]) {
+    const parts = Array.from({ length: n }, (_, i) => partOf(files, ["--passing", "--part", `${i + 1}/${n}`]));
+    assert.deepEqual(parts.flat().sort(), files, `${n} parts`);
+  }
   assert.deepEqual(partOf(files, ["--passing"]), files);
   for (const p of ["0/3", "4/3", "x", undefined]) assert.throws(() => partOf(files, ["--part", p ?? ""]));
 });

@@ -2,6 +2,10 @@
 # and read no stored value of the repository: no job names one, the token is read-only, and checkout keeps no
 # credential. Connectors are checked against their recorded, invented answers; AI steps run on the canned runner.
 # The database is a Postgres of the job itself: user "app", trust sign-in, no password.
+#
+# Setting a machine up takes longer than most checks, so the short ones share one and only the two long ones (the
+# server tests and the click tests) are split in parts. A step that failed does not stop the steps after it: a pull
+# request sees everything that is wrong at once. "all checks" is the one name a rule for main has to ask for.
 name: public checks
 
 on:
@@ -12,227 +16,132 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request stops the checks of the one before it; every commit of main is checked to its end.
 concurrency:
-  group: checks-${{ github.ref }}
+  group: checks-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 env:
   DATABASE_URL: postgres://app@127.0.0.1:54329/app_test
+  # Node keeps the code it has read once; each test file is a process of its own and would read the same packages again
+  NODE_COMPILE_CACHE: /tmp/node-compile-cache
 
 jobs:
-  list:
-    name: list the connectors and AI steps
-    runs-on: ubuntu-latest
-    outputs:
-      kinds: ${{ steps.list.outputs.kinds }}
-      steps: ${{ steps.list.outputs.steps }}
-      parts: ${{ steps.list.outputs.parts }}
+  # the version of the machine is written out: "latest" becomes another system, with another Postgres, with no commit
+  rules:
+    name: build, code rules and private-marker scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - id: list
-        run: node .github/scripts/list-checks.ts matrix >> "$GITHUB_OUTPUT"
-
-  build:
-    name: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - name: the settings file is valid
-        run: node server/settings/check.ts
-      - name: the nine connectors load
-        run: node server/server.ts --check
-      - name: the rules of docs/CONTRACT.md
-        run: node scripts/check-policies.ts
-      - name: the tests of these checks
-        run: node --test .github/tests/*.test.ts
-
-  code-rules:
-    name: code rules
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      # each rule reports even when one before it failed, so a pull request sees all of them at once
+      - id: setup
+        uses: ./.github/actions/setup
       - name: every file is formatted (biome.json)
         run: pnpm exec biome format .
       - name: the lint finds nothing past its baseline (scripts/lint-baseline.json)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: node scripts/check-lint.ts
       - name: the type check finds nothing past its baseline (scripts/types-baseline.json)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: node scripts/check-types.ts
+      - name: the type probes of the contracts hold (src/contracts/probes)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm run pretest
       - name: the code rules of AGENTS.md find nothing past their baseline (scripts/code-rules-baseline.json)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: node scripts/check-code-rules.ts
       - name: no unused file or package, no import of a package package.json does not name (knip.json)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm run lint:dead
-
-  server-tests:
-    name: server tests
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: app
-          POSTGRES_DB: app_test
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports: ["54329:5432"]
-        options: >-
-          --health-cmd "pg_isready -U app" --health-interval 5s --health-timeout 5s --health-retries 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      # two of these tests open a page; without a browser they skip themselves
-      - run: pnpm exec playwright install --with-deps chromium
-      # the type probe of pnpm test; its short tests are all in test:all, its rules in the build job
-      - run: pnpm run pretest
-      - name: every test file, the database tests on the job's own Postgres
-        # named on the step too: the journeys' copy of the checks (journeys/lib/github.ts) passes a step's own env, not the workflow's
-        env:
-          DATABASE_URL: postgres://app@127.0.0.1:54329/app_test
-        run: pnpm run test:all
-
-  journeys:
-    name: click tests (${{ matrix.part }})
-    needs: list
-    strategy:
-      fail-fast: false
-      matrix:
-        part: ${{ fromJSON(needs.list.outputs.parts) }}
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: app
-          POSTGRES_DB: app_test
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports: ["54329:5432"]
-        options: >-
-          --health-cmd "pg_isready -U app" --health-interval 5s --health-timeout 5s --health-retries 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      # The journeys that pass whole (journeys/passing.json); a run of all of them is pnpm run journeys.
-      - env:
-          PART: ${{ matrix.part }}
-        run: pnpm run journeys --passing --part "$PART"
-
-  contracts:
-    name: contract tests (${{ matrix.kind }})
-    needs: list
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        kind: ${{ fromJSON(needs.list.outputs.kinds) }}
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: app
-          POSTGRES_DB: app_test
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports: ["54329:5432"]
-        options: >-
-          --health-cmd "pg_isready -U app" --health-interval 5s --health-timeout 5s --health-retries 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - name: every connector of the kind, and its fixture
-        env:
-          KIND: ${{ matrix.kind }}
-        run: node .github/scripts/list-checks.ts contracts "$KIND"
-
-  cases:
-    name: case tests (${{ matrix.step }})
-    needs: list
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        step: ${{ fromJSON(needs.list.outputs.steps) }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - name: the step's folder holds
-        env:
-          STEP: ${{ matrix.step }}
-        run: node scripts/cases.ts --check-folder "$STEP"
-      - name: the step's folder, its input format and its cases (canned runner, no key)
-        env:
-          STEP: ${{ matrix.step }}
-        run: pnpm run cases "$STEP"
-
-  markers:
-    name: private-marker scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - name: every class at 0 (the public patterns, and the invented test patterns for the firm classes)
+      - name: the settings file is valid
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node server/settings/check.ts
+      - name: every connector loads
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node server/server.ts --check
+      - name: the rules of docs/CONTRACT.md
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/check-policies.ts
+      - name: the tests of these checks
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node --test .github/tests/*.test.ts
+      - name: no private marker, every class at 0 (the public patterns, and the invented test patterns for the firm classes)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           MS_FIRM_PATTERNS: scan/fixtures/test-firm-patterns.json
         run: node scripts/scan-markers.ts --classes all --list
 
+  connectors:
+    name: contract tests and case tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: setup
+        uses: ./.github/actions/setup
+        with:
+          postgres: "true"
+      - name: every connector of every kind, and the kind's fixture
+        run: node .github/scripts/list-checks.ts contracts
+      - name: every AI step, its folder and its cases (canned runner, no key)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node .github/scripts/list-checks.ts cases
+
+  server-tests:
+    name: server tests (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/4", "2/4", "3/4", "4/4"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # some of these tests open a page; without a browser they skip themselves
+      - uses: ./.github/actions/setup
+        with:
+          postgres: "true"
+          browser: "true"
+      - name: this part of the test files (scripts/test-all.ts), the database tests on the job's own Postgres
+        env:
+          PART: ${{ matrix.part }}
+        run: pnpm run test:all --part "$PART" --test-reporter=spec
+
+  journeys:
+    name: click tests (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          postgres: "true"
+          browser: "true"
+      # The journeys that pass whole (journeys/passing.json), one at a time; a run of all of them is pnpm run journeys.
+      - env:
+          PART: ${{ matrix.part }}
+        run: pnpm run journeys --passing --part "$PART"
+
   secret-scan:
     name: secret scanner
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     env:
       GITLEAKS_VERSION: 8.21.2
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -246,3 +155,15 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" gitleaks
       - name: no secret in any commit of the branch
         run: '"$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 1 .'
+
+  all-checks:
+    name: all checks
+    needs: [rules, connectors, server-tests, journeys, secret-scan]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: every job of this file passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: echo "$RESULTS"; [[ ! "$RESULTS" =~ failure|cancelled|skipped ]]

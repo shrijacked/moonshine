@@ -543,7 +543,7 @@ test("8 speed on the world of 25,000 people: the first page and a two-word find,
   const run = async (label, limit, fn) => {
     await fn();
     const t = await timed(fn);
-    checkSpeed(assert, `${label} [best ${t.best.toFixed(1)}, worst ${t.worst.toFixed(1)}]`, t.p19, limit);
+    checkSpeed(assert, `${label} ${t.span}`, t.p19, limit);
   };
   await run("POST requests: the first page", 150, () => requests(db, {}));
   await run("POST requests: a find of two words", 150, () => requests(db, { q: "planted need" }));
