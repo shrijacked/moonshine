@@ -81,7 +81,7 @@
 }
 .sx-p {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 88px 150px 106px 112px;
+  grid-template-columns: minmax(180px, 1fr) 88px 178px 106px 112px;
   gap: 12px;
   align-items: center;
   min-height: 50px;
@@ -103,7 +103,7 @@
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
-  min-width: 0;
+  padding-block: 6px;
 }
 .sx-dt {
   color: var(--g2);
@@ -809,6 +809,12 @@ span.sx-rt.go {
     grid-template-columns: minmax(150px, 1fr) 40px 128px 96px 108px;
     gap: 9px;
   }
+  /* seven marks stand on one line as soon as the name keeps its room */
+  @container (min-width: 720px) {
+    .sx-p {
+      grid-template-columns: minmax(150px, 1fr) 40px 178px 96px 108px;
+    }
+  }
 }
 /* the head of an open search in a narrower window. First the words of its schedule go: the list beside it says them too */
 @media (min-width: 1001px) and (max-width: 1240px) {
@@ -882,8 +888,8 @@ span.sx-rt.go {
     grid-row: 1;
   }
   .sx-tk {
-    grid-column: 1;
-    grid-row: 2;
+    grid-area: 2 / 1;
+    padding: 0;
   }
   .sx-dt {
     display: none;
@@ -1010,8 +1016,8 @@ span.sx-rt.go {
       justify-content: flex-end;
     }
     .sx-tk {
-      grid-column: 1;
-      grid-row: 2;
+      grid-area: 2 / 1;
+      padding: 0;
     }
     .sx-dt {
       grid-column: 2 / -1;
