@@ -1,4 +1,4 @@
-/* How the code is checked and laid out, read by vite.config.ts: `lint` for Vite+'s linter (Oxlint; pnpm run lint) and `fmt`
+/* How the code is checked and laid out, read by vite.config.ts: `lint` for Vite+'s linter (Oxlint; pnpm run check lint) and `fmt`
    for its formatter (Oxfmt; pnpm run format). Oxlint reads no stylesheet: biome.json holds the rules for those. */
 import type { UserConfig } from "vite-plus";
 
