@@ -123,7 +123,13 @@ test("J3: send my change back", async ({ page, app, repoCopy }) => {
     /* this machine also runs the app and its database: what one test file compiled, the next does not compile again */
     env.NODE_COMPILE_CACHE = path.join(path.dirname(copy), "compile-cache");
     const r = spawnSync("bash", ["-c", command], { cwd: copy, env, encoding: "utf8", timeout: 130_000 });
-    expect(r.status, msg).toBe(0);
+    expect(
+      r.status,
+      `${msg}\n${r.stdout
+        .split("\n")
+        .filter(l => /^FAILED|^✖/.test(l))
+        .join("\n")}`
+    ).toBe(0);
   });
 
   await step("J3#4", async () => {
