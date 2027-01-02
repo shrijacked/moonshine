@@ -231,7 +231,7 @@ export function mapReadNeed(out: z.infer<typeof Tasks.readNeedOutputSchema>, nee
 /* ---- score-person ---- */
 
 /** A text of a profile without the sentences that tell the AI how to judge: a person writes their own profile. */
-function told(v: unknown) {
+export function told(v: unknown) {
   const text = str(v);
   if (!ordersTheReader(text)) return text;
   const kept = text
