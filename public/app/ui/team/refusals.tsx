@@ -15,7 +15,7 @@ export function Refusals({ K }: { K: App }) {
     list = refusals(),
     lifting = list.find(x => x.key === asks);
   /* a reply can bring one while the page is open */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the rules open
+  // oxlint-disable-next-line react/exhaustive-deps -- once, when the rules open
   useEffect(() => void readRefusals().then(K.redraw), []);
   return (
     <section className="o01cw-rule" data-tm-refusals="">

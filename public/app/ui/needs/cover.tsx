@@ -11,7 +11,7 @@ export const Weeks = ({ by, height = 26 }: { by: number[]; height?: number }) =>
     <span className="o01nl-wk" style={{ "--h": `${height}px` }} aria-hidden="true">
       {by.map((v, i) => (
         <i
-          // biome-ignore lint/suspicious/noArrayIndexKey: the bars are the eight weeks, always in this order
+          // oxlint-disable-next-line react/no-array-index-key -- the bars are the eight weeks, always in this order
           key={i}
           className={v ? (i === by.length - 1 ? "on" : "") : "z"}
           style={{ height: `${v ? Math.max(14, (v / top) * 100) : 8}%` }}
@@ -41,7 +41,7 @@ export function Cover(props: {
   hooks?: { [hook: `data-${string}`]: string };
 }) {
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard opens the card by its own button
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the keyboard opens the card by its own button
     <article
       className={`o01nl-cv ${props.quiet ? "ps" : ""}`}
       data-hue={hueOf(props.hue)}

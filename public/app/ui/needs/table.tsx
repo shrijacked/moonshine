@@ -15,7 +15,7 @@ export function Steps({ n }: { n: Need }) {
     <span className="o01nl-fu" role="img" aria-label={c.map((v, i) => `${APPWORDS.short(i)} ${v}`).join(", ")}>
       {c.map((v, i) => (
         <i
-          // biome-ignore lint/suspicious/noArrayIndexKey: the six steps, always in this order
+          // oxlint-disable-next-line react/no-array-index-key -- the six steps, always in this order
           key={i}
           data-tip={`${APPWORDS.short(i)} ${v}`}
           style={{ height: `${Math.max(8, (v / top) * 100)}%` }}

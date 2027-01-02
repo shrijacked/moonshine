@@ -181,7 +181,7 @@ export function Marked({ text, words }: { text: string; words: string[] }) {
         set.has(w.toLowerCase()) ? (
           <mark
             className="mc-mark"
-            // biome-ignore lint/suspicious/noArrayIndexKey: the same word can stand twice in a text
+            // oxlint-disable-next-line react/no-array-index-key -- the same word can stand twice in a text
             key={i}
           >
             {w}

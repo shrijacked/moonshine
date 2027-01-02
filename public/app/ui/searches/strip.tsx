@@ -93,7 +93,7 @@ function Counts({ S }: { S: SearchRec }) {
           content={
             <ul className="srs-notes">
               {notes.map((n, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: two lines of a run can say the same kind of thing
+                // oxlint-disable-next-line react/no-array-index-key -- two lines of a run can say the same kind of thing
                 <li key={i} data-run-note={n.k}>
                   <Icon name={n.icon} />
                   <span>{n.text}</span>

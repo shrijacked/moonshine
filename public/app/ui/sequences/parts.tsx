@@ -30,7 +30,7 @@ export const Rich = ({ text, values }: { text: string | undefined; values?: { [v
     if (!name) return part;
     return (
       <span
-        // biome-ignore lint/suspicious/noArrayIndexKey: the parts of a text have no other name than their place
+        // oxlint-disable-next-line react/no-array-index-key -- the parts of a text have no other name than their place
         key={i}
         className={values ? (values[k] ? "o01sq-val" : "o01sq-val miss") : "o01sq-var"}
         data-say="sequences:variable"
@@ -101,7 +101,7 @@ export const Channel = ({ ch, size = 14 }: { ch: string; size?: number }) => (
 export const Chain = ({ steps }: { steps: Step[] }) => (
   <span className="o01sq-chain">
     {steps.map((x, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: a step is known by its place
+      // oxlint-disable-next-line react/no-array-index-key -- a step is known by its place
       <span key={i}>
         {i ? <em className="num">{x.d}d</em> : null}
         <Channel ch={x.ch} />
@@ -124,7 +124,7 @@ export const Line = (props: {
     {props.steps.map((x, i) => {
       const { title, text, done, now } = props.say(x, i);
       return (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a step is known by its place
+        // oxlint-disable-next-line react/no-array-index-key -- a step is known by its place
         <li key={i} className={done ? "done" : now ? "now" : ""}>
           <Channel ch={x.ch} />
           <div>

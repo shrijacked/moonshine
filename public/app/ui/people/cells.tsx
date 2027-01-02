@@ -44,7 +44,7 @@ import { APPSERVICE } from "../words.ts";
 /** a text with the letters the search found marked */
 const Found = ({ children }: { children: string }) =>
   mode.copy && CP.words.length
-    ? // biome-ignore lint/suspicious/noArrayIndexKey: the same letters can stand twice in a text
+    ? // oxlint-disable-next-line react/no-array-index-key -- the same letters can stand twice in a text
       cuts(children, CP.words).map(([t, hit], i) => (hit ? <mark key={`${i}${t}`}>{t}</mark> : t))
     : children;
 

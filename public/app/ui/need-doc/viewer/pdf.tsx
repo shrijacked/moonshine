@@ -78,7 +78,7 @@ function Page({ read, n, zoom, root, hits, current, first }: PageProps) {
       <canvas ref={canvas} className="cv" />
       {hits.map((h, i) => (
         <i
-          // biome-ignore lint/suspicious/noArrayIndexKey: the matches of one search, in the order of the text
+          // oxlint-disable-next-line react/no-array-index-key -- the matches of one search, in the order of the text
           key={i}
           className={`ned-hit ${h === current ? "cur" : ""}`}
           style={{ left: `${h.l * 100}%`, top: `${h.t * 100}%`, width: `${h.w * 100}%`, height: `${h.h * 100}%` }}
@@ -252,7 +252,7 @@ export function Pdf({ id, file, place, ready, item }: Drawn & { item: ViewItem }
               ))
             : null}
         </div>
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls the pages */}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the keyboard scrolls the pages */}
         <div className="ned-pages" tabIndex={0} ref={pages} onScroll={paging.onScroll}>
           {open ? (
             numbers(count).map(n => (

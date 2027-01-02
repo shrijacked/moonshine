@@ -132,7 +132,7 @@ export function Member({ K, m }: { K: App; m: MemberRow }) {
     mine = accountsOf(m).filter(a => a.state === "ok" || a.state === "bad"),
     { lim } = CREW.R;
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: the name's button does the same
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the name's button does the same
     <article
       className={`st-mb ${invited ? "inv" : ""} ${m.b.active ? "" : "off"}`}
       data-s-mem={m.i}
@@ -194,7 +194,7 @@ export function Member({ K, m }: { K: App; m: MemberRow }) {
 /** an invitation of the team document: nobody was written to, so a team lead adds the member here */
 export const Invited = ({ K }: { K: App }) =>
   CREW.DOC.invites.map((v, i) => (
-    // biome-ignore lint/suspicious/noArrayIndexKey: two invitations can go to one address, and an invitation has no id
+    // oxlint-disable-next-line react/no-array-index-key -- two invitations can go to one address, and an invitation has no id
     <article key={i} className="st-mb inv" data-tm-invited="">
       <header>
         <span className="st-lg" style={{ "--s": "18px" }}>
@@ -257,7 +257,7 @@ function Roles() {
             <tr key={what}>
               <td data-say={`team:can-${row}`}>{what}</td>
               {yes.map((y, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: the column is the role
+                // oxlint-disable-next-line react/no-array-index-key -- the column is the role
                 <td key={i}>
                   <i className={y ? "y" : ""} role="img" aria-label={y ? "Yes" : "No"}>
                     {y ? <Icon name="check" size={12} /> : null}

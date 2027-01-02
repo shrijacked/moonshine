@@ -198,7 +198,7 @@ export function ReadBox({ K, R, change }: { K: App; R: Read; change: () => void 
         {to === "people" ? (
           <>
             <Cost R={R} max={max} />
-            {/* biome-ignore lint/a11y/noLabelWithoutControl: the number is the field of these words */}
+            {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the number is the field of these words */}
             <label>
               Take at most
               <AtMost

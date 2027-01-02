@@ -80,7 +80,7 @@ function Editor({ f }: { f: Fld }) {
       el.setSelectionRange(el.value.length, el.value.length);
   }, []);
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: it only hears the field inside it
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only hears the field inside it
     <span
       ref={box}
       className="bwp-ed"
@@ -483,12 +483,12 @@ function Panel() {
     /* under the page's top bar, which stays in sight, 8 px from the edges */
     bar = one(document, ".main > .top")?.getBoundingClientRect().bottom ?? 0;
   /* what came of a write is read first, and the focus stays in the panel when the pressed button goes */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `phase` is what starts it
   useEffect(() => {
     if (S.phase === "review") return;
     body.current?.scrollIntoView({ block: "start" });
     const dialog = body.current?.closest("dialog");
     if (!dialog?.contains(document.activeElement)) dialog?.querySelector<HTMLElement>("[data-bw-close]")?.focus();
+    // oxlint-disable-next-line react/exhaustive-deps -- `phase` is what starts it
   }, [S.phase, S.kind]);
   return (
     <Window

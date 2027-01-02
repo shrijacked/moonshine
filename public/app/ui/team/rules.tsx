@@ -454,7 +454,7 @@ export function RuledOut({ K, ms }: Props) {
         </List>
       </section>
       {back ? null : (
-        /* biome-ignore lint/a11y/noStaticElementInteractions: Escape in the reason leaves the field, not the panel */
+        /* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape in the reason leaves the field, not the panel */
         <section
           className="o01cw-edit"
           onKeyDown={e => {

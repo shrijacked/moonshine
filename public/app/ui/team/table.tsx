@@ -108,8 +108,8 @@ const table = () =>
   }));
 
 const Name = ({ m }: { m: MemberRow }) => (
-  // biome-ignore lint/a11y/useKeyWithClickEvents: the name's button does the same
-  // biome-ignore lint/a11y/noStaticElementInteractions: a press beside the name opens the member too
+  // a press beside the name opens the member too; by key, the name's button does the same
+  // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
   <span
     className="o01nl-who"
     data-s-mem={m.i}

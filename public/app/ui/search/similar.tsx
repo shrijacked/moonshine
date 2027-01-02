@@ -168,7 +168,7 @@ function Part({ K, s, part, values }: { K: App; s: SimSet; part: (typeof SPP)[nu
       ) : (
         <input
           className="sch-in"
-          // biome-ignore lint/a11y/noAutofocus: it opens because the person asked to type here
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- it opens because the person asked to type here
           autoFocus
           aria-label={`Add a ${one}`}
           placeholder={id === "years" ? "5 to 12" : `Add a ${one}`}

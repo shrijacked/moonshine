@@ -344,7 +344,7 @@ export function Find<R>({ T, C, folded }: { T: Model<R>; C: Col<R>[]; folded?: b
         </Hit>
       ) : null}
       {shown ? (
-        // biome-ignore lint/a11y/noStaticElementInteractions: a press keeps the focus in the field
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a press keeps the focus in the field
         <div className="mt-offer" data-mt-offer="" onMouseDown={e => e.preventDefault()}>
           {read?.f.length ? (
             <Hit label="Read as filters" className="ms-mi" data-mt-read="" onClick={enter}>

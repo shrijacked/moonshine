@@ -89,7 +89,7 @@ export function buildScreensOf(ref, dest, repo = REPO) {
   const x = spawnSync("tar", ["-x", "-C", dest], { input: tar.stdout });
   if (x.status !== 0) throw new Error(`olderTab: tar failed: ${String(x.stderr).trim()}`);
   symlinkSync(realpathSync(path.join(repo, "node_modules")), path.join(dest, "node_modules"), "dir");
-  const built = spawnSync(process.execPath, [path.join(dest, "node_modules/vite/bin/vite.js"), "build"], {
+  const built = spawnSync(process.execPath, [path.join(dest, "node_modules/vite-plus/bin/vp"), "build"], {
     cwd: dest,
     encoding: "utf8"
   });

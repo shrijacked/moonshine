@@ -84,7 +84,7 @@ export function DateTime(props: {
         <b>{month.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</b>
         <Button kind="icon" small icon="chevron-right" label="Month after" onClick={() => move(1)} />
       </header>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: it hears the arrows of the days inside it */}
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it hears the arrows of the days inside it */}
       <div className="ms-days" ref={grid} onKeyDown={keys}>
         {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => (
           <small key={d}>{d}</small>

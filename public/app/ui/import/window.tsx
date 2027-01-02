@@ -133,7 +133,7 @@ function LeftOut({ first }: { first?: ReactNode }) {
       {first}
       <Fold words={`${number(here.n)} already here`} n={here.n}>
         {here.first.map(({ name, by }, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: two people can have one name, and the list is drawn whole
+          // oxlint-disable-next-line react/no-array-index-key -- two people can have one name, and the list is drawn whole
           <li key={i}>
             <span className="im-cut">{name}</span> <small>{BY[by]}</small>
           </li>
@@ -326,7 +326,7 @@ function Import({ developer, close }: { developer: boolean; close: () => void })
   const { S } = I,
     body = useRef<HTMLDivElement>(null);
   /* what had the focus went with the view before: it goes to the next thing to press, so a keyboard takes no more presses than a hand */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the view is what starts it
+  // the view is what starts it
   useEffect(() => {
     const dialog = body.current?.closest("dialog"),
       next =

@@ -32,7 +32,7 @@ export function KeyGroups({ K, g }: { K: App; g: Keyed }) {
   return (
     <div className="sf-groups" data-s-keygroups="">
       {groups.map((words, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a group is known by its place
+        // oxlint-disable-next-line react/no-array-index-key -- a group is known by its place
         <div key={i} className="sf-group">
           <header>
             <input
@@ -200,7 +200,7 @@ function ChangeWord({ word, keep }: { word: string; keep: (to: string) => void }
       aria-label={`Change ${word}`}
       value={typed}
       data-kedit=""
-      // biome-ignore lint/a11y/noAutofocus: the field opens on the press that asked for it
+      // oxlint-disable-next-line jsx-a11y/no-autofocus -- the field opens on the press that asked for it
       autoFocus
       onChange={e => setTyped(e.target.value)}
       onBlur={() => keep(typed.trim())}

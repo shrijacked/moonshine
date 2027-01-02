@@ -32,10 +32,10 @@ function Fields({ need, r, off, again }: { need: string | number; r: Recording; 
     <>
       {r.fromRecorder ? <small>From the meeting recorder</small> : null}
       {SOUND.test(r.link) ? (
-        // biome-ignore lint/a11y/useMediaCaption: a recording of a meeting comes with no captions
+        // oxlint-disable-next-line jsx-a11y/media-has-caption -- a recording of a meeting comes with no captions
         <audio controls preload="metadata" src={r.link} />
       ) : FILM.test(r.link) ? (
-        // biome-ignore lint/a11y/useMediaCaption: a recording of a meeting comes with no captions
+        // oxlint-disable-next-line jsx-a11y/media-has-caption -- a recording of a meeting comes with no captions
         <video controls preload="metadata" src={r.link} />
       ) : null}
       <label>

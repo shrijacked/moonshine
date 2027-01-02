@@ -230,7 +230,7 @@ export function NeedSearches({ K, need, bump }: NeedSearchesProps) {
   };
 
   const win = way ? (
-    // biome-ignore lint/a11y/noStaticElementInteractions: one key for the whole window
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- one key for the whole window
     <div
       onKeyDown={e => {
         if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey)) return;

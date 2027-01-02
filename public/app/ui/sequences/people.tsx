@@ -31,7 +31,7 @@ function Steps({ K, s, p }: Of & { p: Person }) {
     <div className="sq-line-more" data-sq-steps="">
       <ol>
         {s.steps.map((x, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a step is known by its place
+          // oxlint-disable-next-line react/no-array-index-key -- a step is known by its place
           <li key={i} className={i < w.done ? "done" : i === w.at && !SEQ.stopped(w) ? "now" : ""}>
             <Ci ch={x.ch} small />
             <b>{SEQ.CH[x.ch].l}</b>
@@ -166,7 +166,7 @@ export function People({ K, s }: Of) {
               </span>
               <span className="sq-dots">
                 {s.steps.map((x, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: a step is known by its place
+                  // oxlint-disable-next-line react/no-array-index-key -- a step is known by its place
                   <span key={i} className={i < w.done ? "done" : i === w.at && !SEQ.stopped(w) ? "now" : ""}>
                     <Ci ch={x.ch} small />
                   </span>

@@ -12,8 +12,9 @@
                                                         #7; did not run #8, #9") and "steps that hold N of M", also
                                                         written to survey.json in the run's folder; exit 0 unless the
                                                         runner itself breaks (exit 2)
-     node journeys/run.ts --passing --part 2/8          the second of eight parts that take about as long, for eight
-                                                        machines (journeys/seconds.json says how long a journey takes)
+     node journeys/run.ts --passing --part 2/14         the second of 14 parts that take about as long, for 14 machines
+                                                        (journeys/seconds.json says how long a journey takes), without
+                                                        the journeys of AFTER_MERGE
      (pnpm run journeys <the same arguments>)
 
    journeys/passing.json lists the journeys that pass whole. A run of other journeys prints, at its end, each journey
@@ -299,15 +300,21 @@ async function runOneJourney({ file, copy, port, prefix, runDir, withStandIn, su
 /** What the runner calls a spec file: J7.spec.ts -> "J7". */
 const nameOf = (file: string) => path.basename(file).replace(/\.spec\.ts$/, "");
 
-/** `--part 2/8`: the files of that part. The parts together run each file once and take about as long as each other, by
-    journeys/seconds.json; a file nobody timed counts as an average one. */
+/** J3 runs the repository's checks themselves and takes as long as ten other journeys; what it finds, those checks find
+    too. So it is in no part: it has a machine of its own, after a merge (.github/workflows/checks.yml). */
+export const AFTER_MERGE = ["J3"];
+
+/** `--part 2/14`: the files of that part. The parts together run each file once, but for AFTER_MERGE, and take about as
+    long as each other, by journeys/seconds.json; a file nobody timed counts as an average one. */
 export function partOf(files: string[], args: string[]) {
   const part = partArg(args);
   if (!part) return files;
   const seconds = readSeconds(path.join(REPO, "journeys", "seconds.json"));
   const known = Object.values(seconds);
   const average = known.reduce((a, b) => a + b, 0) / known.length;
-  const timed = files.map(name => [{ name, seconds: seconds[nameOf(name)] ?? average }]);
+  const timed = files
+    .filter(name => !AFTER_MERGE.includes(nameOf(name)))
+    .map(name => [{ name, seconds: seconds[nameOf(name)] ?? average }]);
   return dealParts(timed, part.of)[part.n - 1];
 }
 

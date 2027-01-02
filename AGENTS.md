@@ -18,16 +18,19 @@ The [README](README.md#where-things-are) has the map of the folders.
 | a test | beside the code it tests | [writing a test](.claude/skills/writing-a-test/SKILL.md) |
 | a click test | `journeys/specs/` | [adding a journey](.claude/skills/adding-a-journey/SKILL.md) |
 | where code lives, or a file past its line limit | | [splitting a module](.claude/skills/splitting-a-module/SKILL.md) |
+| something slow, or the first load of a page | | [making it faster](.claude/skills/making-it-faster/SKILL.md) |
+| nothing yet: you look for what to clean up | | [finding clean-up work](.claude/skills/finding-clean-up-work/SKILL.md) |
+| with more than one agent | | [working with other agents](.claude/skills/working-with-other-agents/SKILL.md) |
 
 ## Commands
 
 ```bash
 pnpm install
 node --test server/app/routes/body.test.ts  # one test file
-pnpm test                                   # the repository's rules and the short tests, no database
-DATABASE_URL=postgres://localhost:5432/postgres pnpm run test:all   # every test file
-pnpm run format                             # Biome formats every file
-pnpm run lint                               # Biome's lint, against scripts/lint-baseline.json
+pnpm test                                   # the short tests your change can break, no database
+DATABASE_URL=postgres://localhost:5432/postgres pnpm run test:all   # the same, of every test file
+pnpm run format                             # lays out every file
+pnpm run lint                               # the lint, against scripts/lint-baseline.json
 pnpm run check:types                        # the type check, against scripts/types-baseline.json
 pnpm run check:rules                        # the rules below, against scripts/code-rules-baseline.json
 pnpm run lint:dead                          # unused files and packages, and loops of imports
@@ -36,7 +39,14 @@ pnpm run lint:copies                        # code that is there twice
 pnpm run journeys                           # the click tests
 ```
 
-While you work, run the test files you touched, and `pnpm test` once before the pull request. The public checks run the rest: every test file, and the click tests `journeys/passing.json` names.
+| When | Run |
+|---|---|
+| after an edit | the test file beside it |
+| a part is done | `pnpm test`, `pnpm run check:types`, `pnpm run lint` |
+| a screen changed | its journey too: `pnpm run journeys J7` |
+| before the pull request | `pnpm run test:all`, `pnpm run check:rules`, `pnpm run lint:dead` |
+
+The first run of the tests takes minutes. After that Vite+ skips a test until a file it opened changes, so never pick tests by hand (`scripts/lib/test-tasks.ts`). On a pull request the public checks skip the same way, and run the click tests `journeys/passing.json` names; after a merge they run everything. On a laptop run one long command at a time: two together make tests with a time limit fail.
 
 ## The baselines only shrink
 
@@ -64,7 +74,7 @@ The last three commands keep lists of their own (`scripts/knip-baseline.json`, `
 
 ## Structure
 
-13. Biome formats every file and lints it (`biome.json`).
+13. Vite+ lays out every file and lints it (`scripts/lib/code-style.ts`); Biome lints the stylesheets (`biome.json`).
 14. A file holds at most 800 lines of code. Comments do not count, so writing a type never costs a line.
 15. Screen code uses `import` and `export`, and adds no global on `window`.
 16. No synchronous request: an `XMLHttpRequest` opened with `false` freezes the page.

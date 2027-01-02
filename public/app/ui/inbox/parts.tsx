@@ -172,12 +172,12 @@ export function Letters({ K, t }: Of) {
     <div className={`ib-letters ${mail ? "mail" : "chat"}`}>
       {linesOf({ K, t }).map((m, i) =>
         "day" in m ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a line is known by its place
+          // oxlint-disable-next-line react/no-array-index-key -- a line is known by its place
           <div key={i} className="ib-day" data-say="inbox:msgday">
             {m.day}
           </div>
         ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: none is ever taken away
+          // oxlint-disable-next-line react/no-array-index-key -- none is ever taken away
           <One key={i} K={K} t={t} m={m} />
         )
       )}

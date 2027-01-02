@@ -145,7 +145,7 @@ export function Jobs(props: { K?: App; xs: Job[]; first?: number; lines?: number
     <>
       <ul className="pe-jobs">
         {shown.map((x, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a job has no id and the list keeps its order
+          // oxlint-disable-next-line react/no-array-index-key -- a job has no id and the list keeps its order
           <li key={i} data-pn-job="" data-pf-hit={marks?.has([x.title, x.at, x.text].join(" ")) ? "" : undefined}>
             {K ? <Html html={O01CO(K, x.company || x.at || x.title, x.site)} /> : null}
             <div>
@@ -178,7 +178,7 @@ export function Values({ xs, first = 20, marks }: { xs: string[]; first?: number
       {shown.map((x, i) => {
         const on = !!marks?.has(x);
         return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the same value can come twice
+          // oxlint-disable-next-line react/no-array-index-key -- the same value can come twice
           <Token key={i} size="sm" label={x} color={on ? "yellow" : undefined} data-pf-hit={on ? "" : undefined} />
         );
       })}

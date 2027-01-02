@@ -17,7 +17,7 @@ const Messages = ({ v, to }: Part) => (
     end={v.talk.length ? <Button kind="quiet" small label="All" onClick={() => to("activity")} /> : null}
   >
     {v.talk.slice(0, 3).map((x, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: a message has no id and the list keeps its order
+      // oxlint-disable-next-line react/no-array-index-key -- a message has no id and the list keeps its order
       <article key={i} className="pg-m">
         <header>
           <b>{x.by || x.kind}</b>
@@ -85,7 +85,7 @@ const Career = ({ K, v, to }: Part) =>
     >
       <Years jobs={v.shown.jobs} onPick={() => to("career")} />
       {v.shown.jobs.slice(0, 3).map((j, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a job has no id and the list keeps its order
+        // oxlint-disable-next-line react/no-array-index-key -- a job has no id and the list keeps its order
         <div key={i} className="pr-j">
           <Html html={O01CO(K, j.company || j.at || j.title, j.site)} />
           <span>

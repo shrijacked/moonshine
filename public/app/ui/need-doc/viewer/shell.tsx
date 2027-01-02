@@ -69,7 +69,7 @@ export function Shell(props: Props) {
   if (!item) return null;
   const done = ready?.key === shown ? ready : null;
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape and the cross close it from the keyboard
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- Escape and the cross close it from the keyboard
     <dialog
       ref={modal}
       className="ned-window"

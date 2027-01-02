@@ -4,8 +4,8 @@ Thank you for sending a change. One page: a way in, then four rules. How the cod
 
 ## Your first change
 
-1. Fork the repository, clone your copy and make a branch. You need Node and pnpm, at the versions [package.json](package.json) names.
-2. `pnpm install`, then `pnpm test`. It ends with `fail 0` before you change anything. If it does not, open an issue: that is our fault, and telling us is a contribution.
+1. Fork the repository, clone your copy and make a branch. You need Node and pnpm, at the versions [package.json](package.json) names. If pnpm answers `Failed to switch pnpm`, yours is too old to fetch the new one: `npm install --global pnpm@12`.
+2. `pnpm install`, then `pnpm test`. It names no `FAILED` file before you change anything. If it does not, open an issue: that is our fault, and telling us is a contribution.
 3. See the app: [Run it](README.md#run-it), then "Explore the demo". Nothing you do there reaches a real person.
 4. Pick something small. Good first changes: a sentence of a guide that lost you, a new case for an AI step (`ai-steps/<step>/cases/`), a fault you met yourself, with a test that shows it. For something large, open an issue first, so nobody builds the same thing twice.
 5. Open the pull request. Say what changes for the person who uses Moonshine, and how you checked it. For a screen, add a picture of before and after.
@@ -25,7 +25,7 @@ node scripts/check-readme.ts
 
 Only `pnpm test` is for every change. The others are for the part you changed.
 
-- `pnpm test` runs the short tests, with no database. They check the repository's rules too: `node scripts/check-policies.ts` alone prints one PASS or FAIL line per rule of [docs/CONTRACT.md](docs/CONTRACT.md). Green: `fail 0`.
+- `pnpm test` runs the short tests, with no database. They check the repository's rules too: `node scripts/check-policies.ts` alone prints one PASS or FAIL line per rule of [docs/CONTRACT.md](docs/CONTRACT.md). It skips a test until a file it opened changes. Green: no line that begins with `FAILED`.
 - Changed a connector: run its contract tests, for example `pnpm run test:connector crm sample`.
 - Changed an AI step: check its folder with `node scripts/cases.ts --check-folder <step>` and run its cases.
 - Changed a guide, a skill or the README: `node --test scripts/agent-docs.test.ts` and `node scripts/check-readme.ts` look for commands and files that are gone.

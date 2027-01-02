@@ -734,13 +734,11 @@ if (opt("--test") === "words") {
     .join("");
   const three = plant(keptLine, "crm-write.ts");
   const c = runOn(three);
-  if (
-    !(
-      c.status === 0 &&
-      c.out ===
-        "PASS words (5 kept values allowed in 3 kept places: public/app/ui/crm-write.ts:1 1, public/app/ui/crm-write.ts:2 2, public/app/ui/crm-write.ts:3 2)"
-    )
-  )
+  if (!(
+    c.status === 0 &&
+    c.out ===
+      "PASS words (5 kept values allowed in 3 kept places: public/app/ui/crm-write.ts:1 1, public/app/ui/crm-write.ts:2 2, public/app/ui/crm-write.ts:3 2)"
+  ))
     bad.push(
       `the kept lines of the allow list did not pass as 5 kept values: ${JSON.stringify(c.out)} (exit ${c.status})`
     );

@@ -43,7 +43,7 @@ function Ask({ K, q, onDone }: { K: App; q: Question; onDone: (a: Answer) => voi
     },
     /* another need has other criteria: only the words stay */
     words = (r: Reason): Reason => ({ ...blank(), new: r.new, text: r.text });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the window opens
+  // oxlint-disable-next-line react/exhaustive-deps -- once, when the window opens
   useEffect(() => focus(n > 1 ? "[data-rs-all]" : "[data-rs-ln]"), []);
   return (
     <Window

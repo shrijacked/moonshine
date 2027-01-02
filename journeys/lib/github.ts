@@ -23,11 +23,12 @@
                                       join(needs.*.result, ' ') and contains(needs.*.result, 'failure').
    Commands that would reach outside this machine are answered by the stand-in instead, each where it stands: what is
    beside it in the same run block still runs:
-     corepack enable, pnpm install,
+     pnpm install,
      pnpm exec playwright install   skipped: the packages and the browser are already on this machine;
+     docker build, docker run          skipped: a container tool may not be on this machine;
      pnpm run journeys                 the journey runner's own tests (node --test journeys/lib/*.test.ts): the
                                       browser run of the journeys is the run that opened this pull request;
-     pnpm run test:all                skipped: the same, for every test file (the stand-in's checks must end in two minutes);
+     node scripts/run-tests.ts        skipped: the same, for every test file (the stand-in's checks must end in two minutes);
      check-types, check-lint          skipped: the same, for the whole-repository type check and lint;
      a run block with curl            skipped whole;
      a run block with gitleaks        a local scan of the lines the branch adds, with key-shaped patterns and the
@@ -178,12 +179,12 @@ export function filled(text: string, matrix: Record<string, string>, needs: Reco
 
 // what stands in the place of a command, up to its end (a new line, &&, ||, ; or |); ":" does nothing and passes
 const STANDS_IN: [RegExp, string][] = [
-  [/corepack enable/, ":"], // pnpm is already on this machine
+  [/docker (?:build|run)/, ":"], // a container tool may not be
   [/pnpm install/, ":"], // the packages are linked from this machine
   [/pnpm exec playwright install/, ":"], // the browser is on this machine
   [/pnpm run journeys/, "node --test journeys/lib/*.test.ts"],
   // these run in jobs of their own in the run that opened this pull request
-  [/pnpm run test:all/, ":"],
+  [/node scripts\/run-tests\.ts/, ":"],
   [/pnpm run lint:dead/, ":"],
   [/node scripts\/check-(?:types|lint)\.ts/, ":"]
 ];

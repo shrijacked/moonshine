@@ -167,7 +167,7 @@ export function Path({ K, s }: { K: App; s: Seq }) {
       left = replied.filter(p => done(p) === o + 1),
       text = SEQ.fill(SEQ.gist(x.b), values) || "No note";
     parts.push(
-      // biome-ignore lint/suspicious/noArrayIndexKey: a wait belongs to its place, the steps move past it
+      // oxlint-disable-next-line react/no-array-index-key -- a wait belongs to its place, the steps move past it
       <At key={`l${i}`} y={y} x={W / 2} h={gap} className={`sq-line ${i ? "" : "first"}`}>
         <svg viewBox="0 0 10 7" aria-hidden="true">
           <path d="M1 1l4 4.4L9 1" />
@@ -176,7 +176,7 @@ export function Path({ K, s }: { K: App; s: Seq }) {
     );
     if (i)
       parts.push(
-        // biome-ignore lint/suspicious/noArrayIndexKey: a wait belongs to its place, the steps move past it
+        // oxlint-disable-next-line react/no-array-index-key -- a wait belongs to its place, the steps move past it
         <At key={`w${i}`} y={y + gap / 2 - 16} w={W} className={`sq-wait ${w.cond ? "cd" : ""}`}>
           <span className="sq-chip" data-sq-wait="" data-say="sequences:days">
             <Button

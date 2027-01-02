@@ -486,7 +486,7 @@ export function Composer(props: {
   const colour = !sp.c && !["ring", "share", "table", "figure"].includes(k);
 
   return createPortal(
-    // biome-ignore lint/a11y/noStaticElementInteractions: a press on the veil closes, as Escape and Cancel do
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a press on the veil closes, as Escape and Cancel do
     <div
       className="o01hm-all vl9"
       onPointerDown={e => {

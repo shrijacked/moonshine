@@ -195,9 +195,9 @@ export function Grid<R>(p: GridProps<R>) {
             all: now.found,
             ...(wide && flat.length ? { wide, cols: Object.fromEntries(heads.map((id, i) => [id, widths[i]])) } : null)
           };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: kept again when one of its numbers changed
   useEffect(() => {
     if (looks) keepShape(T.spec.id, { ...looks, high: card.current?.querySelector("li")?.offsetHeight });
+    // oxlint-disable-next-line react/exhaustive-deps -- kept again when one of its numbers changed
   }, [JSON.stringify(looks), T]);
   useEffect(() => {
     if (!said) return;

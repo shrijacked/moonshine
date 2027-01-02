@@ -201,7 +201,7 @@ function Soon({ list, soon, wide }: { list: string; soon?: ReactNode; wide: bool
   return (
     <ul className={wide ? "mt-grid" : "ms-tcards"} aria-hidden="true" style={light}>
       {Array.from({ length: Math.max(1, Math.min(was?.lines ?? 6, 12)) }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: grey cards, all the same
+        // grey cards, all the same
         <li key={i} className={soon ? "" : "mt-plain"} style={{ minHeight: was?.high }}>
           {/* where the box to tick comes */}
           {wide ? null : <Spot size={20} />}
@@ -384,7 +384,7 @@ function Cards<R>({
   const one = (r: R) => {
     const id = T.spec.key(r);
     return (
-      // biome-ignore lint/a11y/useKeyWithClickEvents: the name in the card is a button and takes the keyboard
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the name in the card is a button and takes the keyboard
       <li
         key={id}
         className={`${S.tick.has(id) ? "on" : ""} ${lineClass?.(r) ?? ""}`}

@@ -185,7 +185,7 @@ export function Service({ c, tag, quiet }: { c: Card; tag: string; quiet?: boole
     busy = !!N.busy[k],
     name = r.by || r.name;
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: the button in the card does the same by key
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the button in the card does the same by key
     <article
       className="st-cd"
       data-cx-tile={k}
@@ -248,7 +248,7 @@ export function Offer({
   const about = aboutService(c.kind, name),
     start = () => void connect(c, name);
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: the button in the card does the same by key
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the button in the card does the same by key
     <article
       className="st-cd"
       data-cx-offer={`${c.kind}/${name}`}

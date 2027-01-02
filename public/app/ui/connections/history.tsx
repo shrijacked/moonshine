@@ -34,7 +34,7 @@ function Checks({ list }: { list: Card[] }) {
           <small>{d.day}</small>
           {d.cells.map((x, h) => (
             <i
-              // biome-ignore lint/suspicious/noArrayIndexKey: a cell is its hour
+              // oxlint-disable-next-line react/no-array-index-key -- a cell is its hour
               key={h}
               className={x}
               data-tip={`${d.day}, ${String(h).padStart(2, "0")}:00: ${x === "good" ? "passed" : x ? "stopped" : "not checked"}`}

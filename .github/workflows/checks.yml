@@ -38,8 +38,8 @@ jobs:
           persist-credentials: false
       - id: setup
         uses: ./.github/actions/setup
-      - name: every file is formatted (biome.json)
-        run: pnpm exec biome format .
+      - name: every file is laid out the same way (scripts/lib/code-style.ts)
+        run: pnpm exec vp fmt --check
       - name: the lint finds nothing past its baseline (scripts/lint-baseline.json)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: node scripts/check-lint.ts
@@ -104,7 +104,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["1/4", "2/4", "3/4", "4/4"]
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,10 +114,24 @@ jobs:
         with:
           postgres: "true"
           browser: "true"
-      - name: this part of the test files (scripts/test-all.ts), the database tests on the job's own Postgres
+      # What passed before, on main or on this pull request. Vite+ skips a test when no file it opened has changed since
+      # (scripts/lib/test-tasks.ts). Main takes no such notes: after a merge every test runs, and its notes are new.
+      - if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: tests-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: tests-${{ matrix.part }}-
+      - name: this part of the test files that this change can break, the database tests on the job's own Postgres
         env:
           PART: ${{ matrix.part }}
-        run: pnpm run test:all --part "$PART" --test-reporter=spec
+        run: node scripts/run-tests.ts "tests-$PART"
+      # a test that failed leaves no note, so the notes of a red run are good too
+      - if: ${{ !cancelled() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: tests-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   journeys:
     name: click tests (${{ matrix.part }})
@@ -126,7 +140,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]
+        part: [1/14, 2/14, 3/14, 4/14, 5/14, 6/14, 7/14, 8/14, 9/14, 10/14, 11/14, 12/14, 13/14, 14/14]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -139,6 +153,35 @@ jobs:
       - env:
           PART: ${{ matrix.part }}
         run: pnpm run journeys --passing --part "$PART"
+
+  # the journeys AFTER_MERGE of journeys/run.ts names, which are in no part above
+  long-journey:
+    name: the long click test, after a merge
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          postgres: "true"
+          browser: "true"
+          # the oldest Node the README allows; this journey runs the short tests too
+          node: 22.18.0
+      - run: pnpm run journeys J3
+
+  image:
+    name: the Docker image builds and loads every connector
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --tag moonshine .
+      - run: docker run --rm moonshine node server/server.ts --check
 
   secret-scan:
     name: secret scanner
@@ -164,7 +207,7 @@ jobs:
 
   all-checks:
     name: all checks
-    needs: [rules, connectors, server-tests, journeys, secret-scan]
+    needs: [rules, connectors, server-tests, journeys, image, secret-scan]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2

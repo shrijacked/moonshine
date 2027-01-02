@@ -33,7 +33,7 @@ export function Editable(props: {
           className="pr-in"
           type={props.type ?? "text"}
           aria-label={props.name}
-          // biome-ignore lint/a11y/noAutofocus: the press on the field asked for it
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- the press on the field asked for it
           autoFocus
           value={draft}
           onChange={e => setDraft(e.target.value)}
