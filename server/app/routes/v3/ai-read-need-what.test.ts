@@ -196,14 +196,30 @@ test("C1 through the route: an answer with `what` reaches the screen; one over 2
 test("what the client says of the mission itself reaches the screen, each once, in the words of its label", async () => {
   const term = (text: string, quote: string) => ({ text, kind: "other", date: null, quote });
   const conditions = [
-    term("6-month assignment", "voor zes maanden"),
-    term("6-month assignment", "zes maanden"),
-    { text: "Send CVs by 20 January", kind: "deadline", date: "2027-01-20", quote: "vóór 20 januari" }
+    term("6-month assignment", "a site safety pass is required"),
+    term("6-month assignment", "site safety pass"),
+    { text: "Send CVs by 20 January", kind: "deadline", date: "2027-01-20", quote: "rail projects a plus" }
   ];
   fake.reply = () => ({ status: 200, body: envelope({ ...WITH, conditions }) });
   const { status, body } = await call(routes, NAME, BODY);
   assert.equal(status, 200, JSON.stringify(body));
   assert.deepEqual(body.terms, ["6-month assignment", "Send CVs by 20 January"]);
+});
+
+test("a condition whose quote is not in the pasted text is omitted from terms", async () => {
+  fake.reply = () => ({
+    status: 200,
+    body: envelope({
+      ...WITH,
+      conditions: [
+        { text: "Site pass required", kind: "other", date: null, quote: "a site safety pass is required" },
+        { text: "Send CVs by 20 January", kind: "deadline", date: "2027-01-20", quote: "not in this paste" }
+      ]
+    })
+  });
+  const { status, body } = await call(routes, NAME, BODY);
+  assert.equal(status, 200, JSON.stringify(body));
+  assert.deepEqual(body.terms, ["Site pass required"]);
 });
 
 test("an invented quote is dropped and the criterion is assumed", () => {

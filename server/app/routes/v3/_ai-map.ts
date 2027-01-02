@@ -224,7 +224,11 @@ export function mapReadNeed(out: z.infer<typeof Tasks.readNeedOutputSchema>, nee
     },
     noNeed: out?.noNeed === true,
     questions: list(out?.questions).map(str).filter(Boolean),
-    terms: uniq(list(out?.conditions).map(c => str(c.text)))
+    terms: uniq(
+      list(out?.conditions)
+        .filter(c => quoteHolds(str(c.quote), needText))
+        .map(c => str(c.text))
+    )
   };
 }
 
