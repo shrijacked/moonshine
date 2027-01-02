@@ -1,0 +1,613 @@
+{
+  "version": 1,
+  "suppressions": {
+    "public/app/_kit/app.ts": {
+      "cycles": {
+        "public/app/_kit/app.ts → public/app/ui/live-screen.ts → public/app/ui/new-version.ts → public/app/ui/store.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/data.ts → public/app/ui/not-connected.ts → public/app/ui/connect-part.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/data.ts → public/app/ui/not-connected.ts → public/app/ui/connect-part.ts → public/app/ui/import/open.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/counts.ts → public/app/ui/searches/body.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/crm-write.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/import/undo.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/list-empty.ts → public/app/ui/import/open.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/doubles.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/state.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/person/files.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/table/model.ts → public/app/ui/fields/columns.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/people/members.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/reason.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/table/model.ts → public/app/ui/fields/columns.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/screen-sequences.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-connections.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/screen-team.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/screen-team.ts → public/app/ui/team-list.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/old-pages.ts → public/app/ui/screen-need.ts → public/app/ui/table/model.ts → public/app/ui/fields/columns.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/sample-tag.ts → public/app/ui/demo.ts → public/app/ui/store.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/sample-tag.ts → public/app/ui/store.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/frame.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/frame.ts → public/app/ui/search/state.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/frame.ts → public/app/ui/search/state.ts → public/app/ui/search-asked.ts → public/app/ui/not-connected.ts → public/app/ui/connect-part.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/frame.ts → public/app/ui/search/state.ts → public/app/ui/search-asked.ts → public/app/ui/words.ts → public/app/ui/store.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/frame.ts → public/app/ui/search/state.ts → public/app/ui/store.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/frame.ts → public/app/ui/store.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/search.ts → public/app/ui/screen-need.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/search.ts → public/app/ui/shell/clients.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/search.ts → public/app/ui/shell/clients.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/search.ts → public/app/ui/shell/clients.ts → public/app/ui/screen-need.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/search.ts → public/app/ui/shell/clients.ts → public/app/ui/search/state.ts → public/app/ui/data.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/shell/search.ts → public/app/ui/shell/frame.ts": {},
+        "public/app/_kit/app.ts → public/app/ui/words.ts → public/app/ui/store.ts → public/app/ui/data.ts": {}
+      }
+    },
+    "public/app/ui/ai-draft.ts": {
+      "cycles": {
+        "public/app/ui/ai-draft.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/inbox/ask.ts": {},
+        "public/app/ui/ai-draft.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-sequences.ts": {}
+      }
+    },
+    "public/app/ui/connect-part.ts": {
+      "cycles": {
+        "public/app/ui/connect-part.ts → public/app/ui/connector-window.ts → public/app/ui/settings/aside.ts → public/app/ui/words.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/not-connected.ts": {},
+        "public/app/ui/connect-part.ts → public/app/ui/crm-copy-state.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/not-connected.ts": {},
+        "public/app/ui/connect-part.ts → public/app/ui/crm-copy-state.ts → public/app/ui/words.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/not-connected.ts": {},
+        "public/app/ui/connect-part.ts → public/app/ui/demo.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/not-connected.ts": {},
+        "public/app/ui/connect-part.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/not-connected.ts": {},
+        "public/app/ui/connect-part.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-connections.ts": {},
+        "public/app/ui/connect-part.ts → public/app/ui/words.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/not-connected.ts": {}
+      }
+    },
+    "public/app/ui/contact-marks.ts": {
+      "cycles": {
+        "public/app/ui/contact-marks.ts → public/app/ui/copy.ts → public/app/ui/data.ts": {},
+        "public/app/ui/contact-marks.ts → public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts": {},
+        "public/app/ui/contact-marks.ts → public/app/ui/crm-links.ts → public/app/ui/copy.ts → public/app/ui/data.ts": {},
+        "public/app/ui/contact-marks.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts → public/app/ui/data.ts": {}
+      }
+    },
+    "public/app/ui/copy.ts": {
+      "cycles": {
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/facts.ts → public/app/ui/crm-links.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/known.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/known.ts → public/app/ui/crm-links.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/crm-write.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/crm-write.ts → public/app/ui/crm-links.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/import/undo.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/crm-links.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/list-empty.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/doubles.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/doubles.ts → public/app/ui/crm-links.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/state.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/person/files.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/members.ts → public/app/ui/crm-links.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/crm-links.ts": {},
+        "public/app/ui/copy.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/crm.ts": {}
+      }
+    },
+    "public/app/ui/criteria/levels.ts": {
+      "cycles": {
+        "public/app/ui/criteria/levels.ts → public/app/ui/screen-need.ts → public/app/ui/data.ts": {},
+        "public/app/ui/criteria/levels.ts → public/app/ui/store.ts → public/app/ui/data.ts": {}
+      }
+    },
+    "public/app/ui/crm-copy-state.ts": {
+      "cycles": {
+        "public/app/ui/crm-copy-state.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/crm-requests.ts": {},
+        "public/app/ui/crm-copy-state.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/list-empty.ts": {},
+        "public/app/ui/crm-copy-state.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-connections.ts": {}
+      }
+    },
+    "public/app/ui/crm-requests.ts": {
+      "cycles": {
+        "public/app/ui/crm-requests.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts": {},
+        "public/app/ui/crm-requests.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts": {},
+        "public/app/ui/crm-requests.ts → public/app/ui/words.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts": {}
+      }
+    },
+    "public/app/ui/crm-write.ts": {
+      "cycles": {
+        "public/app/ui/crm-write.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts": {},
+        "public/app/ui/crm-write.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts": {},
+        "public/app/ui/crm-write.ts → public/app/ui/words.ts → public/app/ui/store.ts → public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts": {}
+      }
+    },
+    "public/app/ui/data.ts": {
+      "cycles": {
+        "public/app/ui/data.ts → public/app/ui/not-connected.ts → public/app/ui/demo.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/score-of.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/score-of.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/found-feedback.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/found-feedback.ts → public/app/ui/searches/base.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/found-feedback.ts → public/app/ui/searches/base.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/found-feedback.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/found-feedback.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need-order.ts → public/app/ui/score-of.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need-order.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/facts.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/need-doc/text.ts → public/app/ui/need-doc/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/need-doc/text.ts → public/app/ui/need-doc/store.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/need/facts.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/clarify.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/draft-search.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/from-text.ts → public/app/ui/newneed/clarify.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/from-text.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/from-text.ts → public/app/ui/newneed/text.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/text.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/text.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/weights.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/weights.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/weights.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/known.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/counts.ts → public/app/ui/newneed/draft-search.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/counts.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/counts.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/counts.ts → public/app/ui/searches/body.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/counts.ts → public/app/ui/searches/body.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/counts.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/draft-search.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/state.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/state.ts → public/app/ui/search-asked.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/newneed/state.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/person-notes.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/search-asked.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/rows.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/step-days.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/person.ts → public/app/ui/searches/contact.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/search-asked.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/searches/schedule.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/timer.ts → public/app/ui/search-asked.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/timer.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/import/undo.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/import/undo.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/need-join.ts → public/app/ui/step-days.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/list-empty.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/list-empty.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/list-empty.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/doubles.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/doubles.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/people/columns.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/people/columns.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/members.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/members.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/members.ts → public/app/ui/score-of.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/members.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/people/members.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/reason.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/reason.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/reason.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/inbox-team.ts → public/app/ui/person-notes.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/inbox/ask.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/inbox/contacts-of.ts → public/app/ui/inbox/said.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/inbox/received.ts → public/app/ui/inbox/server.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/inbox/said.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/inbox/said.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/inbox/server.ts → public/app/ui/do-not-write.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/screen-connections.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/step-days.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/replies-waiting.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/score-of.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-dash.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/lists.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/lists.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/sentence.ts → public/app/ui/search-asked.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/sentence.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/sentence.ts → public/app/ui/searches/schedule.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/service.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/search/lists.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/searches/body.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/visit.ts → public/app/ui/search/lists.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/visit.ts → public/app/ui/search/manual.ts → public/app/ui/search/lists.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/visit.ts → public/app/ui/search/manual.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/visit.ts → public/app/ui/search/manual.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/search/visit.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/widen.ts → public/app/ui/searches/body.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/widen.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/score-of.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/search-asked.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/crm.ts → public/app/ui/search-asked.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/in-app.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/in-app.ts → public/app/ui/searches/schedule.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/in-app.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/samples.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/samples.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/schedule.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-team.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-team.ts → public/app/ui/step-days.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-team.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-team.ts → public/app/ui/team-list.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/screen-team.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/search/crit.ts → public/app/ui/search/marks.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/search/crit.ts → public/app/ui/search/marks.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/searches/schedule.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/step-days.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/table/model.ts → public/app/ui/fields/columns.ts → public/app/ui/fields/store.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/table/model.ts → public/app/ui/views/store.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/views/store.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-need.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/reason.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-connections.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-connections.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-connections.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/sequences/joining.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/sequences/owner.ts → public/app/ui/sequences/said.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/sequences/records.ts → public/app/ui/sequences/said.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/sequences/said.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/sequences/times.ts → public/app/ui/not-connected.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/screen-sequences.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/search-fields.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/sequences/sample-names.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/shell/who.ts": {},
+        "public/app/ui/data.ts → public/app/ui/shell/who.ts → public/app/ui/words.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/store.ts": {},
+        "public/app/ui/data.ts → public/app/ui/words.ts → public/app/ui/store.ts": {}
+      }
+    },
+    "public/app/ui/found-feedback.ts": {
+      "cycles": {
+        "public/app/ui/found-feedback.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/found-feedback.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts → public/app/ui/need-join.ts": {},
+        "public/app/ui/found-feedback.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts → public/app/ui/reason.ts": {},
+        "public/app/ui/found-feedback.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts": {}
+      }
+    },
+    "public/app/ui/import/undo.ts": {
+      "cycles": {
+        "public/app/ui/import/undo.ts → public/app/ui/people/copy.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts": {}
+      }
+    },
+    "public/app/ui/known.ts": {
+      "cycles": {
+        "public/app/ui/known.ts → public/app/ui/searches/need-add.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts": {},
+        "public/app/ui/known.ts → public/app/ui/searches/person.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts": {}
+      }
+    },
+    "public/app/ui/need-join.ts": {
+      "cycles": {
+        "public/app/ui/need-join.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts": {},
+        "public/app/ui/need-join.ts → public/app/ui/screen-need.ts → public/app/ui/people/actions.ts": {},
+        "public/app/ui/need-join.ts → public/app/ui/screen-need.ts → public/app/ui/reason.ts": {},
+        "public/app/ui/need-join.ts → public/app/ui/screen-need.ts → public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts": {},
+        "public/app/ui/need-join.ts → public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/crm.ts → public/app/ui/people/actions.ts": {}
+      }
+    },
+    "public/app/ui/need/requests.ts": {
+      "cycles": {
+        "public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/from-text.ts → public/app/ui/newneed/weights.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/search.ts → public/app/ui/search/sentence.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/read.ts → public/app/ui/newneed/weights.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/text.ts → public/app/ui/newneed/search.ts → public/app/ui/search/sentence.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/text.ts → public/app/ui/search/sentence.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/text.ts → public/app/ui/searches/read-sentence.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/need/requests.ts → public/app/ui/newneed/copy.ts → public/app/ui/newneed/weights.ts → public/app/ui/screen-need.ts": {}
+      }
+    },
+    "public/app/ui/newneed/counts.ts": {
+      "cycles": {
+        "public/app/ui/newneed/counts.ts → public/app/ui/newneed/search.ts → public/app/ui/search/sentence.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts": {},
+        "public/app/ui/newneed/counts.ts → public/app/ui/searches/body.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts": {},
+        "public/app/ui/newneed/counts.ts → public/app/ui/searches/body.ts → public/app/ui/searches/facts.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts": {}
+      }
+    },
+    "public/app/ui/newneed/draft-search.ts": {
+      "cycles": {
+        "public/app/ui/newneed/draft-search.ts → public/app/ui/newneed/search.ts → public/app/ui/search/sentence.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts → public/app/ui/newneed/run.ts": {}
+      }
+    },
+    "public/app/ui/newneed/run.ts": {
+      "cycles": {
+        "public/app/ui/newneed/run.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/reason.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/person.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/rows.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/rows.ts → public/app/ui/searches/person.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/person.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/person.ts → public/app/ui/searches/contact.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/screen-search-read.ts → public/app/ui/searches/keywords.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/keep.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/screen-search-read.ts → public/app/ui/searches/keywords.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/searches/keep.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/searches/person.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts → public/app/ui/screen-search-read.ts → public/app/ui/searches/keywords.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts → public/app/ui/searches/keep.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/timer.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/newneed/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts → public/app/ui/searches/timer.ts → public/app/ui/searches/keep.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {}
+      }
+    },
+    "public/app/ui/people/actions.ts": {
+      "cycles": {
+        "public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/copy.ts → public/app/ui/person/view/maybe.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/doubles.ts → public/app/ui/people/copy.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/doubles.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/people/columns.ts → public/app/ui/people/copy.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/people/columns.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/people/columns.ts → public/app/ui/person/view/maybe.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/people/copy.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/people/doubles.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/people/state.ts → public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/reason.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/actions.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-need.ts": {}
+      }
+    },
+    "public/app/ui/people/members.ts": {
+      "cycles": {
+        "public/app/ui/people/members.ts → public/app/ui/replies-waiting.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/members.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/people/members.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-need.ts": {}
+      }
+    },
+    "public/app/ui/reason.ts": {
+      "cycles": {
+        "public/app/ui/reason.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/reason.ts → public/app/ui/screen-team.ts → public/app/ui/screen-need.ts": {}
+      }
+    },
+    "public/app/ui/replies-waiting.ts": {
+      "cycles": {
+        "public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/replies-waiting.ts → public/app/ui/screen-inbox.ts → public/app/ui/screen-team.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/replies-waiting.ts → public/app/ui/screen-sequences.ts → public/app/ui/screen-need.ts": {}
+      }
+    },
+    "public/app/ui/screen-dash.ts": {
+      "cycles": {
+        "public/app/ui/screen-dash.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-dash.ts → public/app/ui/screen-need.ts → public/app/ui/screen-team.ts": {}
+      }
+    },
+    "public/app/ui/screen-need-search.ts": {
+      "cycles": {
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/screen-search-read.ts → public/app/ui/searches/keywords.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/sentence.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/sentence.ts → public/app/ui/searches/keywords.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/sentence.ts → public/app/ui/searches/read-sentence.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/service.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/screen-search-read.ts → public/app/ui/searches/keywords.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/search/manual.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/search/sentence.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/search/service.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/similar.ts → public/app/ui/searches/similar-run.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/run.ts → public/app/ui/searches/why.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/visit.ts → public/app/ui/search/manual.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/visit.ts → public/app/ui/search/service.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/search/visit.ts → public/app/ui/search/state.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/crm.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/model.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/need-add.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/people-table.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/rows.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/widen.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/widen.ts → public/app/ui/searches/keep.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/widen.ts → public/app/ui/searches/person.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/widen.ts → public/app/ui/searches/run.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-moves.ts → public/app/ui/searches/widen.ts → public/app/ui/searches/why.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/searches/crm.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/searches/facts.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/searches/need-add.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/searches/own.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/searches/person.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {},
+        "public/app/ui/screen-need-search.ts → public/app/ui/searches/keys.ts → public/app/ui/searches/people-table.ts → public/app/ui/searches/rows.ts → public/app/ui/searches/base.ts → public/app/ui/screen-need.ts": {}
+      }
+    },
+    "public/app/ui/screen-need.ts": {
+      "cycles": {
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/crm.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/in-app.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/keep.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/keep.ts → public/app/ui/searches/facts.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/keywords.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/keywords.ts → public/app/ui/searches/facts.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/own.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/person.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/model.ts → public/app/ui/searches/read-sentence.ts → public/app/ui/searches/base.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-searches.ts → public/app/ui/searches/need-add.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-sequences.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/screen-team.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/search/crit.ts → public/app/ui/search/marks.ts → public/app/ui/search/state.ts": {},
+        "public/app/ui/screen-need.ts → public/app/ui/shell/frame.ts → public/app/ui/search/state.ts": {}
+      }
+    },
+    "public/app/ui/screen-sequences.ts": {
+      "cycles": {
+        "public/app/ui/screen-sequences.ts → public/app/ui/screen-team.ts": {}
+      }
+    },
+    "public/app/ui/search/marks.ts": {
+      "cycles": {
+        "public/app/ui/search/marks.ts → public/app/ui/searches/read-sentence.ts": {}
+      }
+    },
+    "public/app/ui/search/ways.tsx": {
+      "cycles": {
+        "public/app/ui/search/ways.tsx → public/app/ui/search/window.tsx": {}
+      }
+    },
+    "public/app/ui/searches/body.ts": {
+      "cycles": {
+        "public/app/ui/searches/body.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts → public/app/ui/searches/crm.ts → public/app/ui/searches/keep.ts": {},
+        "public/app/ui/searches/body.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts → public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts": {},
+        "public/app/ui/searches/body.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts → public/app/ui/searches/in-app.ts": {},
+        "public/app/ui/searches/body.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts → public/app/ui/searches/in-app.ts → public/app/ui/searches/keep.ts": {},
+        "public/app/ui/searches/body.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts → public/app/ui/searches/keep.ts": {},
+        "public/app/ui/searches/body.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts → public/app/ui/searches/own.ts → public/app/ui/searches/keep.ts": {},
+        "public/app/ui/searches/body.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/keep.ts": {}
+      }
+    },
+    "public/app/ui/searches/crm.ts": {
+      "cycles": {
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/own.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/rows.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/run-more.ts → public/app/ui/searches/timer.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts → public/app/ui/searches/timer.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/timer.ts → public/app/ui/searches/model.ts": {},
+        "public/app/ui/searches/crm.ts → public/app/ui/searches/run.ts → public/app/ui/searches/timer.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/model.ts": {}
+      }
+    },
+    "public/app/ui/searches/model.ts": {
+      "cycles": {
+        "public/app/ui/searches/model.ts → public/app/ui/searches/need-add.ts": {},
+        "public/app/ui/searches/model.ts → public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts": {},
+        "public/app/ui/searches/model.ts → public/app/ui/searches/own.ts → public/app/ui/searches/need-add.ts": {},
+        "public/app/ui/searches/model.ts → public/app/ui/searches/own.ts → public/app/ui/searches/run.ts": {},
+        "public/app/ui/searches/model.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts": {}
+      }
+    },
+    "public/app/ui/searches/need-add.ts": {
+      "cycles": {
+        "public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/rows.ts": {},
+        "public/app/ui/searches/need-add.ts → public/app/ui/searches/reads.ts → public/app/ui/searches/rows.ts → public/app/ui/searches/own.ts": {}
+      }
+    },
+    "public/app/ui/searches/reads.ts": {
+      "cycles": {
+        "public/app/ui/searches/reads.ts → public/app/ui/searches/rows.ts": {}
+      }
+    },
+    "public/app/ui/searches/run-more.ts": {
+      "cycles": {
+        "public/app/ui/searches/run-more.ts → public/app/ui/searches/run.ts": {},
+        "public/app/ui/searches/run-more.ts → public/app/ui/searches/similar-run.ts": {},
+        "public/app/ui/searches/run-more.ts → public/app/ui/searches/why.ts → public/app/ui/searches/run.ts": {}
+      }
+    },
+    "public/app/ui/searches/run.ts": {
+      "cycles": {
+        "public/app/ui/searches/run.ts → public/app/ui/searches/similar-run.ts": {},
+        "public/app/ui/searches/run.ts → public/app/ui/searches/why.ts": {}
+      }
+    },
+    "public/app/ui/sequences/queue-side.tsx": {
+      "cycles": {
+        "public/app/ui/sequences/queue-side.tsx → public/app/ui/sequences/queue.tsx": {}
+      }
+    },
+    "public/app/ui/store.ts": {
+      "cycles": {
+        "public/app/ui/store.ts → public/app/ui/words.ts": {}
+      }
+    },
+    "public/app/ui/table/export.tsx": {
+      "cycles": {
+        "public/app/ui/table/export.tsx → public/app/ui/table/files.ts": {}
+      }
+    },
+    "public/app/ui/team/members.tsx": {
+      "cycles": {
+        "public/app/ui/team/members.tsx → public/app/ui/team/table.tsx": {}
+      }
+    },
+    "server/app/routes/v3/people-run.ts": {
+      "cycles": {
+        "server/app/routes/v3/people-run.ts → server/app/rules/of-search.ts → server/app/routes/v3/similar.ts": {}
+      }
+    },
+    "server/app/routes/v3/similar.ts": {
+      "cycles": {
+        "server/app/routes/v3/similar.ts → server/app/rules/contact-rules.ts → server/app/schedule/sequences.ts → server/app/schedule/contact.ts": {},
+        "server/app/routes/v3/similar.ts → server/app/schedule/contact.ts": {},
+        "server/app/routes/v3/similar.ts → server/app/schedule/sequences.ts → server/app/schedule/contact.ts": {}
+      }
+    },
+    "server/app/routes/v3/state.ts": {
+      "cycles": {
+        "server/app/routes/v3/state.ts → server/app/rules/lead-only.ts → server/app/rules/contact-rules.ts → server/app/schedule/sequences.ts": {},
+        "server/app/routes/v3/state.ts → server/app/rules/lead-only.ts → server/app/schedule/sequences.ts": {},
+        "server/app/routes/v3/state.ts → server/app/rules/lead-only.ts → server/app/schedule/sequences.ts → server/app/schedule/sequence-campaigns.ts": {}
+      }
+    },
+    "server/app/schedule/contact.ts": {
+      "cycles": {
+        "server/app/schedule/contact.ts → server/app/schedule/sequences.ts": {},
+        "server/app/schedule/contact.ts → server/app/schedule/sequences.ts → server/app/schedule/sequence-campaigns.ts": {}
+      }
+    },
+    "server/app/schedule/send-claimed.ts": {
+      "cycles": {
+        "server/app/schedule/send-claimed.ts → server/app/schedule/sequences.ts": {}
+      }
+    },
+    "server/app/schedule/sequence-campaigns.ts": {
+      "cycles": {
+        "server/app/schedule/sequence-campaigns.ts → server/app/schedule/sequences.ts": {}
+      }
+    }
+  }
+}

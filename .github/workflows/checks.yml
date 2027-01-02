@@ -52,9 +52,15 @@ jobs:
       - name: the code rules of AGENTS.md find nothing past their baseline (scripts/code-rules-baseline.json)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: node scripts/check-code-rules.ts
-      - name: no unused file or package, no import of a package package.json does not name (knip.json)
+      - name: no unused file or package, no import of a package package.json does not name, no new loop of imports (knip.json)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm run lint:dead
+      - name: nothing that ships is used by tests alone (scripts/knip-shipped-baseline.json)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm run lint:shipped
+      - name: no new copy of code that is there already (.jscpd.json)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm run lint:copies
       - name: the settings file is valid
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: node server/settings/check.ts

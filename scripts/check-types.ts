@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { compare, ratchet } from "./lib/ratchet.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const TSC = path.join(ROOT, "node_modules/typescript/bin/tsc");
+const TSC = path.join(ROOT, "node_modules/typescript7/bin/tsc");
 
 const TEST = /\.(test|spec)\.(m?js|tsx?)$|(^|\/)tests?\/|^journeys\//;
 
