@@ -20,6 +20,7 @@
     "test:all": "node scripts/run-tests.ts tests",
     "format": "vp fmt",
     "lint": "node scripts/check-lint.ts",
+    "check": "node scripts/check.ts",
     "check:types": "node scripts/check-types.ts",
     "check:rules": "node scripts/check-code-rules.ts",
     "lint:dead": "knip --include files,dependencies,unlisted,unresolved,binaries,cycles --suppressions-location scripts/knip-baseline.json --check-suppressions",

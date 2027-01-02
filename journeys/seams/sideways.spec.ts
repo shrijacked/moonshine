@@ -168,16 +168,21 @@ test("sideways: no screen is wider than its window", async ({ page, app, plant }
 
   await step("sideways#1", "opens every screen at each size and measures it", async () => {
     const found: string[] = [];
-    for (const size of SIZES) {
-      await page.setViewportSize(size);
-      for (const view of VIEWS) {
-        await page.goto(`/app/ui/index.html?view=${view}`);
-        await expect(page.locator("#view .scr"), `sideways: ${view} draws`).toBeVisible();
-        await page.waitForTimeout(350);
-        await page.evaluate(still);
-        for (const line of await page.evaluate(wide)) found.push(`${size.width}x${size.height} ${view}: ${line}`);
-      }
-    }
+    /* a window for each size, all at the same time */
+    await Promise.all(
+      SIZES.map(async size => {
+        const sized = await page.context().newPage();
+        await sized.setViewportSize(size);
+        for (const view of VIEWS) {
+          await sized.goto(`/app/ui/index.html?view=${view}`);
+          await expect(sized.locator("#view .scr"), `sideways: ${view} draws`).toBeVisible();
+          await sized.waitForTimeout(350);
+          await sized.evaluate(still);
+          for (const line of await sized.evaluate(wide)) found.push(`${size.width}x${size.height} ${view}: ${line}`);
+        }
+        await sized.close();
+      })
+    );
     expect(found.length, `sideways: screens wider than their window\n${found.join("\n")}`).toBe(0);
   });
 });

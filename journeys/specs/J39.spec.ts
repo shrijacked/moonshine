@@ -572,7 +572,10 @@ test("J39: Prism, from the key to the way out", async ({ page, app, repoCopy }: 
   await step("J39#14", async () => {
     const msg = "J39: expected: a key the service no longer takes shows when Connections opens, with no button pressed";
     await page.goto(at("o01-home"));
+    /* this visit tests the key by itself too: it ends first, or it is the one that meets the revoked key */
+    const firstTest = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/people-search/prism/test"));
     await page.goto(at("o01-connections"));
+    await firstTest;
     await expect(tile(page, "people-search"), `${msg} (still connected before)`).toHaveAttribute(
       "data-state",
       "connected"

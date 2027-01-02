@@ -27,6 +27,9 @@ export default defineConfig({
   use: {
     baseURL: process.env.JOURNEYS_BASE_URL,
     headless: true,
+    // no step waits for an animation: a third of a run's time. A test of the movement itself asks for it back
+    // (page.emulateMedia({ reducedMotion: "no-preference" }))
+    contextOptions: { reducedMotion: "reduce" },
     screenshot: "only-on-failure",
     // recorded for every test and thrown away when it passes, a good part of a run's work; the public checks keep no file of a
     // run, so there it is work for nobody (a failed step prints what the browser did, journeys/lib/journey.ts)

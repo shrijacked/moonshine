@@ -6,6 +6,9 @@
 import type { Page } from "@playwright/test";
 import { test, expect, step } from "../lib/journey.ts";
 
+// this file is about movement, which the other click tests go without (playwright.config.ts)
+test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
 const ENTRIES = ["o01-home", "o01-needs", "o01-people", "o01-sequences", "o01-inbox", "o01-clients"];
 type Frame = { t: number; y: number; x: number; two: boolean; shade: number; here: string; drawn: boolean };
 

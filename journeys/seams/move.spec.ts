@@ -4,6 +4,9 @@
 
 import { expect, step, test } from "../lib/journey.ts";
 
+// this file is about movement, which the other click tests go without (playwright.config.ts)
+test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
 test("move: the panel grows into the page and Back returns to it", async ({ page, app }) => {
   expect(typeof app.signIn, "move: needs the runner part L3 (app.signIn)").toBe("function");
   await app.signIn(page, "R1");

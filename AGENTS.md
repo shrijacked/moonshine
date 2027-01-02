@@ -30,21 +30,17 @@ node --test server/app/routes/body.test.ts  # one test file
 pnpm test                                   # the short tests your change can break, no database
 DATABASE_URL=postgres://localhost:5432/postgres pnpm run test:all   # the same, of every test file
 pnpm run format                             # lays out every file
-pnpm run lint                               # the lint, against scripts/lint-baseline.json
-pnpm run check:types                        # the type check, against scripts/types-baseline.json
-pnpm run check:rules                        # the rules below, against scripts/code-rules-baseline.json
-pnpm run lint:dead                          # unused files and packages, and loops of imports
-pnpm run lint:shipped                       # code that only tests use
-pnpm run lint:copies                        # code that is there twice
+pnpm run check                              # every other check, all at once: lint, types, rules, unused code, copies
+pnpm run check lint types                   # only these; what each runs: scripts/check.ts
 pnpm run journeys                           # the click tests
 ```
 
 | When | Run |
 |---|---|
 | after an edit | the test file beside it |
-| a part is done | `pnpm test`, `pnpm run check:types`, `pnpm run lint` |
+| a part is done | `pnpm test`, `pnpm run check lint types` |
 | a screen changed | its journey too: `pnpm run journeys J7` |
-| before the pull request | `pnpm run test:all`, `pnpm run check:rules`, `pnpm run lint:dead` |
+| before the pull request | `pnpm run test:all`, `pnpm run check` |
 
 The first run of the tests takes minutes. After that Vite+ skips a test until a file it opened changes, so never pick tests by hand (`scripts/lib/test-tasks.ts`). On a pull request the public checks skip the same way, and run the click tests `journeys/passing.json` names; after a merge they run everything. On a laptop run one long command at a time: two together make tests with a time limit fail.
 
@@ -52,7 +48,7 @@ The first run of the tests takes minutes. After that Vite+ skips a test until a 
 
 Some rules came in after the code they judge. The findings that were there that day are listed in `scripts/lint-baseline.json`, `scripts/types-baseline.json` and `scripts/code-rules-baseline.json`. A file may hold no more findings than its line allows, and a file not listed must hold none, so new code meets every rule from its first line. When you fix a finding, run the check with `--update`: it writes the lower count and refuses to write a higher one. Never raise a count to make a check pass.
 
-The last three commands keep lists of their own (`scripts/knip-baseline.json`, `scripts/knip-shipped-baseline.json`, `scripts/copies-baseline.json`). When you remove something one of them names, run `pnpm run lint:dead --prune-suppressions`, `pnpm run lint:shipped --prune-suppressions` or `pnpm run lint:copies --update-baseline`.
+The checks `dead`, `shipped` and `copies` keep lists of their own (`scripts/knip-baseline.json`, `scripts/knip-shipped-baseline.json`, `scripts/copies-baseline.json`). When you remove something one of them names, run `pnpm run lint:dead --prune-suppressions`, `pnpm run lint:shipped --prune-suppressions` or `pnpm run lint:copies --update-baseline`.
 
 ## Types
 

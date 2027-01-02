@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 import { AFTER_MERGE } from "../../journeys/run.ts";
+import { CHECKS } from "../../scripts/check.ts";
 import { PARTS, partsOfTests, testFiles } from "../../scripts/lib/test-tasks.ts";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -46,7 +47,6 @@ test("a pull request from a copy runs the checks with read-only rights and no st
       if (!s.uses) continue;
       assert.ok(
         s.uses === "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" ||
-          s.uses === "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce" ||
           /^actions\/cache\/(restore|save)@55cc8345863c7cc4c66a329aec7e433d2d1c52a9$/.test(s.uses) ||
           s.uses === "./.github/actions/setup",
         `${f}: only official actions, pinned to a commit, and the setup of this repository (${s.uses})`
@@ -100,7 +100,11 @@ test('"all checks" waits for every other job and fails when one did not pass', (
 
 test("every command of the workflow exists: package scripts, node files, the gitleaks config", () => {
   const scripts = JSON.parse(readFileSync(path.join(REPO, "package.json"), "utf8")).scripts;
-  for (const { f, y } of docs) {
+  const checks = {
+    f: "scripts/check.ts",
+    y: { jobs: { checks: { steps: Object.values(CHECKS).map(run => ({ run })) } } }
+  };
+  for (const { f, y } of [...docs, checks]) {
     for (const s of steps(y)) {
       if (!s.run) continue;
       for (const m of s.run.matchAll(/pnpm run ([\w:-]+)/g)) assert.ok(scripts[m[1]], `${f}: pnpm run ${m[1]}`);
@@ -139,8 +143,8 @@ test("list-checks refuses an unknown kind", () => {
 
 test("the contract tests run for every kind, and the cases for every AI step", () => {
   const runs = docs.flatMap(({ y }) => steps(y).map(s => s.run));
-  for (const want of ["contracts", "cases"])
-    assert.ok(runs.includes(`node .github/scripts/list-checks.ts ${want}`), want);
+  assert.ok(runs.includes("node scripts/check.ts"), "every check of scripts/check.ts");
+  for (const want of ["contracts", "cases"]) assert.equal(CHECKS[want], `node .github/scripts/list-checks.ts ${want}`);
 });
 
 test("every test file runs in one part of the server tests, or in the build job", () => {
