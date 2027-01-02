@@ -51,7 +51,7 @@ const SERVICES = [
 /* not a role, a stage or a service the settings name: the paid seat's own name, and sentences that use a plain verb */
 const PLAIN = /LinkedIn Recruiter|Recruiter seat|Found by |Contacted (by the firm|in the last)/g;
 
-/** What each screen draws of them on opening. at: where, when it is not the screen's own part;
+/** What each screen draws of them on opening; lines of one screen stand together, so it is opened once. at: where, when it is not the screen's own part;
     attr: what a mark with no written words says, in this attribute. */
 const SCREENS: {
   q: string;
@@ -103,8 +103,10 @@ test("J33: The words a person reads", async ({ page, app }: Fixtures) => {
   const names = [...SERVICES, word[0].toUpperCase() + word.slice(1), word.toUpperCase()];
   /** Every screen says its words of `say` and none of `never`. */
   const readScreens = async (say: typeof PRODUCT, never: string[]) => {
+    let here = "";
     for (const s of SCREENS) {
-      await open(s.q);
+      if (s.q !== here) await open(s.q);
+      here = s.q;
       if (s.press) await page.keyboard.press(s.press);
       const place = page.locator(s.at ?? "#view");
       const attr = s.attr;

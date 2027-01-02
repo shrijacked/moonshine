@@ -30,7 +30,7 @@ let block = "";
 for await (const written of createInterface({ input: child.stdout })) {
   // FORCE_COLOR puts colours between the words read here; a long file's task has its seconds in front of its name
   const line = stripVTControlCharacters(written).replace(/^((?:── )?\[[^#]+#)~[\d.]+ /, "$1");
-  const begun = /^\[[^#]+#(.+?)\] \$ .*(?:executing|cache disabled)$/.exec(line)?.[1];
+  const begun = /^\[[^#]+#(.+?)\] \$ /.exec(line)?.[1];
   if (begun) started.set(begun, performance.now());
   const ends = /^── \[[^#]+#(.+)\] ──$/.exec(line)?.[1];
   const seconds = Math.round((performance.now() - (started.get(ends ?? "") ?? performance.now())) / 1000);

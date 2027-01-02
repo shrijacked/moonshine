@@ -10,7 +10,7 @@ import { dealParts, readSeconds } from "./parts.ts";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FOLDERS = ["server", "connectors", "src", "brand", "sample", "scripts", "public", "journeys", "ai-steps"];
 /** On how many machines the public checks run the server tests. */
-export const PARTS = 6;
+export const PARTS = 5;
 /** A file nobody timed: mostly the start of its process. */
 const USUAL_SECONDS = 1.2;
 const SECONDS = readSeconds(path.join(ROOT, "scripts/test-seconds.json"));
