@@ -3,3 +3,6 @@ minimumReleaseAge: 4320
 # No package runs a script of its own while it is installed. One that asks to is listed here, with true only when it has to.
 allowBuilds:
   "@astryxdesign/core": false
+# pnpm run never installs by itself. In a copy of the repository the packages are a link to another copy's (the click tests,
+# a second worktree), and pnpm would rewrite them through that link.
+verifyDepsBeforeRun: false

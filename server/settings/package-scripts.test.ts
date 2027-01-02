@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 import { testTasks } from "../../scripts/lib/test-tasks.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -32,4 +33,8 @@ test("every file a script line names exists", () => {
     for (const f of line.split(/\s+/).filter(w => /^[\w./-]+\.(ts|mjs|js)$/.test(w)))
       assert.ok(existsSync(path.join(ROOT, f)), `${name}: ${f}`);
   }
+});
+
+test("pnpm run never installs by itself: in a copy it would rewrite the packages of the repository it was copied from", () => {
+  assert.equal(parse(readFileSync(path.join(ROOT, "pnpm-workspace.yaml"), "utf8")).verifyDepsBeforeRun, false);
 });
