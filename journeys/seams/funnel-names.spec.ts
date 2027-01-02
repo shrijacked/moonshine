@@ -51,5 +51,13 @@ test("funnel-names: four clients over Home's funnel stand apart", async ({ page,
         ]);
       });
       expect(wrong, `funnel-names: at ${width} px`).toEqual([]);
+      const below = await page
+        .locator(".funnel")
+        .evaluate(
+          card =>
+            Math.max(...[...card.querySelectorAll(".fz *")].map(el => el.getBoundingClientRect().bottom)) -
+            card.getBoundingClientRect().bottom
+        );
+      expect(below, `funnel-names: at ${width} px the words under the funnel stay in its card`).toBeLessThanOrEqual(0);
     });
 });
