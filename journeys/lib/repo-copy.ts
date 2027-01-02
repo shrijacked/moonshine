@@ -32,6 +32,7 @@ export function makeRepoCopy(dest, { source = REPO } = {}): { root: string; file
     if (!keep(from)) continue;
     cpSync(from, path.join(dest, name), {
       recursive: true,
+      verbatimSymlinks: true, // a link stays a link inside the copy, never one back into the working tree
       filter: s => {
         if (!keep(s)) return false;
         if (statSync(s).isFile()) files += 1;

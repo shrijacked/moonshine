@@ -1,6 +1,16 @@
 # Contributing to Moonshine
 
-Thank you for sending a change. One page, four rules.
+Thank you for sending a change. One page: a way in, then four rules. How the code itself is written is in [AGENTS.md](AGENTS.md), for people and for coding agents.
+
+## Your first change
+
+1. Fork the repository, clone your copy and make a branch. You need Node and pnpm, at the versions [package.json](package.json) names.
+2. `pnpm install`, then `pnpm test`. It ends with `fail 0` before you change anything. If it does not, open an issue: that is our fault, and telling us is a contribution.
+3. See the app: [Run it](README.md#run-it), then "Explore the demo". Nothing you do there reaches a real person.
+4. Pick something small. Good first changes: a sentence of a guide that lost you, a new case for an AI step (`ai-steps/<step>/cases/`), a fault you met yourself, with a test that shows it. For something large, open an issue first, so nobody builds the same thing twice.
+5. Open the pull request. Say what changes for the person who uses Moonshine, and how you checked it. For a screen, add a picture of before and after.
+
+You may ask anything in the pull request, and it does not have to be finished. If a check fails and its message does not help you, say so: the message is ours to improve.
 
 ## 1. Run the checks before a pull request
 
@@ -13,13 +23,16 @@ pnpm run cases <step>
 node scripts/check-readme.ts
 ```
 
+Only `pnpm test` is for every change. The others are for the part you changed.
+
 - `pnpm test` runs the short tests, with no database. They check the repository's rules too: `node scripts/check-policies.ts` alone prints one PASS or FAIL line per rule of [docs/CONTRACT.md](docs/CONTRACT.md). Green: `fail 0`.
 - Changed a connector: run its contract tests, for example `pnpm run test:connector crm sample`.
 - Changed an AI step: check its folder with `node scripts/cases.ts --check-folder <step>` and run its cases.
+- Changed a guide, a skill or the README: `node --test scripts/agent-docs.test.ts` and `node scripts/check-readme.ts` look for commands and files that are gone.
 - `pnpm run test:all` runs every test file. It needs a Postgres on this machine named by `DATABASE_URL`; the tests make and drop their own scratch databases there.
 - `pnpm run journeys` runs the click tests in a headless browser.
 - `pnpm exec playwright install chromium` installs the browser a journey run launches.
-- `scripts/scan-markers.ts` counts private markers by class: keys, outside e-mail addresses, phone numbers, pictures not on the allow list and more. Every class it can read must count 0. A few classes read a private list of the maintainers: on your machine they show n/a and the command exits 1.
+- `scripts/scan-markers.ts` counts private markers by class: keys, outside e-mail addresses, phone numbers, pictures not on the allow list and more. It reads the files git knows, so `git add` a new file first. Every class it can read must count 0. A few classes read a private list of the maintainers: on your machine they show n/a and the command exits 1.
 - Speed limits are reported, not enforced, unless `MOONSHINE_SPEED_STRICT=1`.
 
 ## 2. Invented data only
