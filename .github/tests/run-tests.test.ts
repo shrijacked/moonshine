@@ -2,14 +2,18 @@
    workflow's tests, which plain node runs. Run: node --test .github/tests/run-tests.test.ts */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { rmSync, writeFileSync } from "node:fs";
+import { lstatSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const MADE = "scripts/made-by-run-tests.test.ts";
+/** A copy of the repository that borrows the packages of another remembers nothing (scripts/run-tests.ts). */
+const REMEMBERS = !lstatSync(path.join(ROOT, "node_modules")).isSymbolicLink();
+/* without the variable by which node tells a test file it runs inside another: the made test would then not run */
+const { NODE_TEST_CONTEXT: _, ...env } = process.env;
 const run = (task: string) =>
-  spawnSync(process.execPath, ["scripts/run-tests.ts", task], { cwd: ROOT, encoding: "utf8" });
+  spawnSync(process.execPath, ["scripts/run-tests.ts", task], { cwd: ROOT, encoding: "utf8", env });
 
 test("a test that passed is skipped the next time, one that fails is named at the end and runs again", () => {
   const write = (body: string) =>
@@ -21,7 +25,7 @@ test("a test that passed is skipped the next time, one that fails is named at th
     assert.match(first.stdout, new RegExp(`^${MADE}`, "m"), "it ran");
     const again = run(MADE);
     assert.equal(again.status, 0);
-    assert.doesNotMatch(again.stdout, new RegExp(`^${MADE}`, "m"), "it was skipped");
+    assert.equal(new RegExp(`^${MADE}`, "m").test(again.stdout), !REMEMBERS, "skipped where results are remembered");
     write(' throw new Error("made to fail"); ');
     for (const time of ["first", "second"]) {
       const bad = run(MADE);

@@ -54,7 +54,7 @@ function testGroups(): string[][] {
   for (const file of testFiles())
     if (/\/_world\.ts"/.test(readFileSync(path.join(ROOT, file), "utf8"))) world.push(file);
     else alone.push([file]);
-  return [world, ...alone];
+  return [world, ...alone].filter(files => files.length);
 }
 
 /** The test files of each part. scripts/test-seconds.json holds the seconds of the slow files, so the parts end together.

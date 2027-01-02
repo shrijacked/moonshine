@@ -25,8 +25,8 @@ let block = "";
 for await (const line of createInterface({ input: child.stdout })) {
   block = /^── \[[^#]+#(.+)\] ──$/.exec(line)?.[1] ?? block;
   if (line === "Failed tests:") failed.add(block);
-  const passed = /^[.\s]*$/.test(line) || line.startsWith("── [") || /cache hit, replaying|cache disabled$/.test(line);
-  if (!passed) console.log(line.replace(/^\[[^#]+#(.+?)\] \$ [^○]*/, "$1 "));
+  const passed = /^[.\s]*$/.test(line) || line.startsWith("── [") || /cache hit, replaying|\$ node -e 0 /.test(line);
+  if (!passed) console.log(line.replace(/^\[[^#]+#(.+?)\] \$ [^○⊘]*/, "$1 "));
 }
 for (const file of failed) console.log(`FAILED ${file}`);
 const [code] = await ended;
