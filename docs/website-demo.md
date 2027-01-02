@@ -1,11 +1,13 @@
-# The demo's own server
+# The website's demo
 
-The demo of the website is the app itself, in a browser, with no server behind it. This folder takes the server's place: it answers what
-the page asks of `/api`, in the shapes of `server/app/routes`, and keeps it in memory. A reload starts the visit again. Nothing leaves the
+The demo of the website is the app itself, in a browser, with no server behind it. `public/app/demo-server/` takes the server's place: it
+answers what the page asks of `/api`, in the shapes of `server/app/routes`, and keeps it in memory. A reload starts the visit again. Nothing leaves the
 browser.
 
-`pnpm run build:demo` builds it into `dist-demo/`, to be served under `/demo/`. The normal build holds nothing of this folder:
+`pnpm run build:demo` builds it into `dist-demo/`, to be served under `/demo/`. The normal build holds nothing of that folder:
 `vite.config.ts` puts it before the page only in the mode "demo".
+
+The files of that folder:
 
 - `start.ts`, `server.ts`, `state.ts`: the requests, their routes, the documents of the page.
 - `read-text.ts`, `words.ts`: reads a job text by rule. Every value stands on words of the text.
